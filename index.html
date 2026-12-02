@@ -202,6 +202,10 @@ else if(S.dataV!==DATA_V){const n=sample(),img={};S.menu.forEach(m=>{if(m.img)im
   S.menu=n.menu.map(m=>img[m.name.toLowerCase()]?{...m,img:img[m.name.toLowerCase()]}:m);S.stock=n.stock;if(!S.settings.stations||!S.settings.stations.length)S.settings.stations=n.settings.stations;
   S.dataV=DATA_V;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.__upgraded=true}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+function fixSt(){const ss=S.settings.stations||[];if(!ss.length)return 0;const def={st1:'bakaran',st2:'ala carte',st3:'minuman'},byName=n=>ss.find(x=>String(x.name).trim().toLowerCase()===n);let c=0;
+  S.menu.forEach(m=>{if(ss.some(x=>x.id===m.st))return;const t=def[m.st]&&byName(def[m.st])||(m.cat==='Minuman'&&byName('minuman'))||(m.cat==='Makanan'&&byName('bakaran'))||(m.cat==='Tambahan'&&byName('ala carte'));if(t){m.st=t.id;c++}});
+  if(c)save();return c}
+fixSt();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Math.round(n).toLocaleString('id-ID');
 const rp=n=>'Rp'+num(n);
@@ -575,7 +579,7 @@ document.addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').hidden=t
   case 'pD':print(job(cur,'dapur'));break;
   case 'pB':print(job(cur,'both'));break;
   case 'stadd':stations().push({id:'st'+uid(),name:'Dapur baru'});save();render();break;
-  case 'stdel':S.settings.stations=stations().filter(s=>s.id!==v);save();render();break;
+  case 'stdel':S.settings.stations=stations().filter(s=>s.id!==v);fixSt();save();render();break;
   case 'ptest':if(NP()){nativeRun(demoTx(),txKeys(demoTx(),true));break}print(job(demoTx(),'both'));break;
   case 'tpre':if(v!=='kustom')setPre(v);else tPre='kustom';render();break;
   case 'rmode':rekapMode=v;if(isSales())lastSales=rekapMode;voidAsk=null;render();break;
@@ -617,7 +621,7 @@ document.addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(el.id=
   else if(f==='set'){const k=el.dataset.k;S.settings[k]=k==='tax'?Math.max(0,Math.min(100,dec(el.value)||0)):el.value;save();if(k==='name')$('#wName').textContent=S.settings.name}
   else if(f==='kname'){S.settings.kasir[el.dataset.i]=el.value;save()}
   else if(f==='prt'){prS()[el.dataset.k]=el.value;save()}
-  else if(f==='stname'){stations()[el.dataset.i].name=el.value;save()}
+  else if(f==='stname'){stations()[el.dataset.i].name=el.value;save();fixSt()}
   else if(f==='mf'){const m=menuOf(el.dataset.v),k=el.dataset.k;m[k]=k==='price'||k==='hpp'?(+digits(el.value)||0):el.value;save()}
   else if(f==='mu'){const m=menuOf(el.dataset.v),n=dec(el.value);if(n>0)m.uses[el.dataset.k]=n;else delete m.uses[el.dataset.k];save()}});
 document.addEventListener('change',e=>{const el=e.target,f=el.dataset.f;
