@@ -1,0 +1,12 @@
+{
+  "appId": "id.warung.kasir",
+  "appName": "Kasir Warung",
+  "webDir": "www",
+  "server": {
+    "url": "https://rahmadnurarif63-hub.github.io/kasir-warung/",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
