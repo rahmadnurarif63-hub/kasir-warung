@@ -315,7 +315,7 @@ const sideOf=(l,s)=>(l.xs||[]).filter(x=>String(x.to).trim().toLowerCase()===Str
 const isMinum=s=>/minum/i.test(String(s&&s.name||''));
 const linesFor=(t,s,ss)=>{if(isMinum(s))return t.lines.filter(l=>lst(l,ss)===s.id);return t.lines.filter(l=>!isMinum(ss.find(x=>x.id===lst(l,ss))))};
 const nasiTag=o=>{const p=String(o||'').split(',').map(z=>z.trim()).filter(Boolean);let tag='',rest=[];p.forEach(z=>{if(/tanpa\s+nasi/i.test(z)){tag='tanpa nasi';const r=z.replace(/tanpa\s+nasi/i,'').trim();if(r)rest.push(r)}else if(/\bnasi\b/i.test(z)){tag='pakai nasi';const r=z.replace(/\bnasi\b/i,'').trim();if(r)rest.push(r)}else rest.push(z)});return{tag,rest:rest.map(z=>z.replace(/^\+\s*/,'pakai ')).join(', ')}};
-function dapur(t,sid){setW();const ss=stations(),s=ss.find(x=>x.id===sid)||ss[0],ls=linesFor(t,s,ss);const L=[center('*** '+s.name.toUpperCase()+' ***'),pad(t.no==null?'Open bill':'No. '+t.no,hm(t.time)),...wrap(t.type),...(t.cust?[BIG+t.cust.slice(0,W)]:[]),HR];
+function dapur(t,sid){setW();const ss=stations(),s=ss.find(x=>x.id===sid)||ss[0],ls=linesFor(t,s,ss);const L=[center('*** '+s.name.toUpperCase()+' ***'),...(/TAMBAHAN/.test(t.type||'')?[BIG+center('>> TAMBAHAN <<')]:[]),...(/DIBATALKAN/.test(t.type||'')?[BIG+center('>> BATAL <<')]:[]),pad(t.no==null?'Open bill':'No. '+t.no,hm(t.time)),...wrap(t.type),...(t.cust?[BIG+t.cust.slice(0,W)]:[]),HR];
   const one=l=>{const n=nasiTag(l.opts),ex=n.rest.split(',').map(z=>z.trim()).filter(z=>z&&!/tempe/i.test(z)).join(' '),bt=/^BATAL /.test(l.name),base=l.name.replace(/^BATAL /,'');wrap(l.qty+'x '+(bt?'BATAL ':'')+(n.tag==='pakai nasi'?'Nasi ':'')+base+(ex?' '+ex:'')+(/tanpa\s+tempe/i.test(n.rest)?' (tanpa\u00a0tempe)':'')).forEach(x=>L.push(BIG+x.replace(/\u00a0/g,' ')));if(!n.tag&&l.opts)wrap('   '+l.opts).forEach(x=>L.push(BIG+x));if(l.note)L.push(BIG+'  > '+l.note)};const din=/Makan di sini/.test(t.type||''),nb=ls.filter(l=>!(din&&l.bk)),bb=ls.filter(l=>din&&l.bk);nb.forEach(one);if(bb.length){if(nb.length)L.push('');L.push(BIG+center('** BUNGKUS **'));bb.forEach(one)}
   L.push(HR);if(t.void)L.push(center('*** DIBATALKAN ***'));return L}
 const tickets=t=>{const ss=stations();return ss.map(s=>({s,L:linesFor(t,s,ss).length?dapur(t,s.id):null})).filter(x=>x.L)};
@@ -343,7 +343,8 @@ const devName=a=>{if(a==='off')return 'tidak dicetak';const d=(S.settings.pdevs|
 const txKeys=(t,withStruk)=>[...(withStruk?['struk']:[]),...tickets(kt(t)).map(k=>k.s.id)].filter(k=>!NP()||addrFor(k)!=='off');
 function markBtn(k){const b=document.querySelector('[data-act=pone][data-v="'+k+'"]');if(b){b.classList.add('done');b.innerHTML='<b>&#10003; '+esc(keyName(k))+'</b><small>Sudah dicetak · tekan untuk cetak ulang</small>'}}
 let nBusy=false;
-async function nativeRun(t,keys){const P=NP();if(!P||!keys.length)return;if(nBusy){toast('Masih mencetak, tunggu sebentar');return}nBusy=true;const fail=[],grp=new Map();
+let pQ=Promise.resolve();function nativeRun(t,keys){if(!NP()||!keys.length)return;if(nBusy)toast('Antre cetak...');pQ=pQ.then(()=>nativeRunNow(t,keys)).catch(()=>{nBusy=false});return pQ}
+async function nativeRunNow(t,keys){const P=NP();if(!P||!keys.length)return;nBusy=true;const fail=[],grp=new Map();
   for(const k of keys){const a=addrFor(k);if(!a){fail.push(keyName(k)+' (printer belum diatur)');continue}if(!grp.has(a))grp.set(a,[]);grp.get(a).push(k)}
   for(const [a,ks] of grp){toast('Mencetak '+ks.map(keyName).join(' + ')+' ke '+devName(a)+'...');
     const data=ks.map((k,i)=>toEsc(jobOne(t,k))+(i<ks.length-1?'\n'+center('- - - sobek di sini - - -')+'\n\n\n':'')).join('');
