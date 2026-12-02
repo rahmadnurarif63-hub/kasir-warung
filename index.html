@@ -146,6 +146,17 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:520px){.kpi.main{grid-column:1/-1}.tabs button{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(min-width:700px){body.kfix{overflow:hidden;height:100dvh}body.kfix .sample{display:none}
+body.kfix .pos{box-sizing:border-box;height:calc(100dvh - var(--vt,80px));align-items:stretch}
+body.kfix .pos>section{overflow:auto;min-height:0;overscroll-behavior:contain;padding-right:4px}
+body.kfix .paper{position:static;box-sizing:border-box;align-self:stretch;height:100%;max-height:none;overflow:hidden;display:flex;flex-direction:column;padding-bottom:22px}
+body.kfix .pbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
+body.kfix .pfoot{flex:none;border-top:2px dashed #d9d0c4;margin-top:6px;padding-top:6px}
+body.kfix .pfoot .seg,body.kfix .pfoot .quick{margin:4px 0}body.kfix .pfoot .btns{margin-top:6px}
+body.kfix .pfoot .pays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}body.kfix .pfoot .pays button{min-height:34px;padding:2px 4px;font-size:13px}
+body.kfix .pfoot .tr{padding:0;font-size:13px;line-height:1.35}body.kfix .pfoot .tr.total{font-size:21px;margin-top:2px;padding-top:2px}
+body.kfix .pfoot .quick button{min-height:38px;padding:2px 6px}body.kfix .pfoot .row{margin:2px 0}body.kfix .pfoot .row .in{min-height:38px;padding-top:4px;padding-bottom:4px}
+body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:2px 0 4px}body.kfix .dtx{gap:8px;flex-wrap:wrap}body.kfix .dtx2{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:14px}body.kfix .pfoot .save,body.kfix .pfoot .pay{min-height:52px}body.kfix .pfoot #chg{font-size:14px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="top">
@@ -346,18 +357,18 @@ function vKasir(){const cats=['Semua',...new Set(S.menu.map(m=>m.cat))],q=qMenu.
   const groups=(cat==='Semua'||q?cats.slice(1):[cat]).map(c=>({c,ms:ms.filter(m=>m.cat===c)})).filter(g=>g.ms.length);
   return `<div class="pos"><section><input id="srch" class="in srch" type="search" data-f="q" placeholder="Cari menu, misal: teh" value="${esc(qMenu)}" aria-label="Cari menu"><div class="chips">${cats.map(x=>`<button class="chip ${x===cat?'on':''}" ${x==='Semua'?'':`style="--cc:${ccol(x).c}"`} data-act="cat" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   ${q&&!groups.length?`<p class="empty">Menu "${esc(qMenu)}" tidak ditemukan.</p>`:''}${groups.map(g=>`<h3 class="cath" style="--cc:${ccol(g.c).c}">${esc(g.c)} <small>${g.ms.length} menu</small></h3><div class="grid">${g.ms.map(item).join('')}</div>`).join('')}</section>
-  <aside class="paper"><div class="ph"><h2>Pesanan</h2><div class="acts"><button class="btn" data-act="cost">+ Biaya</button><button class="btn" data-act="bills">Tersimpan (${(S.bills||[]).length})</button></div></div>
+  <aside class="paper"><div class="pbody"><div class="ph"><h2>Pesanan</h2><div class="acts"><button class="btn" data-act="cost">+ Biaya</button><button class="btn" data-act="bills">Tersimpan (${(S.bills||[]).length})</button></div></div>
   ${C.billId?`<div class="billtag">Membuka pesanan tersimpan. Item baru dikirim ke dapur saat Simpan atau Bayar.</div>`:''}
   <div class="seg">${TYPES.map(x=>`<button class="${C.type===x?'on':''}" data-act="type" data-v="${x}">${x}</button>`).join('')}</div>
   <input class="in" data-f="cust" placeholder="Nama / no. meja" value="${esc(C.cust)}">
+  <div class="row dtx"><span>Diskon</span><div class="dz"><select data-f="discT" aria-label="Jenis diskon"><option value="pct" ${C.discT==='pct'?'selected':''}>%</option><option value="rp" ${C.discT==='rp'?'selected':''}>Rp</option></select><input class="in sm xs r" inputmode="numeric" data-f="discV" placeholder="0" value="${esc(C.discV)}"></div><label class="chk dtx2"><span><input type="checkbox" data-f="taxOn" ${C.taxOn?'checked':''}> Pajak ${+st.tax||0}%</span></label></div>
   ${C.lines.length?`<div class="lhd"><span>${C.lines.length} menu · ${C.lines.reduce((a,l)=>a+l.qty,0)} item</span><button class="btn ${clearAsk?'red':'ghost'} clr" data-act="clearall">${clearAsk?'Yakin hapus semua?':'Hapus semua'}</button></div>`:''}<div class="lines">${C.lines.length?C.lines.map((l,i)=>`<div class="ln" data-i="${i}"><div class="lnbg">Hapus</div><div class="lnb" style="--c:${ccol((menuOf(l.id)||{}).cat).c};--t:${ccol((menuOf(l.id)||{}).cat).t}"><div class="lt"><div><span class="stl">${esc((menuOf(l.id)||{}).cat||'')}</span><b>${esc(l.name)}</b>${l.opts?`<small class="op">${esc(l.opts)}</small>`:''}${l.note?`<small class="op nt">Catatan: ${esc(l.note)}</small>`:''}${l.adj?`<small class="op adj">Harga disesuaikan ${l.adj>0?'+':'-'}${num(Math.abs(l.adj))}${l.adjNote?' ('+esc(l.adjNote)+')':''}</small>`:''}${l.done?`<small class="op">Sudah ke dapur: ${l.done}</small>`:''}</div><span class="lp">${l.adj?`<s>${rp(lbase(l)*l.qty)}</s>`:''}${rp(l.price*l.qty)}</span></div><div class="lc"><button class="qb" data-act="dec" data-v="${i}" aria-label="Kurangi">&minus;</button><span class="q">${l.qty}</span><button class="qb" data-act="inc" data-v="${i}" aria-label="Tambah">+</button><button class="btn edt" data-act="ledit" data-v="${i}" aria-label="Edit harga dan catatan ${esc(l.name)}">&#9998; Edit</button><button class="qb del" data-act="del" data-v="${i}" aria-label="Hapus ${esc(l.name)}">&times;</button></div></div></div>`).join(''):'<p class="empty">Tap menu untuk menambah pesanan.</p>'}</div>${C.lines.length?'<p class="hint">Geser pesanan ke kiri untuk menghapus.</p>':''}
-  <div class="row"><span>Diskon</span><div class="dz"><select data-f="discT" aria-label="Jenis diskon"><option value="pct" ${C.discT==='pct'?'selected':''}>%</option><option value="rp" ${C.discT==='rp'?'selected':''}>Rp</option></select><input class="in sm xs r" inputmode="numeric" data-f="discV" placeholder="0" value="${esc(C.discV)}"></div></div>
-  <label class="row chk"><span><input type="checkbox" data-f="taxOn" ${C.taxOn?'checked':''}> Pajak ${+st.tax||0}%</span></label>
-  <div id="tot"></div>
+  ${C.lines.length||C.billId?`<button class="link" data-act="clear">${C.billId?'Tutup tanpa simpan perubahan':'Kosongkan pesanan'}</button>`:''}
+  </div><div class="pfoot"><div id="tot"></div>
   <div class="seg pays">${PAYS.map(x=>`<button class="${C.pay===x?'on':''}" data-act="paym" data-v="${x}">${x}</button>`).join('')}</div>
   ${C.pay==='Tunai'?`<div class="row"><span>Uang diterima</span><input class="in sm xs r" style="width:140px" inputmode="numeric" data-f="cash" placeholder="0" value="${esc(C.cash)}"></div><div class="quick">${[['pas','Uang pas'],['20000','20rb'],['50000','50rb'],['100000','100rb']].map(([v,t])=>`<button data-act="cash" data-v="${v}">${t}</button>`).join('')}</div><div class="tr" id="chg"></div>`:''}
   <div class="btns"><button class="save" data-act="simpan" ${C.lines.length||C.removed.length?'':'disabled'}>Simpan<small>bayar nanti</small></button><button class="pay" id="payBtn" data-act="pay">Bayar</button></div>
-  ${C.lines.length||C.billId?`<button class="link" data-act="clear">${C.billId?'Tutup tanpa simpan perubahan':'Kosongkan pesanan'}</button>`:''}</aside></div>`}
+</div></aside></div>`}
 function vStok(){const L=low();return `<section class="band"><h2>Stok bahan</h2><p class="mut">Stok berkurang otomatis setiap transaksi dan kembali kalau transaksi dibatalkan. Baris kuning = di bawah batas minimum.</p>
   <div class="scroll"><table class="tbl"><thead><tr><th>Bahan</th><th class="r">Sisa</th><th class="r">Batas min</th><th>Tambah stok masuk</th><th>Status</th><th></th></tr></thead><tbody>${S.stock.map(s=>editStock===s.id?`<tr class="edit"><td><input class="in" id="es-name" value="${esc(s.name)}" aria-label="Nama bahan"><input class="in xs" style="margin-top:6px" id="es-unit" value="${esc(s.unit)}" aria-label="Satuan"></td><td class="r"><input class="in xs r" id="es-qty" inputmode="decimal" value="${s.qty}" aria-label="Sisa stok"></td><td class="r"><input class="in xs r" id="es-min" inputmode="decimal" value="${s.min}" aria-label="Batas minimum"></td><td colspan="3"><div class="dz"><button class="btn red" data-act="esave" data-v="${s.id}">Simpan</button><button class="btn ghost" data-act="ecancel">Batal</button><button class="btn ${delStock?'red':'ghost'}" data-act="sdel" data-v="${s.id}">${delStock?'Yakin hapus bahan ini?':'Hapus bahan'}</button></div></td></tr>`:`<tr class="${s.qty<=s.min?'warn':''}"><td><b>${esc(s.name)}</b> <span class="mut">${esc(s.unit)}</span></td><td class="r big">${qn(s.qty)}</td><td class="r">${qn(s.min)}</td><td><div class="dz"><input class="in xs r" id="sa-${s.id}" inputmode="decimal" placeholder="0" aria-label="Jumlah masuk ${esc(s.name)}"><button class="btn" data-act="sadd" data-v="${s.id}">+ Tambah</button></div></td><td>${s.qty<=0?'Habis':s.qty<=s.min?'Menipis':'Aman'}</td><td><button class="btn ghost" data-act="eopen" data-v="${s.id}">Ubah</button></td></tr>`).join('')}</tbody></table></div>
   <p class="mut small">Salah input? Tekan <b>Ubah</b> untuk membetulkan sisa stok, batas minimum, nama, atau satuan.</p>
@@ -505,12 +516,16 @@ function showTx(t,done){cur=t;const L=low();$('#dlg').innerHTML=`<div class="box
   <div class="prev"><figure><figcaption>Struk pelanggan</figcaption>${rcpt(struk(t))}</figure>${tickets(kt(t)).map(k=>`<figure><figcaption>Printer ${esc(k.s.name)}</figcaption><pre class="rcpt">${esc(toText(k.L))}</pre></figure>`).join('')}</div>
   ${L.length?`<div class="warnbox"><b>Stok menipis</b><pre>${esc(alertText())}</pre><button class="btn" data-act="copyAlert">Salin pesan untuk grup WA</button></div>`:''}
   ${NP()?'':'<p class="mut small">Cetak lewat aplikasi RawBT di tablet. Tombol cetak berfungsi kalau file kasir dibuka langsung di Chrome, bukan dari dalam aplikasi Claude.</p>'}</div>`;$('#dlg').hidden=false}
-function render(){const st=S.settings;$('#wName').textContent=st.name;
+function render(){const st=S.settings;const _ls=document.querySelector('.pos>section'),_pb=document.querySelector('.pbody'),_sc=[_ls&&_ls.scrollTop||0,_pb&&_pb.scrollTop||0];$('#wName').textContent=st.name;
   document.querySelectorAll('.tabs [data-act=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
   const L=low(),bd=$('#lowBadge');bd.textContent=L.length;bd.hidden=!L.length;
   $('#alert').innerHTML=L.length?`<div class="alert"><span><b>Stok menipis:</b> ${L.map(s=>esc(s.name)+' '+num(s.qty)+' '+esc(s.unit)).join(', ')}</span>${tab==='stok'?'':'<button class="btn" data-act="tab" data-v="stok">Lihat stok</button>'}</div>`:'';
   if(kasirIx>=st.kasir.length)kasirIx=0;$('#kasirSel').innerHTML=st.kasir.map((k,i)=>`<option value="${i}" ${i===kasirIx?'selected':''}>${esc(k)}</option>`).join('');
-  $('#view').innerHTML=tab==='kasir'?vKasir():tab==='stok'?vStok():tab==='rekap'?vRekapAll():vSet();if(tab==='rekap')hookCharts();if(tab==='kasir')updTot()}
+  $('#view').innerHTML=tab==='kasir'?vKasir():tab==='stok'?vStok():tab==='rekap'?vRekapAll():vSet();if(tab==='rekap')hookCharts();if(tab==='kasir')updTot();layoutFix(_sc)}
+function layoutFix(sc){const B=document.body;if(!B||!B.classList)return;B.classList.toggle('kfix',tab==='kasir');const v=document.getElementById('view');if(v&&v.getBoundingClientRect)document.documentElement.style.setProperty('--vt',Math.round(v.getBoundingClientRect().top+(window.scrollY||0))+'px');
+  if(sc){const a=document.querySelector('.pos>section'),b=document.querySelector('.pbody');if(a)a.scrollTop=sc[0];if(b)b.scrollTop=sc[1]}
+  if(scrollNew){scrollNew=false;const b=document.querySelector('.pbody');if(b)b.scrollTop=b.scrollHeight}}
+let scrollNew=false;window.addEventListener&&window.addEventListener('resize',()=>layoutFix());
 
 function simpan(){if(!C.lines.length&&!C.removed.length)return;if(!C.cust.trim()){toast('Isi nama / no. meja dulu supaya pesanannya gampang dicari');return}
   const u=deltaUse(),sh=stockShort(u);if(sh){toast('Stok '+sh.name+' tidak cukup');return}
@@ -562,10 +577,10 @@ document.addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').hidden=t
   switch(a){
   case 'tab':if(v==='rekap'&&tab!=='rekap')rekapView='menu';tab=v;voidAsk=null;resetAsk=false;editStock=null;delStock=false;render();break;
   case 'cat':cat=v;render();break;
-  case 'add':{const m=menuOf(v);if(!m||avail(m)<=0)return;const g=parseOpts(m.opts);if(g.length){pick={id:m.id,sel:g.map(x=>{const j=x.choices.findIndex(c=>availUses(mergeUses(m.uses||{},c.su))>0);return j<0?0:j})};drawPick();return}addLine(m,'',m.price,+m.hpp||0);render();break}
+  case 'add':{const m=menuOf(v);if(!m||avail(m)<=0)return;const g=parseOpts(m.opts);if(g.length){pick={id:m.id,sel:g.map(x=>{const j=x.choices.findIndex(c=>availUses(mergeUses(m.uses||{},c.su))>0);return j<0?0:j})};drawPick();return}addLine(m,'',m.price,+m.hpp||0);scrollNew=true;render();break}
   case 'psel':{const [i,j]=v.split(':').map(Number);pick.sel[i]=j;drawPick();break}
   case 'padd':{const m=menuOf(pick.id);if(!m)return;const g=parseOpts(m.opts),us=mergeUses(m.uses||{},...g.map((x,i)=>x.choices[pick.sel[i]].su));if(availUses(us)<=0){toast('Stok pilihan itu habis');return}
-    addLine(m,g.map((x,i)=>x.choices[pick.sel[i]].name).join(', '),m.price+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].d,0),+m.hpp?Math.max(0,+m.hpp+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].hd,0)):0,us);pick=null;$('#dlg').hidden=true;render();break}
+    addLine(m,g.map((x,i)=>x.choices[pick.sel[i]].name).join(', '),m.price+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].d,0),+m.hpp?Math.max(0,+m.hpp+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].hd,0)):0,us);pick=null;$('#dlg').hidden=true;scrollNew=true;render();break}
   case 'inc':{const l=C.lines[v];if(availUses(luses(l))<=0){toast('Stok tidak cukup');return}l.qty++;render();break}
   case 'dec':{const l=C.lines[v];l.qty--;if(l.qty<=0){l.qty=1;removeLine(v)}render();break}
   case 'del':removeLine(v);render();break;
