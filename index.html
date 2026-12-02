@@ -310,11 +310,13 @@ function struk(t){setW();const st=S.settings,p=prS(),L=p.logo?[LOGO]:[center(st.
   L.push(HR);if(t.void)L.push(center('*** DIBATALKAN ***'));if(st.footer)L.push(...wrap(st.footer).map(center));return L}
 const lst=(l,ss)=>ss.some(x=>x.id===l.st)?l.st:ss[0].id;
 const sideOf=(l,s)=>(l.xs||[]).filter(x=>String(x.to).trim().toLowerCase()===String(s.name).trim().toLowerCase());
-function dapur(t,sid){setW();const ss=stations(),s=ss.find(x=>x.id===sid)||ss[0],ls=t.lines.filter(l=>lst(l,ss)===s.id);const L=[center('*** '+s.name.toUpperCase()+' ***'),pad(t.no==null?'Open bill':'No. '+t.no,hm(t.time)),...wrap(t.type),...(t.cust?[BIG+t.cust.slice(0,W)]:[]),HR];
-  ls.forEach(l=>{L.push(BIG+l.qty+'x '+l.name);if(l.opts)L.push(BIG+'   '+l.opts);if(l.note)L.push(BIG+'  > '+l.note)});
-  t.lines.filter(l=>lst(l,ss)!==s.id).forEach(l=>sideOf(l,s).forEach(x=>{const bt=/^BATAL /.test(l.name),base=l.name.replace(/^BATAL /,''),rest=String(l.opts||'').split(',').map(z=>z.trim()).filter(z=>z&&z!==x.n).join(', ');L.push(BIG+l.qty+'x '+(bt?'BATAL ':'')+x.n);L.push('   paket '+base+(rest?' '+rest:''))}));
+const isMinum=s=>/minum/i.test(String(s&&s.name||''));
+const linesFor=(t,s,ss)=>{if(isMinum(s))return t.lines.filter(l=>lst(l,ss)===s.id);return t.lines.filter(l=>!isMinum(ss.find(x=>x.id===lst(l,ss))))};
+const nasiTag=o=>{const p=String(o||'').split(',').map(z=>z.trim()).filter(Boolean);let tag='',rest=[];p.forEach(z=>{if(/tanpa\s+nasi/i.test(z)){tag='tanpa nasi';const r=z.replace(/tanpa\s+nasi/i,'').trim();if(r)rest.push(r)}else if(/\bnasi\b/i.test(z)){tag='pakai nasi';const r=z.replace(/\bnasi\b/i,'').trim();if(r)rest.push(r)}else rest.push(z)});return{tag,rest:rest.map(z=>z.replace(/^\+\s*/,'pakai ')).join(', ')}};
+function dapur(t,sid){setW();const ss=stations(),s=ss.find(x=>x.id===sid)||ss[0],ls=linesFor(t,s,ss);const L=[center('*** '+s.name.toUpperCase()+' ***'),pad(t.no==null?'Open bill':'No. '+t.no,hm(t.time)),...wrap(t.type),...(t.cust?[BIG+t.cust.slice(0,W)]:[]),HR];
+  ls.forEach(l=>{const n=nasiTag(l.opts);wrap(l.qty+'x '+l.name+(n.tag?' ('+n.tag.replace(/ /g,'\u00a0')+')':'')).forEach(x=>L.push(BIG+x.replace(/\u00a0/g,' ')));if(n.rest)wrap('   '+n.rest).forEach(x=>L.push(BIG+x));if(l.note)L.push(BIG+'  > '+l.note)});
   L.push(HR);if(t.void)L.push(center('*** DIBATALKAN ***'));return L}
-const tickets=t=>{const ss=stations();return ss.map(s=>({s,L:t.lines.some(l=>lst(l,ss)===s.id||sideOf(l,s).length)?dapur(t,s.id):null})).filter(x=>x.L)};
+const tickets=t=>{const ss=stations();return ss.map(s=>({s,L:linesFor(t,s,ss).length?dapur(t,s.id):null})).filter(x=>x.L)};
 const toText=L=>L.filter(s=>s!==LOGO).map(s=>s.replace(BIG,'')).join('\n');
 const LOGO_SRC=()=>{const i=document.querySelector('.logo');return i&&i.src||''};
 const rcpt=L=>`<pre class="rcpt">${L[0]===LOGO&&LOGO_SRC()?`<img class="rlogo" src="${LOGO_SRC()}" alt="">`:''}${esc(toText(L))}</pre>`;
