@@ -302,15 +302,15 @@ function demoTx(){const tax=+S.settings.tax||0,sub=44000,tx=Math.round(sub*tax/1
   lines:[{st:stations()[0].id,name:'Ayam Bakar',opts:'Paha, Pakai nasi',price:20000,qty:2,note:'pedas 2'},{st:stations()[stations().length-1].id,name:'Es Teh',opts:'',price:4000,qty:1,note:''}],sub,disc:0,discLabel:'',taxPct:tax,tax:tx,total:sub+tx,pay:'Tunai',cash:100000,change:100000-sub-tx,void:false}}
 function jobOne(t,key){const p=prS(),gap=Array((+p.feed||0)+1).fill(''),L=[];const add=(X,n)=>{for(let i=0;i<n;i++){if(L.length)L.push(...gap);L.push(...X)}};
   if(key==='struk')add(struk(t),p.copies);else{const k=tickets(kt(t)).find(x=>x.s.id===key);if(k)add(k.L,p.kCopies)}return L}
-function printBtns(t,withStruk){const items=[...(withStruk?[['struk','Struk pelanggan','printer kasir']]:[]),...tickets(kt(t)).map(k=>[k.s.id,'Tiket '+k.s.name,'printer '+k.s.name])],pr=t._pr||{};
+function printBtns(t,withStruk){const items=[...(withStruk?[['struk','Struk pelanggan','printer kasir']]:[]),...tickets(kt(t)).filter(k=>!NP()||addrFor(k.s.id)!=='off').map(k=>[k.s.id,'Tiket '+k.s.name,'printer '+k.s.name])],pr=t._pr||{};
   return `<div class="pq">${items.map(([k,a,b])=>`<button class="pqb ${pr[k]?'done':''}" data-act="pone" data-v="${esc(k)}"><b>${pr[k]?'&#10003; ':''}${esc(a)}</b><small>${pr[k]?'Sudah dicetak · tekan untuk cetak ulang':NP()?(addrFor(k)?'Ke '+esc(devName(addrFor(k))):'Printer belum diatur di Pengaturan'):'Lalu pilih '+esc(b)+' di RawBT'}</small></button>`).join('')}</div>`}
 /* ---- APK: cetak langsung ke printer Bluetooth ---- */
 const NP=()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Printer?C.Plugins.Printer:null}catch(e){return null}};
 const pmap=()=>S.settings.pmap||(S.settings.pmap={});
 const keyName=k=>k==='struk'?'Struk pelanggan':k==='kasir'?'Printer kasir':'Tiket '+((stations().find(s=>s.id===k)||{}).name||k);
 const addrFor=k=>k==='struk'||k==='kasir'?pmap().kasir:(pmap()[k]||pmap().kasir);
-const devName=a=>{const d=(S.settings.pdevs||[]).find(x=>x.address===a);return d?d.name:a};
-const txKeys=(t,withStruk)=>[...(withStruk?['struk']:[]),...tickets(kt(t)).map(k=>k.s.id)];
+const devName=a=>{if(a==='off')return 'tidak dicetak';const d=(S.settings.pdevs||[]).find(x=>x.address===a);return d?d.name:a};
+const txKeys=(t,withStruk)=>[...(withStruk?['struk']:[]),...tickets(kt(t)).map(k=>k.s.id)].filter(k=>!NP()||addrFor(k)!=='off');
 function markBtn(k){const b=document.querySelector('[data-act=pone][data-v="'+k+'"]');if(b){b.classList.add('done');b.innerHTML='<b>&#10003; '+esc(keyName(k))+'</b><small>Sudah dicetak · tekan untuk cetak ulang</small>'}}
 let nBusy=false;
 async function nativeRun(t,keys){const P=NP();if(!P||!keys.length)return;if(nBusy){toast('Masih mencetak, tunggu sebentar');return}nBusy=true;const fail=[];
@@ -318,7 +318,7 @@ async function nativeRun(t,keys){const P=NP();if(!P||!keys.length)return;if(nBus
     toast('Mencetak '+keyName(k)+' ke '+devName(a)+'...');
     try{await P.print({address:a,data:btoa(toEsc(jobOne(t,k)))});t._pr=t._pr||{};t._pr[k]=1;markBtn(k)}catch(e){fail.push(keyName(k)+': '+((e&&e.message)||e))}}
   nBusy=false;toast(fail.length?'Gagal: '+fail.join(' | '):'Semua tercetak ✓')}
-async function nativeTest(role){const P=NP(),a=role==='kasir'?pmap().kasir:pmap()[role];if(!P)return;if(!a){toast('Pilih printernya dulu');return}setW();
+async function nativeTest(role){const P=NP(),a=role==='kasir'?pmap().kasir:(pmap()[role]||pmap().kasir);if(!P)return;if(a==='off'){toast('Dapur ini diatur tidak dicetak');return}if(!a){toast('Pilih printernya dulu');return}setW();
   const L=[center('*** TES PRINTER ***'),center(keyName(role==='kasir'?'struk':role)),HR,'Printer: '+devName(a),'Kalau tulisan ini keluar,','printer sudah benar.',HR];
   try{await P.print({address:a,data:btoa(toEsc(L))});toast('Tes terkirim ke '+devName(a))}catch(e){toast('Gagal: '+((e&&e.message)||e))}}
 async function nativeScan(){const P=NP();if(!P)return;try{const r=await P.list();S.settings.pdevs=(r&&r.devices)||[];save();render();toast(S.settings.pdevs.length+' printer ditemukan')}catch(e){toast('Gagal: '+((e&&e.message)||e))}}
@@ -472,9 +472,9 @@ function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan
   <div class="form">${stations().map((s,i)=>`<label>Printer dapur ${i+1}<span class="dz"><input class="in" style="flex:1" data-f="stname" data-i="${i}" value="${esc(s.name)}">${stations().length>1?`<button class="btn ghost" data-act="stdel" data-v="${s.id}">Hapus</button>`:''}</span></label>`).join('')}</div>
   <p><button class="btn" data-act="stadd">+ Tambah printer dapur</button></p>
   <h3>Printer Bluetooth</h3>${NP()?(()=>{const devs=S.settings.pdevs||[],roles=[['kasir','Struk pelanggan (printer kasir)'],...stations().map(s=>[s.id,'Tiket '+s.name])];
-    return `<p class="mut">Atur sekali. Setelah itu struk dan tiket dapur otomatis keluar di printernya masing-masing. Dapur yang dikosongkan ikut ke printer kasir.</p>
+    return `<p class="mut">Atur sekali. Setelah itu struk dan tiket dapur otomatis keluar di printernya masing-masing. Dapur yang dibiarkan "Ikut printer kasir" dicetak di printer kasir; pilih "Tidak dicetak" kalau dapur itu tidak perlu tiket.</p>
     <p><button class="btn" data-act="pscan">${devs.length?'Muat ulang daftar printer':'Cari printer yang sudah di-pair'}</button> <span class="mut small">${devs.length} printer terdeteksi. Pair printer baru lewat Pengaturan Android &gt; Bluetooth.</span></p>
-    <div class="form">${roles.map(([k,t])=>`<label>${esc(t)}<span class="dz"><select data-f="pmap" data-k="${k}" style="flex:1;min-height:44px"><option value="">${k==='kasir'?'Pilih printer':'Ikut printer kasir'}</option>${devs.map(d=>`<option value="${esc(d.address)}" ${pmap()[k]===d.address?'selected':''}>${esc(d.name)} · ${esc(d.address.slice(-5))}</option>`).join('')}</select><button class="btn ghost" data-act="ptone" data-v="${k}">Tes</button></span></label>`).join('')}</div>
+    <div class="form">${roles.map(([k,t])=>`<label>${esc(t)}<span class="dz"><select data-f="pmap" data-k="${k}" style="flex:1;min-height:44px"><option value="">${k==='kasir'?'Pilih printer':'Ikut printer kasir'}</option>${k==='kasir'?'':`<option value="off" ${pmap()[k]==='off'?'selected':''}>Tidak dicetak</option>`}${devs.map(d=>`<option value="${esc(d.address)}" ${pmap()[k]===d.address?'selected':''}>${esc(d.name)} · ${esc(d.address.slice(-5))}</option>`).join('')}</select><button class="btn ghost" data-act="ptone" data-v="${k}">Tes</button></span></label>`).join('')}</div>
     <p class="mut small">Nama printer sama? Ganti namanya di Pengaturan Android &gt; Bluetooth, atau bedakan dari 5 karakter terakhir alamatnya dan tombol Tes.</p>`})():`<p class="mut">Cetak langsung ke beberapa printer tersedia di aplikasi APK Kasir Warung. Di browser, cetak lewat RawBT.</p>`}
   <h3>Struk dan printer</h3>${(()=>{const p=prS(),o=(k,v,t)=>`<option value="${v}" ${String(p[k])===String(v)?'selected':''}>${t}</option>`,n3=k=>[1,2,3].map(i=>o(k,i,i+'x')).join('');return `<div class="form">
   <label>Lebar kertas<select data-f="pr" data-k="w">${o('w',58,'58 mm (32 huruf)')}${o('w',80,'80 mm (48 huruf)')}</select></label>
@@ -493,7 +493,7 @@ function showTx(t,done){cur=t;const L=low();$('#dlg').innerHTML=`<div class="box
   ${NP()?`<p class="mut small">Struk dan tiket dikirim langsung ke printer masing-masing. Tekan tombol untuk cetak ulang satu printer.</p>${printBtns(t,true)}<div class="acts"><button class="btn red" data-act="pall">Cetak ulang semua</button><button class="btn ghost" data-act="copyS">Salin teks struk</button></div>`:prS().multi?`<p class="mut small">Tekan satu per satu. Setiap kali RawBT bertanya, pilih printer yang sesuai.</p>${printBtns(t,true)}<div class="acts"><button class="btn ghost" data-act="copyS">Salin teks struk</button></div>`:`<div class="acts"><button class="btn red" data-act="pB">Cetak struk + dapur</button><button class="btn" data-act="pS">Struk saja</button><button class="btn" data-act="pD">Dapur saja</button><button class="btn ghost" data-act="copyS">Salin teks struk</button></div>`}
   <div class="prev"><figure><figcaption>Struk pelanggan</figcaption><pre class="rcpt">${esc(toText(struk(t)))}</pre></figure>${tickets(kt(t)).map(k=>`<figure><figcaption>Printer ${esc(k.s.name)}</figcaption><pre class="rcpt">${esc(toText(k.L))}</pre></figure>`).join('')}</div>
   ${L.length?`<div class="warnbox"><b>Stok menipis</b><pre>${esc(alertText())}</pre><button class="btn" data-act="copyAlert">Salin pesan untuk grup WA</button></div>`:''}
-  <p class="mut small">Cetak lewat aplikasi RawBT di tablet. Tombol cetak berfungsi kalau file kasir dibuka langsung di Chrome, bukan dari dalam aplikasi Claude.</p></div>`;$('#dlg').hidden=false}
+  ${NP()?'':'<p class="mut small">Cetak lewat aplikasi RawBT di tablet. Tombol cetak berfungsi kalau file kasir dibuka langsung di Chrome, bukan dari dalam aplikasi Claude.</p>'}</div>`;$('#dlg').hidden=false}
 function render(){const st=S.settings;$('#wName').textContent=st.name;
   document.querySelectorAll('.tabs [data-act=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
   const L=low(),bd=$('#lowBadge');bd.textContent=L.length;bd.hidden=!L.length;
