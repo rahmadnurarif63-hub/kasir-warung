@@ -182,6 +182,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .pst{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}.pst.unpaid{background:#fee2e2;color:#991b1b}.pst.dp{background:#fef3c7;color:#92400e}.pst.paid{background:#dcfce7;color:#166534}.pydp{border:2px dashed #15803d;border-radius:10px;padding:6px 8px;margin:6px 0}.neg{color:#b91c1c}
 .pre .btn:not(.red),.pcard .btn:not(.red),.cekr .btn:not(.red){background:#f2ede6;color:#1d1916;border-color:#d9d0c4}.pre .btn.dpb{background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800}
 .pre .btn.pdelc{background:#b91c1c!important;color:#fff!important;border-color:#b91c1c!important}.pre .btn.red{background:#d23a26;color:#fff;border-color:#d23a26}
+@media(max-width:1000px){.pya{grid-template-columns:1fr 1fr}.pya .pay{grid-column:1/-1}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="top">
@@ -964,7 +965,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-1033';
+const APP_V='20261203-1058';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
