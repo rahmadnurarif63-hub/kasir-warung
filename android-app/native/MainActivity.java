@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
             WebView wv = getBridge().getWebView();
             wv.clearCache(true);
             wv.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+            wv.post(wv::reload);
         } catch (Exception ignored) {
         }
     }
