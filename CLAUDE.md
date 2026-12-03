@@ -56,6 +56,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Dibuat dari keranjang, bisa diedit. Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
 - Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
 - "Cek sanggup" mensimulasikan stok vs pesanan.
+- Notifikasi PO di bar atas kasir bisa diklik → daftar turun (urut waktu siapkan paling awal). Centang = **sudah dibuat** (`p.made`): hilang dari notifikasi, alarm/cetak otomatis berhenti, jatah stok tetap disimpan sampai diambil. Bisa "batal centang".
 - Pembayaran: DP atau lunas, tunai atau transfer.
   - **DP tunai** disimpan terpisah, baru dihitung sebagai uang masuk **di hari H pengambilan**.
   - **Transfer** dihitung di hari transfer diterima.
