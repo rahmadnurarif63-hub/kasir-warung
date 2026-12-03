@@ -82,7 +82,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 
 ## Versi latihan (artifact Claude)
 - Artifact claude.ai (slug `f010cdd3-…`, https://claude.ai/artifact/WeNXGrwLJA6yyQCXyxffpr) = tempat latihan/coba-coba, data terpisah dari tablet.
-- `const TRAIN_AT=''` di `<script>` pertama: kalau diisi 'HH:MM', jam aplikasi dimulai dari jam itu (Date di-override dengan offset, disimpan di localStorage `kasirTrain.v1`), ada bar oranye MODE LATIHAN + tombol ulang, dan sinkron dimatikan.
+- `const TRAIN_AT=''` di `<script>` pertama: kalau diisi 'HH:MM', jam aplikasi dimulai dari jam itu (`Date` dibayangi di dalam blok script utama `const Date=window.__TrainDate||window.Date`, global Date TIDAK diubah karena merusak viewer artifact; offset disimpan di localStorage `kasirTrain.v1`), ada bar oranye MODE LATIHAN + tombol ulang, dan sinkron dimatikan.
 - GitHub (tablet) **selalu** `TRAIN_AT=''`. Artifact sekarang dipublish dengan `TRAIN_AT='07:00'` (permintaan Rahmad 3 Des 2026 untuk training pegawai) — kembalikan ke '' kalau dia minta "ubah ke jam sekarang".
 
 ## Belum dikerjakan / rencana
