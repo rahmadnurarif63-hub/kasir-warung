@@ -48,6 +48,16 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk ../../kasir-warung.apk
 
+      - name: Cek tanda tangan APK (baru vs apk-1)
+        continue-on-error: true
+        run: |
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          echo "== APK baru =="; $AS verify --print-certs kasir-warung.apk | grep -i sha-256
+          curl -sL -o old.apk https://github.com/${{ github.repository }}/releases/download/apk-1/kasir-warung.apk
+          echo "== apk-1 =="; $AS verify --print-certs old.apk | grep -i sha-256
+          echo "== keystore repo =="; keytool -list -v -keystore android-app/keystore/debug.keystore -storepass android | grep -i "SHA256"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME ANDROID_SDK_HOME=$ANDROID_SDK_HOME"
+
       - name: Simpan APK sebagai artifact
         uses: actions/upload-artifact@v4
         with:
