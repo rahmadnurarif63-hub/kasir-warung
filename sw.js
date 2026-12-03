@@ -1,6 +1,7 @@
 // Simpan kasir di tablet supaya tetap bisa dibuka saat internet putus.
-// Selalu coba ambil versi terbaru dulu; kalau gagal, pakai salinan terakhir.
-const CACHE = 'kasir-warung-v1';
+// Selalu ambil versi terbaru langsung dari server (lewati cache browser);
+// kalau internet putus, pakai salinan terakhir.
+const CACHE = 'kasir-warung-v2';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -19,7 +20,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then(res => {
         if (res.ok) {
           const copy = res.clone();

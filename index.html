@@ -301,7 +301,9 @@ function saveEdit(i){const l=C.lines[i];if(!l)return;const b=lbase(l),np=+digits
   if(!changed){$('#dlg').hidden=true;return}let t=l;
   if(sp){t={...l,uses:{...luses(l)},qty:1,done:l.done>0?1:0};l.qty-=1;if(l.done>0)l.done-=1;C.lines.splice(+i+1,0,t)}
   t.base=b;t.price=Math.max(0,np);t.adj=t.price-b;t.adjNote=t.adj?why:'';t.note=note;t.bk=bk;$('#dlg').hidden=true;render();toast(t.adj?'Harga '+t.name+' jadi '+rp(t.price):'Perubahan disimpan')}
-let addMode='';
+let addMode='',cancelArm=null;
+function cancelOk(i,a){if(cancelArm===i+':'+a)return true;const l=C.lines[i];$('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:460px"><div class="bh"><h2>Batalkan ${esc(l.name)}?</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div><p class="mut">Item ini <b>sudah dikirim ke dapur</b>. Kalau dibatalkan, dapur dapat tiket <b>BATAL</b> saat Simpan/Bayar.</p><div class="acts rva"><button class="btn ghost" data-act="close">Jangan batalkan</button><button class="btn red" data-act="cok" data-v="${i}:${a}">Ya, batalkan ${a==='dec'&&l.qty>1?'1 porsi':''}</button></div></div>`;$('#dlg').hidden=false;return false}
+const H_click=(act,v)=>clickAct(act,v);
 function addCopy(l,md){const bk=twoWay()&&md==='bk';const x=C.lines.find(y=>y.id===l.id&&!y.done&&!y.note&&(y.opts||'')===(l.opts||'')&&y.price===l.price&&!!y.bk===bk);if(x)x.qty++;else C.lines.push({...JSON.parse(JSON.stringify(l)),qty:1,done:0,note:'',bk})}
 function addLine(m,opts,price,cost,uses,xs){const bk=twoWay()?addMode==='bk':false;const l=C.lines.find(x=>x.id===m.id&&!x.note&&!x.adj&&!x.done&&(x.opts||'')===opts&&!!x.bk===bk);if(l)l.qty++;else C.lines.push({id:m.id,name:m.name,opts,price,cost:cost||0,uses:uses||{...(m.uses||{})},qty:1,note:'',xs:xs||[],bk})}
 
@@ -599,7 +601,8 @@ function commitPay(doPrint){const k=payCheck();if(!k){$('#dlg').hidden=true;retu
 function doVoid(id){const t=S.tx.find(x=>x.id===id);if(!t||t.void)return;t.lines.forEach(l=>{for(const k in l.uses){const s=stockOf(k);if(s)s.qty+=l.uses[k]*l.qty}});t.void=true;voidAsk=null;save();render();toast('Transaksi No. '+t.no+' dibatalkan, stok dikembalikan')}
 
 document.addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').hidden=true;return}
-  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+  const b=e.target.closest('[data-act]');if(!b)return;clickAct(b.dataset.act,b.dataset.v)});
+function clickAct(a,v){
   switch(a){
   case 'tab':if(v==='rekap'&&tab!=='rekap')rekapView='menu';tab=v;voidAsk=null;resetAsk=false;editStock=null;delStock=false;render();break;
   case 'cat':cat=v;render();break;
@@ -610,8 +613,9 @@ document.addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').hidden=t
   case 'padd':{addMode=v||'';const m=menuOf(pick.id);if(!m)return;const g=parseOpts(m.opts),us=mergeUses(m.uses||{},...g.map((x,i)=>x.choices[pick.sel[i]].su));if(availUses(us)<=0){toast('Stok pilihan itu habis');return}
     addLine(m,g.map((x,i)=>x.choices[pick.sel[i]].name).join(', '),m.price+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].d,0),+m.hpp?Math.max(0,+m.hpp+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].hd,0)):0,us,g.map((x,i)=>x.choices[pick.sel[i]]).filter(c=>c.to).map(c=>({to:c.to,n:c.name})));addMode='';pick=null;$('#dlg').hidden=true;scrollNew=true;render();break}
   case 'inc':{const l=C.lines[v];if(C.billId&&l&&l.done){if(availUses(luses(l))<=0){toast('Stok tidak cukup');return}if(twoWay()){$('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:460px"><div class="bh"><h2>Tambah ${esc(l.name)}</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div><p class="mut">${esc(l.opts||'')}</p>${twoBtns('ladd',v+':',l.price)}</div>`;$('#dlg').hidden=false;return}addCopy(l,'di');scrollNew=true;render();break}if(availUses(luses(l))<=0){toast('Stok tidak cukup');return}l.qty++;render();break}
-  case 'dec':{const l=C.lines[v];l.qty--;if(l.qty<=0){l.qty=1;removeLine(v)}render();break}
-  case 'del':removeLine(v);render();break;
+  case 'dec':{const l=C.lines[v];if(l&&l.done&&!cancelOk(v,'dec'))break;l.qty--;if(l.qty<=0){l.qty=1;removeLine(v)}render();break}
+  case 'del':{const l=C.lines[v];if(l&&l.done&&!cancelOk(v,'del'))break;removeLine(v);render();break}
+  case 'cok':{const [i,a]=v.split(':');cancelArm=i+':'+a;$('#dlg').hidden=true;H_click(a,i);cancelArm=null;break}
   case 'ledit':showEdit(+v);break;
   case 'eadj':{const e=$('#eP'),b=+e.dataset.base,nv=Math.max(0,b+(+v));e.value=nv;const d=nv-b;$('#eD').textContent=d?'Selisih '+(d>0?'+':'-')+num(Math.abs(d))+' per porsi':'Harga normal.';if(!+v)$('#eR').value='';break}
   case 'lsave':saveEdit(+v);break;
@@ -670,7 +674,7 @@ document.addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').hidden=t
   case 'madd':S.menu.push({id:'m'+uid(),st:stations()[0].id,name:'Menu baru',cat:'Lainnya',price:0,uses:{},opts:''});save();render();break;
   case 'mdel':S.menu=S.menu.filter(m=>m.id!==v);save();render();break;
   case 'reset':if(resetAsk){S=sample();C=newCart();resetAsk=false;save();render();toast('Data kembali ke contoh')}else{resetAsk=true;render()}break;
-  }});
+  }}
 document.addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(el.id==='eP'){const b=+el.dataset.base,d=(+digits(el.value)||0)-b,x=$('#eD');if(x)x.textContent=d?'Selisih '+(d>0?'+':'-')+num(Math.abs(d))+' per porsi':'Harga normal.';return}if(!f)return;
   if(f==='q'){qMenu=el.value;render();const s=$('#srch');if(s&&s.focus){s.focus();try{s.setSelectionRange(s.value.length,s.value.length)}catch(e){}}}
   else if(f==='cust')C.cust=el.value;
