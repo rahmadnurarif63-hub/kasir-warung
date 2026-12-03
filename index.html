@@ -443,11 +443,11 @@ function sim(k,extra,useWalk=true){const now=nowMin(),B=prodToday().filter(b=>b.
   return{rows,rate,used,P,B}}
 function free1(k){const s=sim(k,null,false);return s.rows.length?Math.min(...s.rows.map(r=>r.left)):0}
 function freeNow(k){return isFam(k)?free1(k):Math.min(free1(k),free1(famOf(k)))}
-function cekSanggup(k,qty,time){if(!isFam(k)){const a=cek1(k,qty,time),b=cek1(famOf(k),qty,time);if(a.ok&&!b.ok)return b;if(!a.ok&&!b.ok){a.short=Math.max(a.short,b.short);if(b.alt&&(!a.alt||b.alt>a.alt))a.alt=b.alt}return a}return cek1(k,qty,time)}
+function cekSanggup(k,qty,time){if(!isFam(k)){const a=cek1(k,qty,time),b=cek1(famOf(k),qty,time);if(a.ok&&!b.ok)return b;if(!a.ok&&!b.ok){a.short=Math.max(a.short,b.short);if(b.first!=null&&(a.first==null||b.first<a.first))a.first=b.first;if(b.alt&&(!a.alt||b.alt>a.alt))a.alt=b.alt}return a}return cek1(k,qty,time)}
 function cek1(k,qty,time){const s=sim(k,{qty,time});const due=tmin(time),n=qty,nb=due-(Math.max(10,Math.ceil(n*0.6))+(due>=660&&due<=810?20:0));const bad=s.rows.filter(r=>r.left<0);
   let ok=!bad.length,short=bad.length?-Math.min(...bad.map(r=>r.left)):0,alt=null;
   if(!ok){for(let t=Math.ceil((due+15)/15)*15;t<=23*60;t+=15){const s2=sim(k,{qty,time:tstr(t)});if(!s2.rows.some(r=>r.left<0)){alt=tstr(t);break}}}
-  return{ok,short,alt,s,nb}}
+  return{ok,short,alt,s,nb,first:bad.length?bad[0].t:null}}
 function preTicket(p){return{no:'PO '+p.time,saved:true,pre:p.id,time:new Date().toISOString(),type:(p.type||'Bungkus')+' (PESANAN '+p.time+')',cust:p.cust,lines:p.lines.map(l=>({...l,st:stOf(menuOf(l.id))}))}}
 function prePrint(p,auto){const t=preTicket(p);p.printed=true;save();if(NP()){nativeRun(t,txKeys(t,false));if(auto)toast('Tiket pesanan '+p.cust+' jam '+p.time+' dicetak ke dapur');return}showSaved(t,'dikirim ke dapur')}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
@@ -484,8 +484,8 @@ function vPre(){const d=preDate||dkey(),G=Object.keys(GRP()),US=UNITS(),BK=[...U
     <div class="acts">${preOpen(p)?`<button class="btn" data-act="pedit" data-v="${p.id}">Edit</button><button class="btn" data-act="pprint" data-v="${p.id}">${p.printed?'Cetak ulang':'Kirim ke dapur'}</button><button class="btn dpb" data-act="ppayin" data-v="${p.id}">${prePaid(p)?'Bayar sisa / lihat DP':'DP / Bayar'}</button><button class="btn red" data-act="ppay" data-v="${p.id}">Proses di kasir</button><button class="btn ghost" data-act="pcancel" data-v="${p.id}">Batalkan</button>`:`<span class="mut">${p.status==='selesai'?'&#10003; Selesai':'Dibatalkan'}</span>${p.status==='batal'?`<button class="btn ${preDel===p.id?'pdelc':''}" data-act="pdel" data-v="${p.id}">${preDel===p.id?'Yakin hapus?':'Hapus'}</button>`:''}`}</div></div>`}).join(''):'<p class="empty">Belum ada pre-order di tanggal ini.</p>'}
   </section>`}
 function cekHTML(k,q,time){const r=cekSanggup(k,q,time),rows=r.s.rows;
-  return `<div class="cekr ${r.ok?'ok':'no'}"><b>${r.ok?`&#10003; Sanggup: ${q} porsi ${esc(k)} jam ${esc(time)}`:`&#9888; Kurang ${r.short} potong ${esc(k)} untuk jam ${esc(time)}`}</b>
-  <div>${r.ok?`Mulai siapkan jam <b>${tstr(r.nb)}</b>.`:r.alt?`Paling cepat bisa lengkap jam <b>${r.alt}</b>. Atau tahan jualan biasa ${esc(k)} supaya cukup.`:'Tidak cukup sampai akhir hari dengan kloter yang ada. Tambah kloter masak dulu.'}</div>
+  return `<div class="cekr ${r.ok?'ok':'no'}"><b>${r.ok?`&#10003; Sanggup: ${q} porsi ${esc(k)} jam ${esc(time)}`:`&#9888; Kurang ${r.short} potong ${esc(k)} kalau terima pesanan ${q} porsi jam ${esc(time)}`}</b>
+  <div>${r.ok?`Mulai siapkan jam <b>${tstr(r.nb)}</b>.`:(r.first!=null?`Stok ${esc(k)} mulai minus jam <b>${tstr(r.first)}</b>${r.first>tmin(time)?' (pesanan ini sendiri terkejar, tapi sesudahnya jualan biasa / pesanan lain kehabisan)':''}. `:'')+(r.alt?`Paling cepat bisa lengkap jam <b>${r.alt}</b>. Atau tahan jualan biasa ${esc(k)} supaya cukup.`:'Geser jam pesanan tidak membantu. Tambah atau majukan kloter masak, lalu cek lagi.')}</div>
   <table class="tbl small"><thead><tr><th>Jam</th><th class="r">Matang</th><th class="r">Jatah pesanan</th><th class="r">Perkiraan jualan biasa</th><th class="r">Sisa</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${tstr(x.t)}</td><td class="r">${x.ck}</td><td class="r">${x.res}</td><td class="r">${x.walk}</td><td class="r ${x.left<0?'neg':''}"><b>${x.left}</b></td></tr>`).join('')}</tbody></table>
   <p class="mut small">"Matang" = stok matang sekarang + kloter yang belum matang sesuai jamnya. "Perkiraan jualan biasa" = ±${r.s.rate}/jam dari sekarang sampai jam itu. Waktu siap dihitung ±30 menit per 50 porsi, +20 menit kalau jam makan siang.</p></div>`}
 function showPreForm(){if(!C.lines.length){toast('Masukkan menu pesanannya dulu');return}const E=C.preEditId&&(S.pre||[]).find(x=>x.id===C.preEditId),d=E?E.date:dkey(Date.now()+864e5);
@@ -984,7 +984,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-1350';
+const APP_V='20261203-1600';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
