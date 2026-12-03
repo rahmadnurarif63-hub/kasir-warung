@@ -394,9 +394,9 @@ let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clea
 function alertText(){return['PERINGATAN STOK - '+S.settings.name,hm(Date.now()),...low().map(s=>'- '+s.name+': sisa '+num(s.qty)+' '+s.unit+' (batas '+num(s.min)+')'),'Mohon segera siapkan / belanja stok.'].join('\n')}
 
 /* tampilan */
-function totHTML(c){return `<div class="tr"><span>Subtotal</span><span>${rp(c.sub)}</span></div>${c.disc?`<div class="tr"><span>Diskon${C.discT==='pct'?' '+(+C.discV)+'%':''}</span><span>-${rp(c.disc)}</span></div>`:''}${c.tax?`<div class="tr"><span>Pajak ${c.pct}%</span><span>${rp(c.tax)}</span></div>`:''}<div class="tr total"><span>Total</span><span>${rp(c.total)}</span></div>`}
+function totHTML(c){return `<div class="tr"><span>Subtotal</span><span>${rp(c.sub)}</span></div>${c.disc?`<div class="tr"><span>Diskon${C.discT==='pct'?' '+(+C.discV)+'%':''}</span><span>-${rp(c.disc)}</span></div>`:''}${c.tax?`<div class="tr"><span>Pajak ${c.pct}%</span><span>${rp(c.tax)}</span></div>`:''}<div class="tr total"><span>Total</span><span>${rp(c.total)}</span></div>${C.pre&&preOf(C.pre)&&prePaid(preOf(C.pre))?`${(preOf(C.pre).pays||[]).map(x=>`<div class="tr"><span>&#10003; ${esc(x.kind+' '+x.method)}</span><span>-${rp(x.amount)}</span></div>`).join('')}<div class="tr total"><span>Sisa</span><span>${rp(dueAmt(c))}</span></div>`:''}`}
 function chgHTML(c){const cash=+C.cash||0;if(!cash)return '<span>Kembalian</span><span>-</span>';return cash>=c.total?`<span>Kembalian</span><b>${rp(cash-c.total)}</b>`:`<span>Kurang</span><b class="neg">${rp(c.total-cash)}</b>`}
-function updTot(){if(document.getElementById&&document.getElementById('pyTot'))payParts();const t=$('#tot');if(!t)return;const c=calc();t.innerHTML=totHTML(c);const p=$('#payBtn');p.textContent='Bayar '+rp(c.total);p.disabled=!C.lines.length;const g=$('#chg');if(g)g.innerHTML=chgHTML(c)}
+function updTot(){if(document.getElementById&&document.getElementById('pyTot'))payParts();const t=$('#tot');if(!t)return;const c=calc();t.innerHTML=totHTML(c);const p=$('#payBtn');p.textContent=C.pre&&dueAmt(c)<c.total?(dueAmt(c)?'Bayar sisa '+rp(dueAmt(c)):'Selesaikan (lunas)'):'Bayar '+rp(c.total);p.disabled=!C.lines.length;const g=$('#chg');if(g)g.innerHTML=chgHTML(c)}
 /* ===== Pre-order, kloter masak, papan ayam siap, cek sanggup ===== */
 const GRP=()=>{const g={};S.stock.forEach(s=>{const m=String(s.name).match(/^(ayam|taliwang|ikan)/i);if(m){const k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();(g[k]=g[k]||[]).push(s.id)}});return g};
 const famOf=k=>{const m=String(k).match(/^(ayam|taliwang|ikan)/i);return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():k};
@@ -754,7 +754,7 @@ function pay(){if(!C.lines.length)return;if(splitAsk())return;const st=S.setting
     <input class="in" data-f="cust" placeholder="Nama / no. meja" value="${esc(C.cust)}">
     <div class="row"><span>Diskon</span><div class="dz"><select data-f="discT" aria-label="Jenis diskon"><option value="pct" ${C.discT==='pct'?'selected':''}>%</option><option value="rp" ${C.discT==='rp'?'selected':''}>Rp</option></select><input class="in sm xs r" inputmode="numeric" data-f="discV" placeholder="0" value="${esc(C.discV)}"></div></div>
     <label class="row chk"><span><input type="checkbox" data-f="taxOn" ${C.taxOn?'checked':''}> Pajak ${+st.tax||0}%</span></label>
-    <div id="pyTot"></div>${C.pre&&preOf(C.pre)&&(preOf(C.pre).pays||[]).length?`<div class="pydp">${preOf(C.pre).pays.map(x=>`<div class="tr"><span>&#10003; ${esc(payLbl(x))}</span><span>-${rp(x.amount)}</span></div>`).join('')}<div class="tr total"><span>Sisa dibayar</span><span id="pySisa"></span></div></div>`:''}
+    <div id="pyTot"></div>
     <h3 class="pyh">Metode bayar</h3><div class="seg pays">${PAYS.map(x=>`<button class="${C.pay===x?'on':''}" data-act="paym" data-v="${x}">${x}</button>`).join('')}</div>
   </div><div class="pyr">
     ${C.pay==='Tunai'?`<div class="pyd"><small>Uang diterima</small><b id="pyCash"></b><span id="pyChg"></span></div>
@@ -933,7 +933,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-0933';
+const APP_V='20261203-0938';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
