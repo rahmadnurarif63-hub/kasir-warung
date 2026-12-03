@@ -580,7 +580,7 @@ let billDel=null;
 function delBill(id){const b=(S.bills||[]).find(x=>x.id===id);if(!b)return;const kl=[];
   b.lines.forEach(l=>{const m=menuOf(l.id),d=l.done||0,us=luses(l);if(!d)return;for(const k in us){const s=stockOf(k);if(s)s.qty+=us[k]*d}kl.push({st:stOf(m),name:'BATAL '+l.name,opts:l.opts||'',qty:d,note:'',price:l.price})});
   S.bills=S.bills.filter(x=>x.id!==id);if(S.lastSave&&S.lastSave.billId===id)S.lastSave=null;if(C.billId===id)C=newCart();billDel=null;save();render();
-  showSaved({no:b.no||null,saved:true,time:new Date().toISOString(),type:b.type+' (DIBATALKAN)',cust:b.cust,lines:kl},'dihapus')}
+  showBills();toast('Pesanan '+(b.no?b.no+' · ':'')+b.cust+' dihapus, stok dikembalikan')}
 function undoSave(){const L=S.lastSave;if(!L){toast('Tidak ada yang bisa di-undo');return}if((C.lines.length||C.removed.length)&&C.billId!==L.billId){toast('Simpan atau kosongkan pesanan yang sedang dibuka dulu');return}
   const cb=billOf(L.billId),cl=cb?cb.lines:[],pl=L.prev?L.prev.lines:[],key=l=>[l.id,l.opts||'',!!l.bk,l.price,l.note||''].join('|'),agg=ls=>{const m=new Map();ls.forEach(l=>{const k=key(l),q=l.done||0;if(!q)return;const x=m.get(k);if(x)x.q+=q;else m.set(k,{l,q})});return m};
   const A=agg(cl),P=agg(pl),kl=[];
@@ -752,7 +752,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-0735';
+const APP_V='20261203-0755';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 chkUpd();setInterval(chkUpd,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
