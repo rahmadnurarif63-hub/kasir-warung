@@ -44,6 +44,10 @@ jobs:
         run: |
           # Kunci tanda tangan tetap, supaya APK baru bisa dipasang menimpa yang lama tanpa hapus data.
           mkdir -p ~/.android && cp ../keystore/debug.keystore ~/.android/debug.keystore
+          # Paksa Gradle memakai kunci dari repo (bukan kunci acak bawaan runner).
+          KS=$(cd ../keystore && pwd)/debug.keystore
+          sed -i "0,/^android {/s||android {\n    signingConfigs {\n        debug {\n            storeFile file('$KS')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }|" app/build.gradle
+          grep -n -A7 "signingConfigs" app/build.gradle | head -10
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk ../../kasir-warung.apk
