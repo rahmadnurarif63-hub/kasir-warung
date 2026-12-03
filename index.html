@@ -13,7 +13,7 @@
    COLOUR and TYPE: putih, merah sambal, kuning kunyit; Archivo 800 + 400
    LAYOUT: tab di pita merah, kasir dua kolom di tablet, bertumpuk di HP */
 :root{color-scheme:light;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#1d1916,#f2ede8);--mut:light-dark(#6f665f,#a99f96);--line:light-dark(#e8e2dc,#2f2925);--card:light-dark(#f5f2ee,#1f1b18);--red:#d1301f;--redd:light-dark(#a92416,#ff7a66);--yel:#f2b705;--warn:light-dark(#fff4d1,#3a2e0c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light!important}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Archivo',system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
@@ -976,7 +976,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-1149';
+const APP_V='20261203-1240';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
