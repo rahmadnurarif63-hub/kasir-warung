@@ -1,0 +1,77 @@
+# Kasir Warung — Ayam Bakar Mas Tarjo
+
+Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
+
+## Pemilik & warung
+- Pemilik: Rahmad (pakai bahasa santai "gw/lu"). Jawab dalam bahasa Indonesia santai.
+- Warung: **Pondok Ayam Bakar Mas Tarjo**, Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu, Musi Banyuasin, Sumatera Selatan. WA 081368535553.
+- Pakai di 1 tablet Android (kasir) + laptop untuk cek. Diskusikan dulu kalau Rahmad bilang "diskusiin dulu, jangan langsung eksekusi".
+
+## Arsitektur
+- **Satu file** `index.html` (HTML+CSS+JS, tanpa build). Di-host di GitHub Pages (repo `rahmadnurarif63-hub/kasir-warung`, branch `main`).
+- Data disimpan di **localStorage** key `kasirWarung.v1` (per perangkat, belum ada sinkron).
+- APK Android = Capacitor yang memuat halaman GitHub Pages (`android-app/`). Printer Bluetooth lewat plugin native `android-app/native/PrinterPlugin.java`. `MainActivity.java` mematikan cache WebView.
+- `.github/workflows/apk.yml` build APK → GitHub Release (`apk-N`). Ditandatangani **paksa** dengan keystore repo (`android-app/keystore`, alias `androiddebugkey`, pass `android`, SHA-256 e755a074…).
+  - ⚠️ APK yang terpasang di tablet sekarang (apk-1) ditandatangani kunci acak yang hilang → tidak bisa di-update ("paket bentrok"). **Jangan suruh uninstall** (data localStorage hilang). Perlu fitur backup/restore dulu sebelum ganti APK.
+- Update otomatis: `version.txt` dicek tiap 2 menit & saat app dibuka; kalau beda dengan `APP_V` muncul tombol biru "Ada versi baru". `sw.js` (CACHE v2) fetch `no-store`.
+
+## Cara deploy perubahan
+1. Edit `index.html`, naikkan `const APP_V='YYYYMMDD-HHMM'`.
+2. Tulis versi yang sama ke `version.txt`.
+3. Cek sintaks: ambil `<script>` terakhir ke file lalu `node --check`.
+4. Commit & push ke `main` (GitHub Pages otomatis update).
+5. Tes dengan Playwright (Chrome headless): mode browser, mock printer native, tampilan HP.
+
+## Konsep kode (nama fungsi penting)
+- Event delegation pakai atribut `data-act` / `data-f`, ditangani `clickAct(a,v)`.
+- Migrasi data bertahap pakai `IMG_V` (sekarang 9). `fixSt()` memperbaiki stasiun printer yang yatim (cocokkan berdasarkan nama).
+- Nomor antrian: prefix **DI** (makan di sini) & **TA** (bungkus/take away); pesanan disimpan langsung dapat nomor (`takeNo`, `peekNo`, `cartNo`).
+- Pembayaran: layar ala Kasir Pintar dengan keypad (`pay()`, `payParts()`, `dueAmt()`); tombol uang pas/nominal menambah.
+- Layout kasir: menu kiri & panel pesanan kanan scroll sendiri, total+tombol terkunci di bawah (`layoutFix`). Latar **selalu putih** (`color-scheme:light`).
+
+## Struk & printer
+- 4 printer/stasiun: Kasir (struk pelanggan), Bakaran, Ala Carte, Minuman.
+- **Bakaran dan Ala Carte isinya sama**: semua makanan + tambahan. Minuman dicetak di printer Ala Carte, di bawah garis `- - - sobek di sini - - -`, dengan jam & no antrian lagi.
+- Job dikelompokkan per alamat printer, antre lewat `pQ` (jangan tolak saat sibuk).
+- Penamaan dapur: pakai nasi → "Nasi Ayam Bakar Dada"; tanpa nasi → "Ayam Bakar Paha"; "(tanpa tempe)" hanya untuk opsi nasi tanpa tempe.
+- Header tiket: `>> TAMBAHAN <<`, `>> BATAL <<`, `>> KOREKSI <<`, `>> PRE-ORDER hh:mm <<`; bagian `** MAKAN DI SINI **` / `** BUNGKUS **`.
+- Struk pelanggan: logo (raster ESC/POS `GS v 0`, `LOGO_RAS`), tanpa baris nama, alamat + WA di atas.
+- Hapus pesanan tersimpan → **tidak dicetak**.
+
+## Pesanan tersimpan (bill)
+- Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
+- Item yang sudah dipesan dikunci (ikon gembok). Buka gembok → +/- mengoreksi baris itu langsung, **tanpa tiket dapur**, stok & transaksi ikut menyesuaikan (`corr`, `adjU`).
+- Ada **Undo** simpan terakhir (`undoSave`). Jumlah bisa diketik manual.
+
+## Stok & kloter masak (tab Stok)
+- Stok Ayam / Taliwang / Ikan = **hanya yang sudah matang**, bertambah dari kloter. Ayam mentah tidak dihitung.
+- Paha/Dada/Campur tetap jadi pilihan menu di kasir, tapi **stok & kloter digabung** (Ayam, Taliwang, Ikan) — tidak dihitung per potong.
+- Kloter: bisa diedit, otomatis ditandai matang saat jamnya lewat, status matang bisa dibatalkan.
+- Kloter bisa ditandai untuk pre-order tertentu (dimasak sehari sebelumnya) → **tidak ikut dijual**, dipakai saat PO diambil (`b.po`, `p.ready`).
+- Papan "Bebas dijual sekarang" = stok matang − jatah PO.
+- Tutup toko: isi "Sisa hari ini" → jadi stok awal besok. Tombol "Sisa kemarin" sengaja dihapus.
+- Ganti hari → angka harian otomatis kosong.
+
+## Pre-order (tab Pre-order)
+- Dibuat dari keranjang, bisa diedit. Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
+- Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
+- "Cek sanggup" mensimulasikan stok vs pesanan.
+- Pembayaran: DP atau lunas, tunai atau transfer.
+  - **DP tunai** disimpan terpisah, baru dihitung sebagai uang masuk **di hari H pengambilan**.
+  - **Transfer** dihitung di hari transfer diterima.
+- Panel menampilkan **sisa** yang harus dibayar (bukan total).
+- Batal: 2 opsi — **refund** atau **DP hangus** — tercatat detail; PO batal bisa dihapus.
+- Rekap menampilkan uang masuk per metode, DP hangus, DP tunai yang dipisah, daftar pembayaran PO.
+
+## Menu (ringkas)
+- Makanan: Nasi Ayam Bakar, Nasi Ikan Bakar, Ayam Bakar Taliwang, dll + tambahan (pentol bakar, nasi, tempe bacem, sambal terasi, sayur asam).
+- Minuman: Es Susu, Es Tawar, Teh Hangat, Es Teh Susu, Teh Tawar (Rp5.000, foto sama dengan Teh Hangat), Jeruk Hangat, Kopi, Kopi Susu, Air Mineral, Aqua Gelas, Air Hangat. (Es Teh, Es Jeruk, Es Markisa sudah dihapus.)
+
+## Dokumen
+- Panduan pegawai: Claude Doc "Panduan Kasir Ayam Bakar Mas Tarjo" (https://claude.ai/artifact/G4TovEkBGpVJAMNnq6qd7X); PDF-nya ada di folder laptop "Ayam Bakar Mas Tarjo/Project Mesin Kasir".
+
+## Belum dikerjakan / rencana
+- Sinkron realtime (Firebase) antara tablet & HP — menunggu keputusan: HP cuma monitor atau ikut input. Rahmad perlu bikin project Firebase & kirim config.
+- Fitur backup/restore data (wajib sebelum ganti APK).
+- Opsional: batas pergantian hari bisnis (misal jam 04:00).
+- Nanti disambungkan dengan bot WhatsApp Business warung.
