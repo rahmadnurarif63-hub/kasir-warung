@@ -124,7 +124,7 @@ h2{font-size:28px;line-height:1.1;margin:0 0 6px;text-wrap:balance}h3{font-size:
 .bv{text-align:right;font-weight:600;white-space:nowrap}.bn{color:var(--mut);white-space:nowrap}
 @media(max-width:520px){.br{grid-template-columns:44px minmax(0,1fr) 84px}.bn{display:none}}
 .tbl tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
-.warnbox{background:var(--warn);border-radius:12px;padding:14px;margin-top:16px}.warnbox pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:8px 0}
+.warnbox{background:var(--warn);border-radius:12px;padding:14px;margin-top:16px}.sychip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}.sychip.ok{background:#dcfce7;color:#166534}.sychip.bad{background:#fff4d1;color:#854d0e}.warnbox pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:8px 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .kpi{background:var(--card);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}.kpi span{font-size:13px;color:var(--mut)}.kpi b{font-size:20px;white-space:nowrap}
 .kpi.main{background:var(--red);color:#fff;grid-column:span 2}.kpi.main span,.kpi.main small{color:#fff;opacity:.9}.kpi.main b{font-size:clamp(26px,4vw,36px)}
@@ -194,7 +194,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
     <button data-act="tab" data-v="rekap">Rekap</button>
     <button data-act="tab" data-v="set">Pengaturan</button>
   </nav>
-  <label class="who">Kasir <select id="kasirSel"></select></label>
+  <span id="syChip"></span><label class="who">Kasir <select id="kasirSel"></select></label>
 </header>
 <div id="alert"></div>
 <main id="view"></main>
@@ -240,7 +240,7 @@ else if(S.dataV!==DATA_V){const n=sample(),img={};S.menu.forEach(m=>{if(m.img)im
   S.menu=n.menu.map(m=>img[m.name.toLowerCase()]?{...m,img:img[m.name.toLowerCase()]}:m);S.stock=n.stock;if(!S.settings.stations||!S.settings.stations.length)S.settings.stations=n.settings.stations;
   S.dataV=DATA_V;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.__upgraded=true}
 const famOfName=k=>{const m=String(k).match(/^(ayam|taliwang|ikan)/i);return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():k};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(window.__syReady)syOnSave();return true}catch(e){return false}};
 if((S.imgV||0)<9){const fams={};S.stock.forEach(x=>{const m=String(x.name).match(/^(ayam|taliwang)\s+(paha|dada)$/i);if(m){const f=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();(fams[f]=fams[f]||[]).push(x)}});
   for(const f in fams){const L=fams[f],keep=L[0],map={},NM=L.map(x=>x.name);L.forEach(x=>map[x.id]=keep.id);keep.qty=L.reduce((a,x)=>a+(+x.qty||0),0);keep.min=L.reduce((a,x)=>a+(+x.min||0),0);keep.name=f;S.stock=S.stock.filter(x=>x===keep||!L.includes(x));
     const remap=u=>{if(!u)return u;const o={};for(const k in u){const t=map[k]||k;o[t]=(o[t]||0)+u[k]}return o};
@@ -452,7 +452,7 @@ function preTicket(p){return{no:'PO '+p.time,saved:true,pre:p.id,time:new Date()
 function prePrint(p,auto){const t=preTicket(p);p.printed=true;save();if(NP()){nativeRun(t,txKeys(t,false));if(auto)toast('Tiket pesanan '+p.cust+' jam '+p.time+' dicetak ke dapur');return}showSaved(t,'dikirim ke dapur')}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
 function preAlert(msg){let b=document.getElementById('pBar');if(!b){b=document.createElement('div');b.id='pBar';b.className='pbar';b.onclick=()=>b.remove();document.body.appendChild(b)}b.innerHTML=msg+'<br><small style="font-weight:600">ketuk untuk tutup</small>';beep()}
-function preTick(){if(!S)return;const now=nowMin();S.pre=S.pre||[];
+function preTick(){if(!S)return;if(window.__syReady&&syMon()){if(tab==='kasir'){const b=document.getElementById('preBar');if(b&&!syBusyInput())b.outerHTML=preBarHTML()}return}const now=nowMin();S.pre=S.pre||[];
   const auto=prodToday().filter(b=>!b.done&&!b.noAuto&&tmin(b.time)<=now);if(auto.length){auto.forEach(b=>{b.done=true;b.auto=true;b.doneAt=new Date().toISOString();kStock(b,1,'Kloter matang '+b.time)});save();preAlert('&#9989; Kloter '+auto.map(b=>esc(b.grp)+' '+b.qty+' (jam '+esc(b.time)+')').join(', ')+' otomatis ditandai <b>matang</b>.<br>Kalau ternyata belum matang, buka Pre-order lalu tekan <b>batalkan</b> di kloter itu.');if(tab==='pre')render()}
   preToday().filter(p=>preOpen(p)&&!p.made&&!p.warned&&!p.printed&&needBy(p)-15<=now&&needBy(p)>now).forEach(p=>{p.warned=true;save();preAlert('&#9200; 15 menit lagi siapkan pre-order <b>'+esc(p.cust)+'</b> · '+prePorsi(p)+' porsi · ambil jam '+esc(p.time))});
   preToday().filter(p=>preOpen(p)&&!p.made&&!p.printed&&needBy(p)<=now).forEach(p=>{prePrint(p,true);preAlert('&#128293; Waktunya siapkan pre-order <b>'+esc(p.cust)+'</b> · '+prePorsi(p)+' porsi · ambil jam '+esc(p.time)+'<br>Tiket sudah dikirim ke dapur.')});if(tab==='pre'||tab==='stok')render();else if(tab==='kasir'){const b=document.getElementById('preBar');if(b)b.outerHTML=preBarHTML()}}
@@ -692,7 +692,7 @@ function vRekap(){const r=rk();return `<section class="band" style="padding-top:
   <div class="two"><div><h3>Per menu</h3>${r.it.length?`<table class="tbl"><thead><tr><th>Menu</th><th class="r">Porsi</th><th class="r">Rp</th><th class="r">Untung</th></tr></thead><tbody>${r.it.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.q}</td><td class="r">${num(o.r)}</td><td class="r">${num(o.p)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div>
   <div><h3>Per kasir</h3>${r.ks.length?`<table class="tbl"><thead><tr><th>Kasir</th><th class="r">Transaksi</th><th class="r">Rp</th></tr></thead><tbody>${r.ks.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.n}</td><td class="r">${num(o.r)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div></div>
   <h3>Daftar transaksi</h3>${r.T.length?`<table class="tbl stack"><thead><tr><th>No</th><th>Jam</th><th>Kasir</th><th>Jenis</th><th>Bayar</th><th class="r">Total (Rp)</th><th>Aksi</th></tr></thead><tbody>${r.T.map(t=>`<tr class="${t.void?'void':''}"><td>${t.no}</td><td>${hm(t.time).slice(6)}</td><td>${esc(t.kasir)}</td><td>${esc(t.type)}</td><td>${esc(t.pay)}</td><td class="r">${num(t.total)}${t.void?' (batal)':''}</td><td class="acts"><button class="btn ghost" data-act="view" data-v="${t.id}">Lihat / cetak</button>${t.void?'':`<button class="btn ${voidAsk===t.id?'red':'ghost'}" data-act="void" data-v="${t.id}">${voidAsk===t.id?'Yakin batalkan?':'Batalkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada transaksi di tanggal ini.</p>'}</section>`}
-function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''}</small></h2>
+function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''}</small></h2>${window.__syReady?syHTML():''}
   <div class="form"><label>Nama warung<input class="in" data-f="set" data-k="name" value="${esc(st.name)}"></label>
   <label>Alamat di struk<textarea class="in" rows="3" data-f="set" data-k="addr">${esc(st.addr)}</textarea></label>
   <label>Pesan bawah struk<input class="in" data-f="set" data-k="footer" value="${esc(st.footer)}"></label>
@@ -825,7 +825,9 @@ function doVoid(id){const t=S.tx.find(x=>x.id===id);if(!t||t.void)return;t.lines
 document.addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').hidden=true;return}
   const b=e.target.closest('[data-act]');if(!b)return;clickAct(b.dataset.act,b.dataset.v)});
 function clickAct(a,v){
+  if(window.__syReady&&syGuard(a,v))return;
   switch(a){
+  case 'sylogin':case 'sylogout':case 'syrole':case 'syuse':syAct(a,v);break;
   case 'nxt':nxOpen=!nxOpen;refBar();break;
   case 'pmade':{const p=preOf(v);if(p){p.made=new Date().toISOString();p.warned=true;save();toast('✓ Pesanan '+p.cust+' ditandai sudah dibuat')}refBar();break}
   case 'punmade':{const p=preOf(v);if(p){delete p.made;save()}refBar();break}
@@ -982,8 +984,93 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-1300';
+const APP_V='20261203-1330';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
+/* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
+const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
+const SYK='kasirSync.v1',FBV='10.14.1',SYROOT='kasir',SYCOLL=['tx','pre','costs'],SYMAPS=['prod'];
+const SY_PRE_OWN=['pays','status','ready','cancel','txId'],SY_PROD_OWN=['done','doneAt','auto','sisa'];
+const SY_BLOCK=new Set(['simpan','bdel','lock','eadj','undo','pay','paym','cash','kp','pconfirm','bdone','bundo','sisa','tutup','tutupok','sisaok','ppay','ppayin','ppm','ppsave','pcancel','pcxok','pprint','void','sadd','esave','sdel','madd','mdel','reset','stadd','stdel','cost','csave','cdel','imgdel','addBahan','ptest','pscan','pall','pone','ptone','pS','pD','pB','clearall','splok','pnota']);
+let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYK))||{}}catch(e){return{}}})();if(!SY.dev)SY.dev='d'+uid()+uid();
+const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};sySave();
+let syHooked=false,fbDb=null,fbUser=null,syState='off',syConn=false,syLast={},syRemote={},syPend={},syBase=null,syT1=null,syT2=null,syT3=null,syAsk=null,syMsg='',syBusy=false,syRefs=[],syDefer=false,syGotData=false;
+const syOn=()=>syState==='on'&&!!fbDb;
+const syMon=()=>syOn()&&SY.role==='pantau';
+const syKey=x=>String(x).replace(/[.#$\[\]\/]/g,'_');
+function syFlat(s){const f={};for(const k in s){if(k==='dataV')continue;const v=s[k];if(v===undefined)continue;
+  if(SYCOLL.includes(k)&&Array.isArray(v)){f['c/'+k+'/_']='1';v.forEach((it,i)=>{f['c/'+k+'/'+syKey(it&&it.id!=null?it.id:'i'+i)]=JSON.stringify({o:i,d:it})})}
+  else if(SYMAPS.includes(k)&&v&&typeof v==='object'&&!Array.isArray(v)){f['m/'+k+'/_']='1';for(const d in v)f['m/'+k+'/'+syKey(d)]=JSON.stringify(v[d])}
+  else f['k/'+syKey(k)]=JSON.stringify(v)}return f}
+function syUnflat(f){const s={},cl={};for(const p in f){const a=p.split('/');try{
+  if(a[0]==='k')s[a[1]]=JSON.parse(f[p]);
+  else if(a[0]==='c'){cl[a[1]]=cl[a[1]]||[];if(a[2]!=='_')cl[a[1]].push(JSON.parse(f[p]))}
+  else if(a[0]==='m'){s[a[1]]=s[a[1]]||{};if(a[2]!=='_')s[a[1]][a[2]]=JSON.parse(f[p])}}catch(e){}}
+  for(const k in cl)s[k]=cl[k].sort((x,y)=>x.o-y.o).map(x=>x.d);return s}
+function syTreeFlat(t){const f={};if(!t)return f;for(const k in (t.k||{}))f['k/'+k]=t.k[k];for(const g of ['c','m'])for(const c in (t[g]||{}))for(const id in t[g][c])f[g+'/'+c+'/'+id]=t[g][c][id];return f}
+function syLoadSdk(){if(window.firebase&&firebase.database)return Promise.resolve();const one=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}-compat.js`;s.onload=ok;s.onerror=()=>no(new Error('Gagal memuat Firebase (cek internet)'));document.head.appendChild(s)});return one('app').then(()=>one('auth')).then(()=>one('database'))}
+function syStatus(m){syMsg=m||'';const e=document.getElementById('syChip');if(e)e.outerHTML=syChip();if(tab==='set'&&!syBusyInput())render()}
+function syBusyInput(){const a=document.activeElement;return(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!$('#dlg').hidden}
+function syChip(){if(!SY.role)return '<span id="syChip"></span>';const t=syState!=='on'?'☁ '+(syMsg||'menyambung…'):!syConn?'☁ offline (data tetap tersimpan)':SY.role==='utama'?'☁ Tersambung · kasir utama':'☁ Tersambung · pantau';return `<span id="syChip" class="sychip ${syState==='on'&&syConn?'ok':'bad'}" data-act="tab" data-v="set">${esc(t)}</span>`}
+function syRender(){if(syBusyInput()){if(!syDefer){syDefer=true;const go=()=>{setTimeout(()=>{if(syBusyInput())return;document.removeEventListener('focusout',go);syDefer=false;render()},150)};document.addEventListener('focusout',go)}return}render()}
+async function syStart(){if(!SY.role)return;try{syStatus('memuat…');await syLoadSdk();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  if(syHooked){fbUser=firebase.auth().currentUser;if(fbUser)syBoot();return}syHooked=true;firebase.auth().onAuthStateChanged(u=>{fbUser=u;if(u&&SY.role)syBoot();else{syStop();syStatus('belum login');}})}catch(e){syStatus(e.message)}}
+function syStop(){syRefs.forEach(r=>{try{r.off()}catch(e){}});syRefs=[];fbDb=null;syState='off'}
+async function syBoot(){syStop();fbDb=firebase.database();const R=n=>fbDb.ref(SYROOT+'/'+n);
+  const ci=fbDb.ref('.info/connected');ci.on('value',s=>{syConn=!!s.val();syStatus()});syRefs.push(ci);
+  try{if(SY.role==='utama'){syStatus('cek data cloud…');const snap=await R('data').once('value'),rf=syTreeFlat(snap.val()),has=!!rf['k/menu'];
+      if(has&&!SY.init){const m=(await R('meta').once('value')).val()||{};syAsk={rf,by:m.by||'perangkat lain',at:m.at||0,ntx:Object.keys(rf).filter(p=>p.startsWith('c/tx/')&&!p.endsWith('/_')).length};syState='ask';syStatus('pilih data');tab='set';render();return}
+      syLast=has?rf:{};SY.init=true;sySave();syGoMaster()}
+    else{syState='on';syRemote={};syGotData=false;['k','c/tx','c/pre','c/costs','m/prod'].forEach(p=>{const r=R('data/'+p),pre=p+'/';const on=sn=>{syRemote[pre+sn.key]=sn.val();syGotData=true;syRebuildSoon()};r.on('child_added',on);r.on('child_changed',on);r.on('child_removed',sn=>{delete syRemote[pre+sn.key];syRebuildSoon()});syRefs.push(r)});
+      const ib=R('inbox');ib.on('child_removed',sn=>{if(syPend[sn.key]){delete syPend[sn.key];syRebuildSoon()}});syRefs.push(ib);
+      const mt=R('meta');mt.on('value',s=>{const m=s.val()||{};SY.mInfo=m;});syRefs.push(mt);syStatus()}
+  }catch(e){syState='err';syStatus('gagal: '+(e.code==='PERMISSION_DENIED'?'akses ditolak':e.message))}}
+function syGoMaster(){const R=n=>fbDb.ref(SYROOT+'/'+n);syState='on';R('meta').update({master:SY.dev,masterName:SY.name||'Tablet',at:Date.now(),by:SY.name||'Tablet'});
+  const mm=R('meta/master');mm.on('value',s=>{const v=s.val();if(v&&v!==SY.dev&&SY.role==='utama'){SY.role='pantau';sySave();toast('☁ Perangkat lain jadi kasir utama. Perangkat ini sekarang mode pantau.');syBoot()}});syRefs.push(mm);
+  const ib=R('inbox');ib.on('child_added',sn=>{let o=null;try{o=JSON.parse(sn.val())}catch(e){}if(!o){sn.ref.remove();return}if(SY.role!=='utama'||!o)return;try{syApplyOp(S,o,true)}catch(e){}save();sn.ref.remove();toast('☁ '+(o.t==='pre'?'Pre-order':'Kloter')+' diperbarui dari '+(o.from||'HP'));syRender()});syRefs.push(ib);
+  syStatus();syPush()}
+function syApplyOp(s,o,master){if(o.t==='pre'){s.pre=s.pre||[];const i=s.pre.findIndex(x=>x.id===o.id);
+    if(o.rm){if(i>=0&&!(master&&(s.pre[i].pays||[]).length&&!s.pre[i].hidden))s.pre.splice(i,1)}
+    else if(o.nw){if(i<0)s.pre.push(o.nw)}
+    else if(i>=0){const set={...(o.set||{})};if(master)SY_PRE_OWN.forEach(k=>delete set[k]);Object.assign(s.pre[i],set);(o.del||[]).filter(k=>!master||!SY_PRE_OWN.includes(k)).forEach(k=>delete s.pre[i][k])}}
+  else if(o.t==='prod'){s.prod=s.prod||{};const a=s.prod[o.date]=s.prod[o.date]||[],i=a.findIndex(x=>x.id===o.id);
+    if(o.rm){if(i>=0&&!(master&&a[i].done&&!a[i].sisa))a.splice(i,1)}
+    else if(o.nw){if(i<0)a.push(o.nw)}
+    else if(i>=0){if(master&&a[i].done&&!a[i].sisa)return;const set={...(o.set||{})};if(master)SY_PROD_OWN.forEach(k=>delete set[k]);Object.assign(a[i],set);(o.del||[]).filter(k=>!master||!SY_PROD_OWN.includes(k)).forEach(k=>delete a[i][k])}}}
+function syPush(){if(!syOn()||SY.role!=='utama')return;const f=syFlat(S),u={};for(const p in f)if(syLast[p]!==f[p])u[p]=f[p];for(const p in syLast)if(!(p in f))u[p]=null;if(!Object.keys(u).length)return;
+  fbDb.ref(SYROOT+'/data').update(u).then(()=>{for(const p in u){if(u[p]===null)delete syLast[p];else syLast[p]=u[p]}fbDb.ref(SYROOT+'/meta').update({at:Date.now(),by:SY.name||'Tablet'})}).catch(e=>syStatus('gagal kirim: '+(e.code||e.message)))}
+function syDiff(rA,lA){const R=new Map((rA||[]).map(x=>[x.id,x])),L=new Map((lA||[]).map(x=>[x.id,x])),ops=[],J=JSON.stringify;
+  for(const [id,l] of L){const r=R.get(id);if(!r){ops.push({id,nw:l});continue}const set={},del=[];for(const k in l)if(J(l[k])!==J(r[k]))set[k]=l[k];for(const k in r)if(!(k in l))del.push(k);if(Object.keys(set).length||del.length)ops.push({id,set,del})}
+  for(const id of R.keys())if(!L.has(id))ops.push({id,rm:true});return ops}
+function syOutbox(){if(!syMon()||!syBase)return;const B=JSON.parse(syBase),out=[];syDiff(B.pre,S.pre).forEach(o=>out.push({t:'pre',...o}));
+  new Set([...Object.keys(B.prod||{}),...Object.keys(S.prod||{})]).forEach(d=>syDiff((B.prod||{})[d],(S.prod||{})[d]).forEach(o=>out.push({t:'prod',date:d,...o})));
+  if(!out.length)return;const u={};out.forEach(o=>{const k=fbDb.ref().push().key;const v={...o,from:SY.name||'HP',at:Date.now()};u[k]=JSON.stringify(v);syPend[k]=JSON.parse(u[k])});
+  syBase=JSON.stringify({pre:S.pre||[],prod:S.prod||{}});fbDb.ref(SYROOT+'/inbox').update(u).then(()=>toast('☁ Terkirim ke tablet kasir')).catch(e=>toast('Gagal kirim: '+(e.code||e.message)))}
+function syRebuildSoon(){clearTimeout(syT2);syT2=setTimeout(syRebuild,350)}
+function syRebuild(){if(!syMon())return;const R=syUnflat(syRemote);if(!R.menu||!R.settings){syStatus();return}const ns={...S,...R};ns.dataV=S.dataV;Object.values(syPend).forEach(o=>{try{syApplyOp(ns,o,false)}catch(e){}});S=ns;
+  syBase=JSON.stringify({pre:S.pre||[],prod:S.prod||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syRender()}
+function syOnSave(){if(!window.__syReady||!syOn())return;if(SY.role==='utama'){clearTimeout(syT1);syT1=setTimeout(syPush,700)}else{clearTimeout(syT3);syT3=setTimeout(syOutbox,250)}}
+function syGuard(a,v){if(!syMon())return false;let bad=SY_BLOCK.has(a);if(!bad&&(a==='kedit'||a==='ksave'||a==='kdel')){const b=Object.values(S.prod||{}).flat().find(x=>x.id===v);bad=!!(b&&b.done&&!b.sisa)}
+  if(bad)toast('📱 Mode pantau: ini hanya bisa dilakukan di tablet kasir');return bad}
+function syHTML(){const on=syOn(),r=SY.role;let b='';
+  if(syAsk){const d=syAsk.at?new Date(syAsk.at).toLocaleString('id-ID'):'-';b=`<div class="warnbox"><b>Di cloud sudah ada data</b> (${syAsk.ntx} transaksi, terakhir dari <b>${esc(syAsk.by)}</b>, ${esc(d)}).<br>Pilih data mana yang dipakai untuk perangkat kasir utama ini:<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="btn" data-act="syuse" data-v="cloud">Pakai data cloud (data perangkat ini diganti)</button><button class="btn ghost" data-act="syuse" data-v="local">Pakai data perangkat ini (cloud diganti)</button></div></div>`}
+  else if(!r||!fbUser){b=`<div class="form"><label>Email akun warung<input class="in" id="syE" type="email" autocomplete="username" value="${esc(SY.email||'')}"></label><label>Password<input class="in" id="syP" type="password" autocomplete="current-password"></label>
+    <label>Nama perangkat<input class="in" id="syN" placeholder="Tablet / Laptop / HP Rahmad" value="${esc(SY.name||'')}"></label>
+    <label>Peran perangkat<select class="in" id="syR"><option value="utama" ${r==='utama'?'selected':''}>Kasir utama: tablet di warung (transaksi & cetak)</option><option value="pantau" ${r!=='utama'?'selected':''}>Pantau: laptop / HP (lihat data, input pre-order & kloter)</option></select></label></div>
+    <button class="btn" data-act="sylogin" ${syBusy?'disabled':''}>${syBusy?'Menyambung…':'Sambungkan'}</button>${syMsg&&r?` <span class="mut small">${esc(syMsg)}</span>`:''}`}
+  else{const np=Object.keys(syPend).length;b=`<p>Status: <b>${on?(syConn?'tersambung':'offline, nanti dikirim otomatis'):esc(syMsg||'menyambung…')}</b> · akun ${esc(fbUser.email||'')} · perangkat <b>${esc(SY.name||'-')}</b></p>
+    <p>Peran: <b>${r==='utama'?'Kasir utama':'Pantau'}</b>${r==='pantau'?` — transaksi, pembayaran, dan stok hanya dari tablet kasir. Pre-order dan kloter yang dibuat di sini dikirim ke tablet.${np?` <b>${np} perubahan menunggu tablet</b>.`:''}`:' — semua data dari perangkat ini dikirim ke cloud.'}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${r==='utama'?`<button class="btn ghost" data-act="syrole" data-v="pantau">Jadikan mode pantau</button>`:`<button class="btn ghost" data-act="syrole" data-v="utama">Jadikan kasir utama</button>`}<button class="btn ghost" data-act="sylogout">Keluar akun</button></div>`}
+  return `<h3>Sinkron tablet · laptop · HP</h3><p class="mut">Data tersimpan di cloud (Firebase) dan otomatis sama di semua perangkat. Cukup login sekali per perangkat.</p>${b}`}
+async function syAct(a,v){
+  if(a==='sylogin'){const e=String($('#syE').value).trim(),p=$('#syP').value,n=String($('#syN').value).trim(),r=$('#syR').value;if(!e||!p){toast('Isi email dan password');return}
+    SY.email=e;SY.name=n||(r==='utama'?'Tablet':'HP');SY.role=r;sySave();syBusy=true;render();
+    try{await syLoadSdk();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);await firebase.auth().signInWithEmailAndPassword(e,p);syBusy=false;toast('Login berhasil');syStart()}
+    catch(err){syBusy=false;SY.role=null;sySave();const c=err.code||'';syMsg=/wrong-password|invalid-credential|user-not-found|invalid-email/.test(c)?'Email atau password salah':/network/.test(c)?'Tidak ada internet':(err.message||c);render();toast(syMsg)}}
+  else if(a==='sylogout'){try{await firebase.auth().signOut()}catch(e){}syStop();SY.role=null;SY.init=false;sySave();syLast={};syPend={};syAsk=null;render();toast('Keluar dari sinkron. Data di perangkat ini tetap ada.')}
+  else if(a==='syrole'){SY.role=v;if(v==='utama')SY.init=false;sySave();syAsk=null;await syBoot();render()}
+  else if(a==='syuse'){if(!syAsk)return;const A=syAsk;syAsk=null;if(v==='cloud'){const R=syUnflat(A.rf);S={...S,...R};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}syLast=A.rf;SY.init=true;sySave();syGoMaster();render();toast(v==='cloud'?'Data cloud dipakai di perangkat ini':'Data perangkat ini dikirim ke cloud')}}
+window.__kasir={get S(){return S},get SY(){return SY},get pend(){return syPend},save:()=>save()};window.__syReady=true;if(SY.role)syStart();
+
 chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
 }

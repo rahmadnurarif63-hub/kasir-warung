@@ -9,7 +9,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 
 ## Arsitektur
 - **Satu file** `index.html` (HTML+CSS+JS, tanpa build). Di-host di GitHub Pages (repo `rahmadnurarif63-hub/kasir-warung`, branch `main`).
-- Data disimpan di **localStorage** key `kasirWarung.v1` (per perangkat, belum ada sinkron).
+- Data disimpan di **localStorage** key `kasirWarung.v1`, dan disinkron ke **Firebase Realtime Database** (project `kasir-mas-tarjo`, region Singapore, akun Google mastarjoayambakar@gmail.com).
 - APK Android = Capacitor yang memuat halaman GitHub Pages (`android-app/`). Printer Bluetooth lewat plugin native `android-app/native/PrinterPlugin.java`. `MainActivity.java` mematikan cache WebView.
 - `.github/workflows/apk.yml` build APK → GitHub Release (`apk-N`). Ditandatangani **paksa** dengan keystore repo (`android-app/keystore`, alias `androiddebugkey`, pass `android`, SHA-256 e755a074…).
   - ⚠️ APK yang terpasang di tablet sekarang (apk-1) ditandatangani kunci acak yang hilang → tidak bisa di-update ("paket bentrok"). **Jangan suruh uninstall** (data localStorage hilang). Perlu fitur backup/restore dulu sebelum ganti APK.
@@ -71,8 +71,15 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 ## Dokumen
 - Panduan pegawai: Claude Doc "Panduan Kasir Ayam Bakar Mas Tarjo" (https://claude.ai/artifact/G4TovEkBGpVJAMNnq6qd7X); PDF-nya ada di folder laptop "Ayam Bakar Mas Tarjo/Project Mesin Kasir".
 
+## Sinkron (Firebase)
+- Login Email/Password (sign-up publik dimatikan; akun dibuat di console). Rules: `kasir/` hanya `auth != null`.
+- Config Firebase ada di `FB_CFG`; SDK compat 10.14.1 dari gstatic dimuat saat perlu. Setelan sinkron per perangkat di localStorage `kasirSync.v1` (role, nama, dev id).
+- Peran: **utama** (tablet) = satu-satunya penulis data ke `kasir/data` (`k/<key>` JSON string, `c/tx|pre|costs/<id>` {o,d}, `m/prod/<tanggal>`), kirim diff tiap `save()`. **pantau** (laptop/HP) = baca live; perubahan pre-order & kloter dikirim sebagai op field-level ke `kasir/inbox`, tablet menerapkan lalu menghapusnya. Field milik tablet (pays, status, ready, cancel, txId; done/doneAt/auto/sisa kloter) tidak bisa ditimpa pantau.
+- Mode pantau memblokir transaksi, pembayaran, stok, cetak, pengaturan menu (`SY_BLOCK`), dan `preTick` tidak jalan (tidak ada alarm/cetak/auto-matang di HP).
+- Hanya 1 kasir utama (`meta/master`); kalau perangkat lain jadi utama, yang lama otomatis jadi pantau. Utama baru yang mendapati cloud sudah berisi data diminta pilih: pakai data cloud atau data perangkat ini.
+- Tes: `/tmp/sytest.py` + mock Firebase `/tmp/fbmock.js` (3 perangkat, 18 cek).
+- Cloud = backup: tablet bisa diinstal ulang lalu login sebagai utama → "Pakai data cloud".
+
 ## Belum dikerjakan / rencana
-- Sinkron realtime (Firebase) antara tablet & HP — menunggu keputusan: HP cuma monitor atau ikut input. Rahmad perlu bikin project Firebase & kirim config.
-- Fitur backup/restore data (wajib sebelum ganti APK).
 - Opsional: batas pergantian hari bisnis (misal jam 04:00).
 - Nanti disambungkan dengan bot WhatsApp Business warung.
