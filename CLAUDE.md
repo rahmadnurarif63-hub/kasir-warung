@@ -80,6 +80,11 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Tes: `/tmp/sytest.py` + mock Firebase `/tmp/fbmock.js` (3 perangkat, 18 cek).
 - Cloud = backup: tablet bisa diinstal ulang lalu login sebagai utama → "Pakai data cloud".
 
+## Versi latihan (artifact Claude)
+- Artifact claude.ai (slug `f010cdd3-…`, https://claude.ai/artifact/WeNXGrwLJA6yyQCXyxffpr) = tempat latihan/coba-coba, data terpisah dari tablet.
+- `const TRAIN_AT=''` di `<script>` pertama: kalau diisi 'HH:MM', jam aplikasi dimulai dari jam itu (Date di-override dengan offset, disimpan di localStorage `kasirTrain.v1`), ada bar oranye MODE LATIHAN + tombol ulang, dan sinkron dimatikan.
+- GitHub (tablet) **selalu** `TRAIN_AT=''`. Artifact sekarang dipublish dengan `TRAIN_AT='07:00'` (permintaan Rahmad 3 Des 2026 untuk training pegawai) — kembalikan ke '' kalau dia minta "ubah ke jam sekarang".
+
 ## Belum dikerjakan / rencana
 - Opsional: batas pergantian hari bisnis (misal jam 04:00).
 - Nanti disambungkan dengan bot WhatsApp Business warung.

@@ -170,7 +170,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .pya{display:grid;grid-template-columns:auto auto 1fr;gap:8px;margin-top:8px}.pya .pay{margin-top:0;min-height:56px}.pya .pay:disabled{opacity:.5}
 @media(max-width:760px){.pyg{grid-template-columns:1fr}.kp button{min-height:46px}}
 .crr{font-size:12px;color:#b91c1c;font-weight:800}
-.updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer}
+.trainbar{background:#ea580c;color:#fff;font-weight:800;text-align:center;padding:6px 10px;font-size:14px}.trainbar button{margin-left:10px;background:#fff;color:#ea580c;border:0;border-radius:999px;padding:3px 12px;font-weight:800;cursor:pointer}.updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer}
 .prebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#1d1916;color:#fff;border-radius:10px;padding:7px 12px;margin-bottom:8px;font-size:14px;cursor:pointer}.prebar b{font-size:17px}.prebar .lowf b{color:#fca5a5}.prebar .nx{margin-left:auto;color:#fde68a;font-weight:700;background:none;border:1px solid #fde68a55;border-radius:8px;padding:3px 10px;cursor:pointer;font-size:14px}.prebar .nx.late{color:#fca5a5;border-color:#fca5a5aa}.nxp{background:#fff;border:2px solid #1d1916;border-radius:12px;margin:-4px 0 10px;padding:6px 10px;box-shadow:0 8px 20px #0002}.nxp h4{margin:4px 0 6px;font-size:14px;display:flex;justify-content:space-between}.nxr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.nxr:first-of-type{border-top:0}.nxr .ck{flex:none;width:34px;height:34px;border-radius:8px;border:2px solid #16a34a;background:#fff;color:transparent;font-size:20px;font-weight:800;cursor:pointer;line-height:1}.nxr .ck:hover,.nxr .ck:active{background:#dcfce7;color:#16a34a}.nxr .nb{flex:none;background:#1d1916;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;margin-top:2px}.nxr .late{color:#b91c1c;font-weight:800}.nxd{font-size:12px;color:var(--mut);padding:6px 0 2px;border-top:1px dashed var(--line)}.nxd button{background:none;border:0;color:#2563eb;cursor:pointer;font-size:12px;padding:0 4px}
 .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.pcard{background:#fff;color:#1d1916;border-radius:12px;padding:10px 12px;border:2px solid #e9e3db}.pcard h4{margin:0 0 4px;font-size:18px}.pcard div{display:flex;justify-content:space-between}.pcard .big{border-top:2px solid #1d1916;margin-top:4px;padding-top:4px;font-size:18px}.pcard .big b{font-size:24px;color:#15803d}.pcard.lowf .big b{color:#b91c1c}
 .pre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;color:#1d1916;border-radius:10px;padding:8px 10px;margin:6px 0;border-left:6px solid #1d4ed8}.pre.selesai{border-left-color:#15803d}.pre.selesai .pl{opacity:.6}.pre.batal{border-left-color:#999}.pre.batal .pl{opacity:.5;text-decoration:line-through}.pre .pl{display:flex;gap:10px}.pre .pt{font-size:22px;min-width:64px}
@@ -201,6 +201,15 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 <p class="sample">Menu, harga, dan stok di sini masih contoh. Ganti di tab Pengaturan dan Stok. Data tersimpan di perangkat ini saja (versi prototipe).</p>
 <div id="dlg" class="dlg" hidden></div>
 <div id="toast" class="toast" hidden></div>
+<script>
+const TRAIN_AT='';
+(()=>{if(!TRAIN_AT)return;const K='kasirTrain.v1',RD=Date,today=new RD().toDateString();let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}
+ if(!o||o.at!==TRAIN_AT||o.day!==today){const d=new RD(),hm=TRAIN_AT.split(':');o={at:TRAIN_AT,day:today,off:new RD(d.getFullYear(),d.getMonth(),d.getDate(),+hm[0],+hm[1]).getTime()-RD.now()};try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+ const off=o.off;class FD extends RD{constructor(...a){if(a.length)super(...a);else super(RD.now()+off)}static now(){return RD.now()+off}}window.Date=FD;
+ window.__trainReset=()=>{try{localStorage.removeItem(K)}catch(e){}location.reload()};
+ const show=()=>{const b=document.createElement('div');b.className='trainbar';b.innerHTML='&#127891; MODE LATIHAN &middot; jam dimulai '+TRAIN_AT+' &middot; data di sini bukan data warung <button onclick="__trainReset()">Ulang ke '+TRAIN_AT+'</button>';document.body.prepend(b)};
+ if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -984,7 +993,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261203-1600';
+const APP_V='20261203-1615';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1012,7 +1021,7 @@ function syStatus(m){syMsg=m||'';const e=document.getElementById('syChip');if(e)
 function syBusyInput(){const a=document.activeElement;return(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!$('#dlg').hidden}
 function syChip(){if(!SY.role)return '<span id="syChip"></span>';const t=syState!=='on'?'☁ '+(syMsg||'menyambung…'):!syConn?'☁ offline (data tetap tersimpan)':SY.role==='utama'?'☁ Tersambung · kasir utama':'☁ Tersambung · pantau';return `<span id="syChip" class="sychip ${syState==='on'&&syConn?'ok':'bad'}" data-act="tab" data-v="set">${esc(t)}</span>`}
 function syRender(){if(syBusyInput()){if(!syDefer){syDefer=true;const go=()=>{setTimeout(()=>{if(syBusyInput())return;document.removeEventListener('focusout',go);syDefer=false;render()},150)};document.addEventListener('focusout',go)}return}render()}
-async function syStart(){if(!SY.role)return;try{syStatus('memuat…');await syLoadSdk();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+async function syStart(){if(!SY.role||TRAIN_AT)return;try{syStatus('memuat…');await syLoadSdk();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
   if(syHooked){fbUser=firebase.auth().currentUser;if(fbUser)syBoot();return}syHooked=true;firebase.auth().onAuthStateChanged(u=>{fbUser=u;if(u&&SY.role)syBoot();else{syStop();syStatus('belum login');}})}catch(e){syStatus(e.message)}}
 function syStop(){syRefs.forEach(r=>{try{r.off()}catch(e){}});syRefs=[];fbDb=null;syState='off'}
 async function syBoot(){syStop();fbDb=firebase.database();const R=n=>fbDb.ref(SYROOT+'/'+n);
@@ -1062,6 +1071,7 @@ function syHTML(){const on=syOn(),r=SY.role;let b='';
     <div class="row" style="gap:8px;flex-wrap:wrap">${r==='utama'?`<button class="btn ghost" data-act="syrole" data-v="pantau">Jadikan mode pantau</button>`:`<button class="btn ghost" data-act="syrole" data-v="utama">Jadikan kasir utama</button>`}<button class="btn ghost" data-act="sylogout">Keluar akun</button></div>`}
   return `<h3>Sinkron tablet · laptop · HP</h3><p class="mut">Data tersimpan di cloud (Firebase) dan otomatis sama di semua perangkat. Cukup login sekali per perangkat.</p>${b}`}
 async function syAct(a,v){
+  if(a==='sylogin'&&TRAIN_AT){toast('Mode latihan: sinkron dimatikan supaya data warung aman');return}
   if(a==='sylogin'){const e=String($('#syE').value).trim(),p=$('#syP').value,n=String($('#syN').value).trim(),r=$('#syR').value;if(!e||!p){toast('Isi email dan password');return}
     SY.email=e;SY.name=n||(r==='utama'?'Tablet':'HP');SY.role=r;sySave();syBusy=true;render();
     try{await syLoadSdk();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);await firebase.auth().signInWithEmailAndPassword(e,p);syBusy=false;toast('Login berhasil');syStart()}
