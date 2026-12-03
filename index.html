@@ -170,6 +170,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .pya{display:grid;grid-template-columns:auto auto 1fr;gap:8px;margin-top:8px}.pya .pay{margin-top:0;min-height:56px}.pya .pay:disabled{opacity:.5}
 @media(max-width:760px){.pyg{grid-template-columns:1fr}.kp button{min-height:46px}}
 .crr{font-size:12px;color:#b91c1c;font-weight:800}
+.updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="top">
@@ -513,7 +514,7 @@ function vRekap(){const r=rk();return `<section class="band" style="padding-top:
   <div class="two"><div><h3>Per menu</h3>${r.it.length?`<table class="tbl"><thead><tr><th>Menu</th><th class="r">Porsi</th><th class="r">Rp</th><th class="r">Untung</th></tr></thead><tbody>${r.it.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.q}</td><td class="r">${num(o.r)}</td><td class="r">${num(o.p)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div>
   <div><h3>Per kasir</h3>${r.ks.length?`<table class="tbl"><thead><tr><th>Kasir</th><th class="r">Transaksi</th><th class="r">Rp</th></tr></thead><tbody>${r.ks.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.n}</td><td class="r">${num(o.r)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div></div>
   <h3>Daftar transaksi</h3>${r.T.length?`<table class="tbl stack"><thead><tr><th>No</th><th>Jam</th><th>Kasir</th><th>Jenis</th><th>Bayar</th><th class="r">Total (Rp)</th><th>Aksi</th></tr></thead><tbody>${r.T.map(t=>`<tr class="${t.void?'void':''}"><td>${t.no}</td><td>${hm(t.time).slice(6)}</td><td>${esc(t.kasir)}</td><td>${esc(t.type)}</td><td>${esc(t.pay)}</td><td class="r">${num(t.total)}${t.void?' (batal)':''}</td><td class="acts"><button class="btn ghost" data-act="view" data-v="${t.id}">Lihat / cetak</button>${t.void?'':`<button class="btn ${voidAsk===t.id?'red':'ghost'}" data-act="void" data-v="${t.id}">${voidAsk===t.id?'Yakin batalkan?':'Batalkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada transaksi di tanggal ini.</p>'}</section>`}
-function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan</h2>
+function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''}</small></h2>
   <div class="form"><label>Nama warung<input class="in" data-f="set" data-k="name" value="${esc(st.name)}"></label>
   <label>Alamat di struk<textarea class="in" rows="3" data-f="set" data-k="addr">${esc(st.addr)}</textarea></label>
   <label>Pesan bawah struk<input class="in" data-f="set" data-k="footer" value="${esc(st.footer)}"></label>
@@ -751,6 +752,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const APP_V='20261203-0735';
+async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
+chkUpd();setInterval(chkUpd,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
 }
 </script>
