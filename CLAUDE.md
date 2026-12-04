@@ -56,7 +56,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 ## Pre-order (tab Pre-order)
 - Dibuat dari keranjang, bisa diedit. Tombol **+ Pre-order** dengan keranjang kosong → **mode pre-order** (`C.preMode`, `noStk()`): stok tidak dicek, menu yang habis tetap bisa dipilih (pagi hari sebelum kloter matang); tombol bawah jadi "Simpan pre-order". Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
 - Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
-- "Cek sanggup" mensimulasikan stok vs pesanan. Jatah pesanan dihitung bertahap selama waktu siap (0,6 menit/porsi), bukan sekaligus di awal — jadi stok yang ada sekarang dipakai duluan, sisanya menunggu kloter berikut (cek di menit sebelum kloter matang).
+- "Cek sanggup" mensimulasikan stok vs pesanan. Bisa **banyak menu sekaligus** (baris + Tambah menu → `cekMultiHTML`, per jenis Ayam/Taliwang/Ikan, waktu siap dari total porsi via param `N`), dan ada tombol **"Cek sanggup pesanan ini"** di form pre-order (pakai isi keranjang, hanya untuk tanggal hari ini). Jatah pesanan dihitung bertahap selama waktu siap (0,6 menit/porsi), bukan sekaligus di awal — jadi stok yang ada sekarang dipakai duluan, sisanya menunggu kloter berikut (cek di menit sebelum kloter matang).
 - Notifikasi PO di bar atas kasir bisa diklik → daftar turun (urut waktu siapkan paling awal). Centang = **sudah dibuat** (`p.made`): hilang dari notifikasi, alarm/cetak otomatis berhenti, jatah stok tetap disimpan sampai diambil. Bisa "batal centang".
 - Pembayaran: DP atau lunas, tunai atau transfer.
   - **DP tunai** disimpan terpisah, baru dihitung sebagai uang masuk **di hari H pengambilan**.
