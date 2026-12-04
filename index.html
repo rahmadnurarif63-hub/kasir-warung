@@ -432,7 +432,13 @@ const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const preQty=p=>p.lines.reduce((a,l)=>addTo(a,grpOfLine(l)),{});
 const prePorsi=p=>p.lines.reduce((a,l)=>a+l.qty,0);
 const lead=p=>{const n=prePorsi(p),due=tmin(p.time),rush=due>=11*60&&due<=13*60+30;return Math.max(10,Math.ceil(n*0.6))+(rush?20:0)};
-const needBy=p=>tmin(p.time)-lead(p);
+const workOf=n=>Math.max(10,Math.ceil(n*0.6)),rushB=d=>d>=660&&d<=810?20:0;
+/* antrian dapur: pre-order hari ini yang belum dibuat dikerjakan berurutan, dijadwalkan mundur dari jam ambil */
+function preSched(extra){const L=preToday().filter(p=>preOpen(p)&&!p.made).map(p=>({id:p.id,due:tmin(p.time),w:workOf(prePorsi(p)),n:prePorsi(p),p}));
+  if(extra)L.push({id:'_new',due:tmin(extra.time),w:workOf(extra.n),n:extra.n});
+  L.sort((a,b)=>b.due-a.due||(a.id==='_new'?1:b.id==='_new'?-1:0));let lim=Infinity;const o={};
+  for(const x of L){const end=Math.min(x.due-rushB(x.due),lim),st=end-x.w;o[x.id]={...x,st,end};lim=st}return o}
+const needBy=p=>{if(p.date===dkey()&&preOpen(p)&&!p.made){const x=preSched()[p.id];if(x)return x.st}return tmin(p.time)-lead(p)};
 const preOpen=p=>p.status!=='selesai'&&p.status!=='batal';
 const preTodo=()=>preToday().filter(p=>preOpen(p)&&!p.made).sort((a,b)=>needBy(a)-needBy(b)||tmin(a.time)-tmin(b.time));
 const preToday=(d)=>(S.pre||[]).filter(p=>p.date===(d||dkey()));
@@ -445,20 +451,20 @@ function walkRate(){const KS=KEYS();const o={},hrs={};const today=dkey();for(let
   for(const k of KS){const man=(S.settings.walk||{})[k];if(man!=null&&man!=='')r[k]=+man;else if(hrs[k])r[k]=Math.round(o[k]/hrs[k]);else if(hT)r[k]=Math.round((sT[k]||0)/hT);else r[k]=0}return r}
 /* simulasi hari ini untuk satu kelompok. extra = {qty,time} pesanan yang mau dicek */
 const stockNow=k=>(GRP()[famOf(k)]||[]).reduce((a,id)=>a+((stockOf(id)||{}).qty||0),0);
-function sim(k,extra,useWalk=true){const now=nowMin(),B=prodToday().filter(b=>b.grp===k||(isFam(k)&&famOf(b.grp)===k)),used=0,st0=Math.max(0,stockNow(k));
-  const P=preToday().filter(preOpen).map(p=>({nb:needBy(p),due:tmin(p.time),D:Math.max(1,lead(p)-(tmin(p.time)>=660&&tmin(p.time)<=810?20:0)),q:Math.max(0,(preQty(p)[k]||0)-(isFam(k)?readyOf(p,k):0)),p})).filter(x=>x.q);
-  if(extra){const n=extra.qty,N=extra.n||n,due=tmin(extra.time),rush=due>=660&&due<=810;P.push({nb:due-(Math.max(10,Math.ceil(N*0.6))+(rush?20:0)),due,D:Math.max(10,Math.ceil(N*0.6)),q:n,extra:1})}
+function sim(k,extra,useWalk=true){const now=nowMin(),B=prodToday().filter(b=>b.grp===k||(isFam(k)&&famOf(b.grp)===k)),used=0,st0=Math.max(0,stockNow(k)),SC=preSched(extra?{time:extra.time,n:extra.n||extra.qty}:null);
+  const P=preToday().filter(preOpen).map(p=>({nb:p.made?-1:SC[p.id]?SC[p.id].st:needBy(p),due:tmin(p.time),D:SC[p.id]?SC[p.id].w:Math.max(1,lead(p)-rushB(tmin(p.time))),q:Math.max(0,(preQty(p)[k]||0)-(isFam(k)?readyOf(p,k):0)),p})).filter(x=>x.q);
+  if(extra){const n=extra.qty,X=SC._new;P.push({nb:Math.max(X.st,now),due:X.due,D:X.w,q:n,extra:1})}
   const rate=useWalk?(walkRate()[k]||0):0;const cks=[...new Set([now,...B.filter(b=>!b.done).map(b=>Math.max(now,tmin(b.time)<now?now+15:tmin(b.time))),...B.filter(b=>!b.done&&tmin(b.time)>now).map(b=>tmin(b.time)-1),...P.flatMap(x=>[Math.max(now,x.nb),x.nb+x.D])])].filter(t=>t>=now).sort((a,b)=>a-b);
   const bt=b=>b.done?-1:Math.max(tmin(b.time),tmin(b.time)<now?now+15:0);
   const rows=cks.map(t=>{const ck=st0+B.filter(b=>!b.done&&bt(b)<=t).reduce((a,b)=>a+(+b.qty||0),0),res=P.reduce((a,x)=>a+(x.nb<now?x.q:Math.ceil(x.q*Math.min(1,Math.max(0,(t-x.nb)/x.D)))),0),walk=Math.round(rate*(t-now)/60);return{t,ck,res,walk,left:ck-used-res-walk}});
-  return{rows,rate,used,P,B}}
+  return{rows,rate,used,P,B,SC}}
 function free1(k){const s=sim(k,null,false);return s.rows.length?Math.min(...s.rows.map(r=>r.left)):0}
 function freeNow(k){return isFam(k)?free1(k):Math.min(free1(k),free1(famOf(k)))}
-function cekSanggup(k,qty,time,N){if(!isFam(k)){const a=cek1(k,qty,time,N),b=cek1(famOf(k),qty,time,N);if(a.ok&&!b.ok)return b;if(!a.ok&&!b.ok){a.short=Math.max(a.short,b.short);if(b.first!=null&&(a.first==null||b.first<a.first))a.first=b.first;if(b.alt&&(!a.alt||b.alt>a.alt))a.alt=b.alt}return a}return cek1(k,qty,time,N)}
-function cek1(k,qty,time,N){const s=sim(k,{qty,time,n:N});const due=tmin(time),n=N||qty,nb=due-(Math.max(10,Math.ceil(n*0.6))+(due>=660&&due<=810?20:0));const bad=s.rows.filter(r=>r.left<0);
-  let ok=!bad.length,short=bad.length?-Math.min(...bad.map(r=>r.left)):0,alt=null;
-  if(!ok){for(let t=Math.ceil((due+15)/15)*15;t<=23*60;t+=15){const s2=sim(k,{qty,time:tstr(t),n:N});if(!s2.rows.some(r=>r.left<0)){alt=tstr(t);break}}}
-  return{ok,short,alt,s,nb,first:bad.length?bad[0].t:null}}
+function cekSanggup(k,qty,time,N){if(!isFam(k)){const a=cek1(k,qty,time,N),b=cek1(famOf(k),qty,time,N);if(a.ok&&!b.ok)return b;if(!a.ok&&!b.ok){a.short=Math.max(a.short,b.short);a.late=a.late||b.late;if(b.first!=null&&(a.first==null||b.first<a.first))a.first=b.first;if(b.alt&&(!a.alt||b.alt>a.alt))a.alt=b.alt}return a}return cek1(k,qty,time,N)}
+function cek1(k,qty,time,N){const s=sim(k,{qty,time,n:N});const due=tmin(time),nb=s.SC._new.st,now=nowMin(),late=nb<now-1;const bad=s.rows.filter(r=>r.left<0);
+  let ok=!bad.length&&!late,short=bad.length?-Math.min(...bad.map(r=>r.left)):0,alt=null;
+  if(!ok){for(let t=Math.ceil((due+15)/15)*15;t<=23*60;t+=15){const s2=sim(k,{qty,time:tstr(t),n:N});if(!s2.rows.some(r=>r.left<0)&&s2.SC._new.st>=now-1){alt=tstr(t);break}}}
+  return{ok,short,alt,s,nb,late,first:bad.length?bad[0].t:null}}
 function preTicket(p){return{no:'PO '+p.time,saved:true,pre:p.id,time:new Date().toISOString(),type:(p.type||'Bungkus')+' (PESANAN '+p.time+')',cust:p.cust,lines:p.lines.map(l=>({...l,st:stOf(menuOf(l.id))}))}}
 function prePrint(p,auto){const t=preTicket(p);p.printed=true;save();if(NP()){nativeRun(t,txKeys(t,false));if(auto)toast('Tiket pesanan '+p.cust+' jam '+p.time+' dicetak ke dapur');return}showSaved(t,'dikirim ke dapur')}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
@@ -499,8 +505,8 @@ function cekRead(){const G=[...document.querySelectorAll('.cekrows .cG')],Q=[...
 function cekItems(rows){const o={};rows.forEach(r=>{if(r.k&&r.q>0)o[r.k]=(o[r.k]||0)+r.q});return Object.entries(o).map(([k,q])=>({k,q}))}
 function cekMultiHTML(items,time){if(items.length===1)return cekHTML(items[0].k,items[0].q,time);const N=items.reduce((a,x)=>a+x.q,0),R=items.map(x=>({...x,r:cekSanggup(x.k,x.q,time,N)})),ok=R.every(x=>x.r.ok),bad=R.filter(x=>!x.r.ok),alt=ok?null:bad.every(x=>x.r.alt)?bad.map(x=>x.r.alt).sort().pop():null,nb=Math.min(...R.map(x=>x.r.nb));
   return `<div class="cekr ${ok?'ok':'no'}"><b>${ok?`&#10003; Sanggup semua: ${R.map(x=>x.q+' '+esc(x.k)).join(' + ')} (${N} porsi) jam ${esc(time)}`:`&#9888; Belum sanggup semua untuk jam ${esc(time)}`}</b>
-  <div>${ok?`Mulai siapkan jam <b>${tstr(nb)}</b> (waktu siap dihitung dari total ${N} porsi).`:bad.map(x=>`<b>${esc(x.k)}</b> kurang ${x.r.short}${x.r.first!=null?` (minus mulai jam ${tstr(x.r.first)})`:''}`).join(' · ')+'. '+(alt?`Paling cepat semua lengkap jam <b>${alt}</b>.`:'Geser jam tidak cukup. Tambah atau majukan kloter, lalu cek lagi.')}</div>
-  ${R.map(x=>`<div class="cekf"><b>${x.r.ok?'&#10003;':'&#9888;'} ${esc(x.k)}: ${x.q} porsi${x.r.ok?' · cukup':' · kurang '+x.r.short}</b>${cekStory(x.k,x.q,time,x.r)}${cekDetail(x.r)}</div>`).join('')}
+  <div>${ok?`Mulai siapkan jam <b>${tstr(nb)}</b> (waktu siap dihitung dari total ${N} porsi).`:bad.map(x=>x.r.short?`<b>${esc(x.k)}</b> kurang ${x.r.short}${x.r.first!=null?` (minus mulai jam ${tstr(x.r.first)})`:''}`:`<b>${esc(x.k)}</b>: waktunya nggak kekejar`).join(' · ')+'. '+(alt?`Paling cepat semua lengkap jam <b>${alt}</b>.`:'Geser jam tidak cukup. Tambah atau majukan kloter, lalu cek lagi.')}</div>
+  ${R.map(x=>`<div class="cekf"><b>${x.r.ok?'&#10003;':'&#9888;'} ${esc(x.k)}: ${x.q} porsi${x.r.ok?' · cukup':x.r.short?' · kurang '+x.r.short:' · waktu nggak kekejar'}</b>${cekStory(x.k,x.q,time,x.r)}${cekDetail(x.r)}</div>`).join('')}
   <p class="mut small">Tiap jenis (Ayam, Taliwang, Ikan) dihitung dari stok & kloternya masing-masing. Waktu siap dihitung dari total porsi pesanan.</p></div>`}
 function cekTable(r){return `<table class="tbl small"><thead><tr><th>Jam</th><th class="r">Matang</th><th class="r">Jatah pesanan</th><th class="r">Perkiraan jualan biasa</th><th class="r">Sisa</th></tr></thead><tbody>${r.s.rows.map(x=>`<tr><td>${tstr(x.t)}</td><td class="r">${x.ck}</td><td class="r">${x.res}</td><td class="r">${x.walk}</td><td class="r ${x.left<0?'neg':''}"><b>${x.left}</b></td></tr>`).join('')}</tbody></table>`}
 function cekStory(k,q,time,r){const s=r.s,rows=s.rows,due=tmin(time),u=k==='Ikan'?'ekor':'potong',nm=k==='Taliwang'?'ayam taliwang':k.toLowerCase();
@@ -509,13 +515,17 @@ function cekStory(k,q,time,r){const s=r.s,rows=s.rows,due=tmin(time),u=k==='Ikan
   li.push(K.length?`&#128293; Kloter yang akan matang: ${K.map(b=>`<b>${esc(b.time)}</b> (+${b.qty})`).join(', ')}.`:`&#128293; Tidak ada kloter ${esc(nm)} lagi hari ini.`);
   if(PO.length)li.push(`&#128203; Pesanan lain yang ikut dihitung: ${PO.map(x=>`${esc(x.p.time)} ${esc(x.p.cust)} (${x.q})`).join(', ')}.`);
   if(s.rate)li.push(`&#128722; Jualan biasa diperkirakan ±${s.rate} ${u}/jam.`);
+  li.push(cekQueue(s.SC));
   if(r.ok){li.push(`&#9989; Pesanan ini mulai disiapkan jam <b>${tstr(r.nb)}</b>, siap jam <b>${esc(time)}</b>.`);
     if(mn){const nx=K.find(b=>tmin(b.time)===mn.t+1);li.push(`&#9888;&#65039; Stok paling tipis jam <b>${tstr(mn.t)}</b>${nx?` (sebelum kloter ${esc(nx.time)} matang)`:''}: tinggal <b>${mn.left}</b> ${u}.`)}
     if(last)li.push(`&#128994; Setelah semua pesanan dibuat, sisa buat jualan biasa ±<b>${last.left}</b> ${u}.`)}
-  else{li.push(`&#10060; Mulai <b>kurang ${r.short} ${u}</b> sekitar jam <b>${r.first!=null?tstr(r.first):'-'}</b>${r.first!=null&&r.first>due?' (pesanan ini terkejar, tapi sesudahnya jualan biasa / pesanan lain kehabisan)':''}.`);
+  else if(r.late&&!r.short){li.push(`&#9200; <b>Waktunya nggak kekejar</b>: harus mulai disiapkan jam <b>${tstr(r.nb)}</b>, sudah lewat.`);li.push(`&#128161; Solusi: ${r.alt?`geser jam ambil ke <b>${r.alt}</b>, atau `:''}kurangi jumlah porsi.`)}
+  else{if(r.late)li.push(`&#9200; Waktunya juga nggak kekejar: harus mulai jam <b>${tstr(r.nb)}</b>, sudah lewat.`);li.push(`&#10060; Mulai <b>kurang ${r.short} ${u}</b> sekitar jam <b>${r.first!=null?tstr(r.first):'-'}</b>${r.first!=null&&r.first>due?' (pesanan ini terkejar, tapi sesudahnya jualan biasa / pesanan lain kehabisan)':''}.`);
     const sol=[`tambah kloter minimal <b>${r.short}</b> ${u} yang matang sebelum jam ${r.first!=null?tstr(r.first):esc(time)}`];if(r.alt)sol.push(`geser jam ambil ke <b>${r.alt}</b>`);if(s.rate)sol.push('tahan sebagian jualan biasa');
     li.push(`&#128161; Solusi: ${sol.join(', atau ')}.`)}
   return `<ul class="cekst">${li.map(x=>`<li>${x}</li>`).join('')}</ul>`}
+function cekQueue(SC){const X=SC._new,A=Object.values(SC).sort((a,b)=>a.st-b.st),Q=A.filter(x=>x.end>X.st-1&&x.st<X.due);
+  return `&#128105;&#8205;&#127859; Antrian dapur: ${Q.map(x=>`${tstr(x.st)}–${tstr(x.end)} ${x.id==='_new'?'<b>pesanan ini</b>':esc(x.p.cust)} (${x.n} porsi${x.id==='_new'?'':', ambil '+esc(x.p.time)})`).join(' &rarr; ')}${Q.length>1?' (dikerjakan berurutan)':''}.`}
 function cekDetail(r){return `<details class="cekd"><summary>Lihat hitungan per jam</summary>${cekTable(r)}<p class="mut small">"Matang" = stok matang sekarang + kloter yang belum matang sesuai jamnya. "Perkiraan jualan biasa" = ±${r.s.rate}/jam dari sekarang sampai jam itu. Waktu siap dihitung ±30 menit per 50 porsi, +20 menit kalau jam makan siang.</p></details>`}
 function cekHTML(k,q,time){const r=cekSanggup(k,q,time);
   return `<div class="cekr ${r.ok?'ok':'no'}"><b class="cekh">${r.ok?`&#10003; SANGGUP: ${q} porsi ${esc(k)} jam ${esc(time)}`:`&#9888; BELUM SANGGUP: ${q} porsi ${esc(k)} jam ${esc(time)}`}</b>${cekStory(k,q,time,r)}${cekDetail(r)}</div>`}
@@ -1021,7 +1031,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261204-0915';
+const APP_V='20261204-0935';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
