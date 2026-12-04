@@ -37,6 +37,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Header tiket: `>> TAMBAHAN <<`, `>> BATAL <<`, `>> KOREKSI <<`, `>> PRE-ORDER hh:mm <<`; bagian `** MAKAN DI SINI **` / `** BUNGKUS **`.
 - Struk pelanggan: logo (raster ESC/POS `GS v 0`, `LOGO_RAS`), tanpa baris nama, alamat + WA di atas.
 - Hapus pesanan tersimpan → **tidak dicetak**.
+- Rekap harian → Daftar transaksi: tombol **Lihat** hanya menampilkan struk & tiket (`showTx(t,false,true)`); cetak ulang lewat tombol "Cetak ulang…".
 
 ## Pesanan tersimpan (bill)
 - Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
@@ -53,7 +54,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Ganti hari → angka harian otomatis kosong.
 
 ## Pre-order (tab Pre-order)
-- Dibuat dari keranjang, bisa diedit. Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
+- Dibuat dari keranjang, bisa diedit. Tombol **+ Pre-order** dengan keranjang kosong → **mode pre-order** (`C.preMode`, `noStk()`): stok tidak dicek, menu yang habis tetap bisa dipilih (pagi hari sebelum kloter matang); tombol bawah jadi "Simpan pre-order". Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
 - Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
 - "Cek sanggup" mensimulasikan stok vs pesanan. Jatah pesanan dihitung bertahap selama waktu siap (0,6 menit/porsi), bukan sekaligus di awal — jadi stok yang ada sekarang dipakai duluan, sisanya menunggu kloter berikut (cek di menit sebelum kloter matang).
 - Notifikasi PO di bar atas kasir bisa diklik → daftar turun (urut waktu siapkan paling awal). Centang = **sudah dibuat** (`p.made`): hilang dari notifikasi, alarm/cetak otomatis berhenti, jatah stok tetap disimpan sampai diambil. Bisa "batal centang".
