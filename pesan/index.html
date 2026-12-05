@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ayam Bakar Mas Tarjo · Sekayu</title>
+<meta name="description" content="Pondok Ayam Bakar Mas Tarjo, Sekayu. Pesan online untuk diambil, atau chat WhatsApp kami.">
+<meta property="og:title" content="Ayam Bakar Mas Tarjo">
+<meta property="og:description" content="Pesan online, ambil di warung. Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu.">
+<meta property="og:image" content="img/logo.png">
+<meta name="theme-color" content="#c8281a">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c8281a;--redd:#9e1d12;--yel:#f2b705;--ink:#1d1916;--mut:#6f665f;--bg:#fffaf3;--card:#fff;--line:#eadfd3;--ok:#15803d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+/* hero */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;padding:28px 0 26px}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--yel);opacity:.18}
+.hero .wrap{display:flex;gap:16px;align-items:center;position:relative;z-index:1}
+.hero img{width:92px;height:auto;flex:none;filter:drop-shadow(0 4px 10px #0004)}
+.hero h1{font-weight:900;font-size:clamp(26px,7vw,38px);line-height:1.02;letter-spacing:-.5px}
+.hero p{opacity:.92;margin-top:6px;font-size:15px}
+.st{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#fff;color:var(--ink);font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.st.cl i{background:#dc2626}
+/* tombol utama */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-18px auto 0;position:relative;z-index:2}
+.big{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:16px 10px;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 6px 18px #0002}
+.b1{grid-column:1/-1;background:var(--yel);color:var(--ink);font-size:19px;padding:18px}
+.b2{background:#25d366;color:#fff}
+.b3{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.b4{grid-column:1/-1;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;padding:12px}
+.info{margin:18px 0 6px;display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.info b{color:var(--ink)}
+h2{font-size:22px;font-weight:900;margin:26px 0 10px}
+/* menu */
+.cats{display:flex;gap:8px;overflow:auto;padding:2px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+.cats button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;white-space:nowrap}
+.cats button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
+.it .ph{aspect-ratio:4/3;background:#f3ebe1 center/cover no-repeat;position:relative}
+.it .ph .x{position:absolute;inset:0;background:#000a;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px}
+.it .tx{padding:10px;display:grid;gap:2px;flex:1}
+.it b{font-size:15px}
+.it .pr{color:var(--red);font-weight:800}
+.it .ad{margin-top:6px;align-self:end;background:var(--red);color:#fff;border-radius:10px;padding:7px;font-weight:800;text-align:center}
+.it[disabled]{opacity:.65}
+.it[disabled] .ad{background:#bbb}
+.qb{position:absolute;top:8px;right:8px;background:var(--yel);color:var(--ink);font-weight:900;border-radius:999px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.empty{color:var(--mut);padding:24px 0;text-align:center}
+/* bar keranjang */
+.cbar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px #0001;z-index:20}
+.cbar button{width:100%;max-width:688px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-weight:800;font-size:17px}
+/* sheet */
+.ov{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sh h3{font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cls{border:0;background:#f3ebe1;border-radius:10px;width:36px;height:36px;font-size:20px}
+.grp{margin-top:14px}.grp>b{display:block;margin-bottom:6px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.chs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:700;text-align:left}
+.chs button.on{border-color:var(--red);background:#fff1ef}
+.chs button small{display:block;color:var(--mut);font-weight:400}
+.chs button[disabled]{opacity:.45;text-decoration:line-through}
+.qty{display:flex;align-items:center;gap:12px;margin:16px 0}
+.qty button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:800}
+.qty b{font-size:22px;min-width:30px;text-align:center}
+.pri{width:100%;border:0;border-radius:14px;padding:15px;background:var(--red);color:#fff;font-weight:800;font-size:17px}
+.pri[disabled]{background:#bbb}
+.sec{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px;background:#fff;font-weight:800;margin-top:8px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ln small{color:var(--mut)}
+.ln .q{display:flex;gap:6px;align-items:center}
+.ln .q button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800}
+.tot{display:flex;justify-content:space-between;font-weight:900;font-size:19px;margin:12px 0}
+label.f{display:grid;gap:4px;margin-top:10px;font-weight:700;font-size:14px}
+.in{border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;width:100%;background:#fff}
+.in:focus{outline:none;border-color:var(--red)}
+.pay{border:2px solid var(--yel);background:#fffbea;border-radius:14px;padding:12px;margin-top:14px;display:grid;gap:8px}
+.pay img{width:100%;max-width:300px;margin:0 auto;display:block;border-radius:10px}
+.note{font-size:13px;color:var(--mut)}
+.err{color:#b91c1c;font-weight:700;font-size:14px}
+.stat{text-align:center;padding:20px 6px;display:grid;gap:10px}
+.stat .ic{font-size:56px}
+.spin{width:44px;height:44px;border:5px solid #f3ebe1;border-top-color:var(--red);border-radius:50%;margin:0 auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hp{position:absolute;left:-9999px}
+footer{margin:40px 0 120px;color:var(--mut);font-size:13px;text-align:center}
+.row{display:flex;gap:8px;align-items:center}.mine{margin-top:14px;background:#fff;border:2px solid var(--yel);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mine button{border:0;background:var(--yel);border-radius:10px;padding:8px 12px;font-weight:800}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><img src="img/logo.png" alt="Logo Ayam Bakar Mas Tarjo"><div><h1>AYAM BAKAR<br>MAS TARJO</h1><p>Ayam bakar, ayam taliwang &amp; ikan bakar di Sekayu</p><span class="st" id="st"><i></i><span>Memuat…</span></span></div></div></header>
+<main class="wrap">
+  <div class="acts">
+    <button class="big b1" data-a="menu">&#128722; Pesan Online, Ambil di Warung</button>
+    <a class="big b2" href="https://wa.me/6281368535553?text=Halo%20Ayam%20Bakar%20Mas%20Tarjo" target="_blank" rel="noopener">&#128172; Chat WhatsApp</a>
+    <a class="big b3" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#128205; Lokasi</a>
+    <a class="big b4" href="https://instagram.com/ayambakar_mastarjo" target="_blank" rel="noopener">&#128247; Instagram @ayambakar_mastarjo</a>
+  </div>
+  <div id="mine"></div>
+  <div class="info"><div>&#128337; Buka setiap hari <b>08.00 – 20.00</b></div><div>&#128205; Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu, Musi Banyuasin</div></div>
+  <h2 id="menuH">Menu</h2>
+  <div class="cats" id="cats"></div>
+  <div id="menu"><p class="empty">Memuat menu…</p></div>
+  <footer>&copy; Pondok Ayam Bakar Mas Tarjo &middot; WA 0813-6853-5553</footer>
+</main>
+<div class="cbar" id="cbar" hidden><button data-a="cart"><span id="cbN"></span><span id="cbT"></span></button></div>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
+const WA='6281368535553',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID'),p2=n=>String(n).padStart(2,'0');
+const tmin=t=>{const[a,b]=String(t).split(':');return +a*60+(+b)},tstr=m=>p2(Math.floor(m/60))+':'+p2(m%60),nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+let db=null,MENU=null,INFO={acc:true,min:150000,buka:'08:00',tutup:'20:00'},IMG={},cart=[],cat='',pick=null,watching=null;
+try{cart=JSON.parse(sessionStorage.getItem('mtCart')||'[]')}catch(e){}
+const saveCart=()=>{try{sessionStorage.setItem('mtCart',JSON.stringify(cart))}catch(e){}};
+const mine=()=>{try{return JSON.parse(localStorage.getItem('mtMine')||'[]')}catch(e){return[]}};
+const setMine=a=>{try{localStorage.setItem('mtMine',JSON.stringify(a.slice(0,5)))}catch(e){}};
+const isOpen=()=>{const n=nowMin();return n>=tmin(INFO.buka)&&n<tmin(INFO.tutup)};
+const canOrder=()=>INFO.acc!==false&&isOpen()&&nowMin()<=tmin(INFO.tutup)-30;
+
+function status(){const e=$('#st'),o=isOpen();e.classList.toggle('cl',!o);e.querySelector('span').textContent=o?(INFO.acc===false?'Buka · pesan online sedang ditutup':'Buka sekarang · sampai '+INFO.tutup):'Tutup · buka lagi jam '+INFO.buka}
+function cats(){const C=[...new Set((MENU||[]).map(m=>m.c))];if(!cat||!C.includes(cat))cat='';$('#cats').innerHTML=['',...C].map(c=>`<button class="${cat===c?'on':''}" data-a="cat" data-v="${esc(c)}">${c?esc(c):'Semua'}</button>`).join('')}
+function menu(){if(!MENU){return}cats();const L=MENU.filter(m=>!cat||m.c===cat);if(!L.length){$('#menu').innerHTML='<p class="empty">Menu belum tersedia.</p>';return}
+  const G={};L.forEach(m=>(G[m.c]=G[m.c]||[]).push(m));
+  $('#menu').innerHTML=Object.entries(G).map(([c,ms])=>`${cat?'':`<h3 style="margin:16px 0 8px">${esc(c)}</h3>`}<div class="grid">${ms.map(m=>{const q=cart.filter(x=>x.id===m.id).reduce((a,x)=>a+x.q,0),from=m.p+Math.min(0,...(m.g||[]).map(g=>Math.min(...g.ch.map(c=>c.d||0))));
+    return `<button class="it" data-a="add" data-v="${esc(m.id)}" ${m.ok?'':'disabled'}><div class="ph" style="${IMG[m.id]?`background-image:url('${IMG[m.id]}')`:''}">${m.ok?'':'<div class="x">Habis</div>'}${q?`<span class="qb">${q}</span>`:''}</div><div class="tx"><b>${esc(m.n)}</b><span class="pr">${(m.g||[]).length?'mulai ':''}${rp(Math.min(m.p,from))}</span><span class="ad">${m.ok?'+ Tambah':'Habis'}</span></div></button>`}).join('')}</div>`).join('')}
+function cbar(){const n=cart.reduce((a,x)=>a+x.q,0),t=cart.reduce((a,x)=>a+x.q*x.p,0);$('#cbar').hidden=!n;$('#cbN').textContent=n+' item · Lihat pesanan';$('#cbT').textContent=rp(t);document.body.style.paddingBottom=n?'84px':''}
+const open=h=>{$('#sh').innerHTML=h;$('#ov').hidden=false},close=()=>{$('#ov').hidden=true;watching&&watching.off&&watching.off();watching=null};
+function showPick(){const m=MENU.find(x=>x.id===pick.id);const pr=m.p+(m.g||[]).reduce((a,g,i)=>a+(g.ch[pick.sel[i]]||{}).d,0),ok=(m.g||[]).every((g,i)=>(g.ch[pick.sel[i]]||{}).ok);
+  open(`<h3>${esc(m.n)}<button class="cls" data-a="close" aria-label="Tutup">&times;</button></h3>${IMG[m.id]?`<div style="aspect-ratio:16/9;background:url('${IMG[m.id]}') center/cover;border-radius:14px;margin-top:10px"></div>`:''}
+  ${(m.g||[]).map((g,i)=>`<div class="grp"><b>${esc(g.n)}</b><div class="chs">${g.ch.map((c,j)=>`<button class="${pick.sel[i]===j?'on':''}" data-a="sel" data-v="${i}:${j}" ${c.ok?'':'disabled'}>${esc(c.n)}${c.d?`<small>${c.d>0?'+':'-'}${rp(Math.abs(c.d)).slice(2)}</small>`:''}${c.ok?'':'<small>habis</small>'}</button>`).join('')}</div></div>`).join('')}
+  <div class="qty"><button data-a="pq" data-v="-1" aria-label="Kurangi">&minus;</button><b>${pick.q}</b><button data-a="pq" data-v="1" aria-label="Tambah">+</button></div>
+  <button class="pri" data-a="padd" ${ok?'':'disabled'}>Masukkan ke pesanan · ${rp(pr*pick.q)}</button>`)}
+function showCart(){if(!cart.length){close();return}const t=cart.reduce((a,x)=>a+x.q*x.p,0);
+  open(`<h3>Pesanan kamu<button class="cls" data-a="close" aria-label="Tutup">&times;</button></h3>${cart.map((x,i)=>`<div class="ln"><div><b>${esc(x.n)}</b>${x.ol?`<br><small>${esc(x.ol)}</small>`:''}<br><small>${rp(x.p)}</small></div><div class="q"><button data-a="cq" data-v="${i}:-1" aria-label="Kurangi">&minus;</button><b>${x.q}</b><button data-a="cq" data-v="${i}:1" aria-label="Tambah">+</button></div></div>`).join('')}
+  <div class="tot"><span>Total</span><span>${rp(t)}</span></div><button class="pri" data-a="checkout" ${canOrder()?'':'disabled'}>Lanjut isi data pengambilan</button>${canOrder()?'':`<p class="err" style="margin-top:8px">${INFO.acc===false?'Pesan online sedang ditutup. Silakan chat WhatsApp.':'Warung sudah tutup / mau tutup. Pesan online buka jam '+INFO.buka+'–'+tstr(tmin(INFO.tutup)-30)+'.'}</p>`}<button class="sec" data-a="close">Tambah menu lain</button>`)}
+function slots(){const a=Math.max(nowMin()+30,tmin(INFO.buka)+15),s=[];for(let m=Math.ceil(a/15)*15;m<=tmin(INFO.tutup)-15;m+=15)s.push(tstr(m));return s}
+let bukti=null;
+function showCheckout(){const t=cart.reduce((a,x)=>a+x.q*x.p,0),must=t>=(INFO.min||150000),S=slots();bukti=null;const me=JSON.parse(localStorage.getItem('mtMe')||'{}');
+  open(`<h3>Data pengambilan<button class="cls" data-a="close" aria-label="Tutup">&times;</button></h3>
+  <label class="f">Nama<input class="in" id="fN" maxlength="40" autocomplete="name" value="${esc(me.n||'')}" placeholder="Nama kamu"></label>
+  <label class="f">No. WhatsApp<input class="in" id="fW" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(me.w||'')}" placeholder="08xxxxxxxxxx"></label>
+  <label class="f">Jam ambil (hari ini)<select class="in" id="fJ">${S.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <label class="f">Catatan (opsional)<input class="in" id="fC" maxlength="120" placeholder="misal: sambal dipisah"></label>
+  <input class="hp" id="fH" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="pay">${must?`<b>Pesanan ${rp(t)} wajib dibayar di depan lewat QRIS</b>`:`<b>Pembayaran</b><label class="row"><input type="radio" name="pb" value="tempat" checked> Bayar di warung waktu ambil</label><label class="row"><input type="radio" name="pb" value="qris"> Bayar sekarang lewat QRIS</label>`}
+    <div id="qbox" ${must?'':'hidden'}><img src="img/qris.jpg" alt="QRIS Ayam Bakar Mas Tarjo"><p class="note">1. Scan QRIS di atas pakai m-banking / e-wallet.<br>2. Bayar tepat <b>${rp(t)}</b>.<br>3. Screenshot bukti bayar, lalu upload di bawah.</p><label class="f">Upload bukti bayar<input class="in" type="file" id="fB" accept="image/*"></label><img id="bPrev" alt="" hidden style="max-width:160px"></div></div>
+  <p class="err" id="fE"></p><button class="pri" data-a="send">Kirim pesanan · ${rp(t)}</button><p class="note" style="margin-top:8px">Pesanan dicek kasir dulu. Kamu dapat kabar di halaman ini kalau pesanan diterima.</p>`)}
+function shrink(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>350000&&q>.3){q-=.15;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
+async function send(){const E=$('#fE');E.textContent='';if($('#fH').value)return;const n=$('#fN').value.trim(),w0=$('#fW').value.replace(/\D/g,''),j=$('#fJ').value,c=$('#fC').value.trim();
+  const w=w0.startsWith('0')?'62'+w0.slice(1):w0.startsWith('62')?w0:w0?'62'+w0:'';
+  if(n.length<2){E.textContent='Isi nama kamu dulu ya.';return}if(!/^62\d{8,13}$/.test(w)){E.textContent='No. WhatsApp belum benar.';return}if(!j){E.textContent='Pilih jam ambil.';return}
+  const t=cart.reduce((a,x)=>a+x.q*x.p,0),must=t>=(INFO.min||150000),pb=must?'qris':(document.querySelector('input[name=pb]:checked')||{}).value||'tempat';
+  if(pb==='qris'&&!bukti){E.textContent='Upload bukti bayar QRIS dulu ya.';return}
+  if(mine().some(x=>x.st==='baru'&&Date.now()-x.at<3*3600e3)){E.textContent='Kamu masih punya pesanan yang menunggu konfirmasi. Tunggu dulu atau chat WhatsApp.';return}
+  const btn=document.querySelector('[data-a=send]');btn.disabled=true;btn.textContent='Mengirim…';
+  try{localStorage.setItem('mtMe',JSON.stringify({n,w:w0}))}catch(e){}
+  const o={nama:n,wa:w,jam:j,catatan:c,items:JSON.stringify(cart.map(x=>({id:x.id,n:x.n,o:x.ov,q:x.q,p:x.p}))),total:t,bayar:pb,st:'baru',at:Date.now()};if(pb==='qris')o.bukti=bukti;
+  try{const ref=db.ref('online').push();await ref.set(o);setMine([{id:ref.key,at:Date.now(),st:'baru'},...mine()]);cart=[];saveCart();cbar();menu();watch(ref.key);history.replaceState(null,'','?o='+ref.key)}
+  catch(e){btn.disabled=false;btn.textContent='Kirim pesanan';E.innerHTML='Pesanan gagal terkirim'+(String(e&&e.message||'').includes('PERMISSION')?' (nomor ini tidak bisa memesan online)':'')+'. <a href="'+waLink(n,j,c)+'" target="_blank" rel="noopener">Kirim lewat WhatsApp saja</a>.'}}
+function waLink(n,j,c){const t=cart.reduce((a,x)=>a+x.q*x.p,0);return 'https://wa.me/'+WA+'?text='+encodeURIComponent('Halo Mas Tarjo, saya mau pesan (ambil jam '+(j||'-')+'):\n'+cart.map(x=>'- '+x.q+'x '+x.n+(x.ol?' ('+x.ol+')':'')).join('\n')+'\nTotal '+rp(t)+'\nNama: '+(n||'')+(c?'\nCatatan: '+c:''))}
+function watch(id){close();open('<div class="stat"><div class="spin"></div><b>Memuat status pesanan…</b></div>');const r=db.ref('online/'+id);watching=r;
+  r.on('value',s=>{const o=s.val();if(!o){$('#sh').innerHTML='<div class="stat"><div class="ic">&#10067;</div><b>Pesanan tidak ditemukan.</b><button class="sec" data-a="close">Tutup</button></div>';return}
+    const M=mine();const k=M.find(x=>x.id===id);if(k&&k.st!==o.st){k.st=o.st;setMine(M);renderMine()}
+    let items=[];try{items=JSON.parse(o.items)}catch(e){}const list=`<div style="text-align:left;margin-top:6px">${items.map(x=>`<div class="ln"><span>${x.q}x ${esc(x.n)}${x.o?` <small>(${esc(String(x.o).split(',').filter(z=>!/^\s*campur\s*$/i.test(z)).join(',').trim())})</small>`:''}</span></div>`).join('')}<div class="tot"><span>Total</span><span>${rp(o.total)}</span></div></div>`;
+    const wa=`<a class="sec" style="display:block;text-decoration:none" href="https://wa.me/${WA}?text=${encodeURIComponent('Halo, saya '+o.nama+' tanya pesanan online jam '+o.jam)}" target="_blank" rel="noopener">&#128172; Chat warung</a>`;
+    $('#sh').innerHTML=o.st==='baru'?`<div class="stat"><div class="spin"></div><h3 style="justify-content:center">Menunggu konfirmasi kasir</h3><p>Pesanan atas nama <b>${esc(o.nama)}</b>, ambil jam <b>${esc(o.jam)}</b>.<br>Halaman ini otomatis berubah kalau sudah dicek. Jangan ditutup ya.</p>${list}${wa}<button class="sec" data-a="close">Tutup</button></div>`
+      :o.st==='terima'?`<div class="stat"><div class="ic">&#9989;</div><h3 style="justify-content:center">Pesanan diterima!</h3><p>Silakan ambil di warung jam <b style="font-size:22px">${esc(o.siap||o.jam)}</b>.<br>Sebutkan nama <b>${esc(o.nama)}</b> ke kasir.${o.bayar==='qris'?'<br>Pembayaran QRIS sudah dicek &#128077;':'<br>Bayar di kasir waktu ambil.'}</p>${list}<a class="sec" style="display:block;text-decoration:none" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#128205; Lihat lokasi</a>${wa}<button class="sec" data-a="close">Tutup</button></div>`
+      :`<div class="stat"><div class="ic">&#128542;</div><h3 style="justify-content:center">Maaf, pesanan belum bisa diterima</h3><p>${esc(o.alasan||'')}${o.bayar==='qris'?'<br><b>Pembayaran QRIS kamu akan dikembalikan, silakan chat warung.</b>':''}</p>${wa}<button class="sec" data-a="close">Tutup</button></div>`})}
+function renderMine(){const M=mine().filter(x=>Date.now()-x.at<864e5);const b=M[0];$('#mine').innerHTML=b?`<div class="mine"><span>&#129534; Pesanan kamu: <b>${b.st==='baru'?'menunggu konfirmasi':b.st==='terima'?'diterima':'ditolak'}</b></span><button data-a="watch" data-v="${esc(b.id)}">Lihat</button></div>`:''}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t){if(e.target.id==='ov')close();return}const a=t.dataset.a,v=t.dataset.v;
+  if(a==='menu'){$('#menuH').scrollIntoView({behavior:'smooth'})}
+  else if(a==='cat'){cat=v;menu()}
+  else if(a==='add'){const m=MENU.find(x=>x.id===v);if(!m||!m.ok)return;pick={id:v,q:1,sel:(m.g||[]).map(g=>Math.max(0,g.ch.findIndex(c=>c.ok)))};showPick()}
+  else if(a==='sel'){const[i,j]=v.split(':').map(Number);pick.sel[i]=j;showPick()}
+  else if(a==='pq'){pick.q=Math.max(1,Math.min(50,pick.q+(+v)));showPick()}
+  else if(a==='padd'){const m=MENU.find(x=>x.id===pick.id),ch=(m.g||[]).map((g,i)=>g.ch[pick.sel[i]]),ov=ch.map(c=>c.v).join(', '),ol=ch.map(c=>c.n).filter(x=>!/paha\/dada bebas/.test(x)).join(', '),p=m.p+ch.reduce((a,c)=>a+(c.d||0),0);
+    const ex=cart.find(x=>x.id===m.id&&x.ov===ov);if(ex)ex.q+=pick.q;else cart.push({id:m.id,n:m.n,ov,ol,p,q:pick.q});saveCart();close();cbar();menu()}
+  else if(a==='cart')showCart();
+  else if(a==='cq'){const[i,d]=v.split(':').map(Number);cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);saveCart();cbar();menu();showCart()}
+  else if(a==='checkout')showCheckout();
+  else if(a==='send')send();
+  else if(a==='close')close();
+  else if(a==='watch')watch(v)});
+document.addEventListener('change',async e=>{if(e.target.name==='pb'){$('#qbox').hidden=e.target.value!=='qris'}if(e.target.id==='fB'&&e.target.files[0]){try{bukti=await shrink(e.target.files[0]);const p=$('#bPrev');p.src=bukti;p.hidden=false}catch(x){bukti=null;$('#fE').textContent='Gambar tidak bisa dibaca, coba screenshot lain.'}}});
+function start(){status();setInterval(status,60e3);renderMine();cbar();
+  try{firebase.initializeApp(CFG);db=firebase.database()}catch(e){$('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>';return}
+  db.ref('pub/info').on('value',s=>{try{INFO={...INFO,...JSON.parse(s.val()||'{}')}}catch(e){}status()});
+  db.ref('pub/menu').on('value',s=>{try{MENU=JSON.parse(s.val()||'[]')}catch(e){MENU=[]}cart=cart.filter(x=>MENU.some(m=>m.id===x.id));cbar();menu()});
+  db.ref('pub/img').once('value').then(s=>{IMG=s.val()||{};menu()}).catch(()=>{});
+  const q=new URLSearchParams(location.search).get('o');if(q)watch(q)}
+if(window.firebase)start();else window.addEventListener('load',()=>window.firebase?start():($('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>'));
+</script>
+</body>
+</html>

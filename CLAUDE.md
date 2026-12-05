@@ -91,6 +91,14 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - `const TRAIN_AT=''` di `<script>` pertama: kalau diisi 'HH:MM', jam aplikasi dimulai dari jam itu (`Date` dibayangi di dalam blok script utama `const Date=window.__TrainDate||window.Date`, global Date TIDAK diubah karena merusak viewer artifact; offset disimpan di localStorage `kasirTrain.v1`), ada bar oranye MODE LATIHAN + tombol ulang, dan sinkron dimatikan.
 - GitHub (tablet) **selalu** `TRAIN_AT=''`. Artifact sekarang dipublish dengan `TRAIN_AT='07:00'` (permintaan Rahmad 3 Des 2026 untuk training pegawai) — kembalikan ke '' kalau dia minta "ubah ke jam sekarang".
 
+## Web warung + pesan online
+- Web pelanggan (link bio IG) sementara di `pesan/` repo ini → https://rahmadnurarif63-hub.github.io/kasir-warung/pesan/ . Rencana: pindah ke repo terpisah (misal `mastarjo`) biar nanti bisa pakai domain sendiri tanpa ganggu kasir — repo baru harus dibuat Rahmad (sesi ini tidak bisa bikin repo).
+- Isi: logo, status buka/tutup (08.00–20.00), tombol Pesan Online, Chat WA (6281368535553), Lokasi (https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6), Instagram @ayambakar_mastarjo, menu live dari kasir, keranjang, checkout (nama, WA, jam ambil hari ini ≥30 mnt lagi s/d tutup-15), status pesanan live (`?o=<id>`).
+- Ambil sendiri saja. Total ≥ Rp150rb (`S.settings.onlMin`) **wajib bayar QRIS di depan** + upload bukti (gambar diperkecil, disimpan base64 di `online/<id>/bukti`); di bawah itu bisa bayar di warung atau QRIS. QRIS statis Livin' Merchant (NMID ID1024360420565) di `pesan/img/qris.jpg`.
+- Firebase: `pub/menu` & `pub/info` & `pub/img/<menuId>` ditulis tablet (kasir utama) lewat `onlPublish()` (menu + ketersediaan dari stok & bebas jual); `online/<pushId>` dibuat pelanggan (rules: hanya create dengan st 'baru', validasi field, nomor di `blk/` ditolak); tablet `onlStart()` mendengarkan, tombol merah "🛎 n pesanan online menunggu" (bunyi tiap ~2 menit), dialog Terima (jam siap, Cek sanggup, wajib centang QRIS sudah masuk) / Tolak (alasan, opsi blokir nomor). Diterima → jadi pre-order hari ini `type:'Pesanan online'`, cust "Nama (online)", QRIS dicatat lunas. Pengaturan: "Terima pesanan online" on/off + batas wajib QRIS.
+- Rules RTDB sekarang: kasir/ (auth), pub/ (read publik, write auth), blk/ (auth), online/ (.read auth + indexOn at; $id .read publik, create publik tervalidasi).
+- Tes: `/tmp/onltest.py` + `/tmp/fbmock2.js` (18 cek).
+
 ## Belum dikerjakan / rencana
 - Opsional: batas pergantian hari bisnis (misal jam 04:00).
 - Nanti disambungkan dengan bot WhatsApp Business warung.
