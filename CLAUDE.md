@@ -49,7 +49,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Paha/Dada/Campur tetap jadi pilihan menu di kasir, tapi **stok & kloter digabung** (Ayam, Taliwang, Ikan) — tidak dihitung per potong.
 - Kloter: bisa diedit, otomatis ditandai matang saat jamnya lewat, status matang bisa dibatalkan.
 - Kloter bisa ditandai untuk pre-order tertentu (dimasak sehari sebelumnya) → **tidak ikut dijual**, dipakai saat PO diambil (`b.po`, `p.ready`).
-- Papan "Bebas dijual sekarang" = stok matang − jatah PO.
+- Papan/bar "bebas" (`free1`) = stok matang − jatah PO yang mulai disiapkan **sebelum kloter berikutnya matang (maks 2 jam ke depan)**; PO yang lebih jauh (misal sore) tidak memotong angka bebas pagi. Kalau kloter yang direncanakan hari itu kurang untuk semua PO (`freeDay` < 0), bar menampilkan "⚠ kurang X buat pre-order nanti, tambah kloter". Angka bebas tidak pernah ditampilkan minus (Rahmad 5 Des 2026: pegawai bingung lihat -86 karena PO jam 17:00).
 - Tutup toko: isi "Sisa hari ini" → jadi stok awal besok. Tombol "Sisa kemarin" sengaja dihapus.
 - Ganti hari → angka harian otomatis kosong.
 
