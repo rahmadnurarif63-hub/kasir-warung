@@ -201,7 +201,7 @@ function start(){status();setInterval(status,60e3);renderMine();cbar();
   try{firebase.initializeApp(CFG);db=firebase.database()}catch(e){$('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>';return}
   db.ref('pub/info').on('value',s=>{try{INFO={...INFO,...JSON.parse(s.val()||'{}')}}catch(e){}status()});
   db.ref('pub/menu').on('value',s=>{try{MENU=JSON.parse(s.val()||'[]')}catch(e){MENU=[]}cart=cart.filter(x=>MENU.some(m=>m.id===x.id));cbar();menu()});
-  db.ref('pub/img').once('value').then(s=>{IMG=s.val()||{};menu()}).catch(()=>{});
+  db.ref('pub/img').on('value',s=>{IMG=s.val()||{};menu()},()=>{});
   const q=new URLSearchParams(location.search).get('o');if(q)watch(q)}
 if(window.firebase)start();else window.addEventListener('load',()=>window.firebase?start():($('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>'));
 </script>
