@@ -54,6 +54,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Papan/bar "bebas" (`free1`) = stok matang − jatah PO yang mulai disiapkan **sebelum kloter berikutnya matang (maks 2 jam ke depan)**; PO yang lebih jauh (misal sore) tidak memotong angka bebas pagi. Kalau kloter yang direncanakan hari itu kurang untuk semua PO (`freeDay` < 0), bar menampilkan "⚠ kurang X buat pre-order nanti, tambah kloter". Angka bebas tidak pernah ditampilkan minus (Rahmad 5 Des 2026: pegawai bingung lihat -86 karena PO jam 17:00).
 - Tutup toko: isi "Sisa hari ini" → jadi stok awal besok. Tombol "Sisa kemarin" sengaja dihapus.
 - Ganti hari → angka harian otomatis kosong.
+- Riwayat perubahan stok (`S.slog`) ditampilkan per hari dengan pemilih tanggal + tombol ‹ › (`slogDate`, aksi `slogd`); disimpan 2 bulan (maks 3000 baris).
 
 ## Pre-order (tab Pre-order)
 - Dibuat dari keranjang, bisa diedit. Tombol **+ Pre-order** dengan keranjang kosong → **mode pre-order** (`C.preMode`, `noStk()`): stok tidak dicek, menu yang habis tetap bisa dipilih (pagi hari sebelum kloter matang); tombol bawah jadi "Simpan pre-order". Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
