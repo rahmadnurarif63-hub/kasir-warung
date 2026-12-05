@@ -25,6 +25,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 ## Konsep kode (nama fungsi penting)
 - Event delegation pakai atribut `data-act` / `data-f`, ditangani `clickAct(a,v)`.
 - Migrasi data bertahap pakai `IMG_V` (sekarang 9). `fixSt()` memperbaiki stasiun printer yang yatim (cocokkan berdasarkan nama).
+- Jenis pesanan tampil sebagai **Dine in / Take away sudah dibayar / Take away belum bayar / Antar / Pesanan WA / Online** (helper `tl()`); nilai internal tetap `Makan di sini` / `Bungkus` / `Bungkus belum bayar` supaya data lama & logika aman.
 - Nomor antrian: prefix **DI** (makan di sini) & **TA** (bungkus/take away); pesanan disimpan langsung dapat nomor (`takeNo`, `peekNo`, `cartNo`).
 - Pembayaran: layar ala Kasir Pintar dengan keypad (`pay()`, `payParts()`, `dueAmt()`); tombol uang pas/nominal menambah.
 - Layout kasir: menu kiri & panel pesanan kanan scroll sendiri, total+tombol terkunci di bawah (`layoutFix`). Latar **selalu putih** (`color-scheme:light`).
