@@ -33,7 +33,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - 4 printer/stasiun: Kasir (struk pelanggan), Bakaran, Ala Carte, Minuman.
 - **Bakaran dan Ala Carte isinya sama**: semua makanan + tambahan. Minuman dicetak di printer Ala Carte, di bawah garis `- - - sobek di sini - - -`, dengan jam & no antrian lagi.
 - Job dikelompokkan per alamat printer, antre lewat `pQ` (jangan tolak saat sibuk).
-- Penamaan dapur: pakai nasi → "Nasi Ayam Bakar Dada"; tanpa nasi → "Ayam Bakar Paha"; "(tanpa tempe)" hanya untuk opsi nasi tanpa tempe.
+- Penamaan dapur: pakai nasi → "Nasi Ayam Bakar Dada"; tanpa nasi → "Ayam Bakar Paha"; "(tanpa tempe)" hanya untuk opsi nasi tanpa tempe. Pilihan **Campur** tidak pernah dicetak/ditampilkan (helper `od()`): tiket jadi "Nasi Ayam Bakar"; tombolnya di pemilih tampil sebagai "Ayam · paha/dada bebas" (nama internal tetap `Campur` untuk logika stok).
 - Header tiket: `>> TAMBAHAN <<`, `>> BATAL <<`, `>> KOREKSI <<`, `>> PRE-ORDER hh:mm <<`; bagian `** MAKAN DI SINI **` / `** BUNGKUS **`.
 - Struk pelanggan: logo (raster ESC/POS `GS v 0`, `LOGO_RAS`), tanpa baris nama, alamat + WA di atas.
 - Hapus pesanan tersimpan → **tidak dicetak**.
