@@ -294,7 +294,7 @@ const od=o=>String(o||'').split(',').map(z=>z.trim()).filter(z=>z&&!/^campur$/i.
 const mergeUses=(...L)=>{const o={};L.forEach(us=>{for(const k in us)o[k]=(o[k]||0)+(+us[k]||0)});return o};
 function calc(){const sub=C.lines.reduce((t,l)=>t+l.price*l.qty,0);const v=Math.max(0,+C.discV||0);const disc=C.discT==='pct'?Math.round(sub*Math.min(v,100)/100):Math.min(v,sub);const dpp=sub-disc;const pct=+S.settings.tax||0;const tax=C.taxOn?Math.round(dpp*pct/100):0;return{sub,disc,dpp,tax,pct,total:dpp+tax}}
 const PAYS=['Tunai','QRIS','Transfer','Debit','GoPay','OVO','Dana'];
-const TYPES=['Makan di sini','Bungkus','Bungkus belum bayar','Antar','Pesanan WA','Online (GoFood/Grab)'];
+const TYPES=['Makan di sini','Bungkus','Bungkus belum bayar','Pesanan WA','Online (GoFood/Grab)'];
 /* nama tampilan; nilai internal tetap supaya data lama & logika DI/TA aman */
 const tl=x=>String(x||'').replace(/^Makan di sini/,'Dine in').replace(/^Bungkus belum bayar/,'Take away belum bayar').replace(/^Bungkus/,'Take away sudah dibayar');
 const COSTCAT=['Belanja bahan','Gas','Gaji & bonus','Listrik & air','Sewa','Kemasan','Lainnya'];
@@ -1083,7 +1083,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261205-2050';
+const APP_V='20261206-0115';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
