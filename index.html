@@ -445,6 +445,9 @@ let wProfC=null,wProfT=0;
 function walkProf(){if(wProfC&&Date.now()-wProfT<3e5)return wProfC;const KS=KEYS(),P={};let nd=0;KS.forEach(k=>P[k]=Array(24).fill(0));
   for(let i=1;i<=14;i++){const d=dkey(Date.now()-i*864e5),T=S.tx.filter(t=>!t.void&&!t.pre&&dkey(t.time)===d);if(T.length<3)continue;nd++;T.forEach(t=>{const h=new Date(t.time).getHours(),g={};t.lines.forEach(l=>addTo(g,grpOfLine(l)));for(const k in g)if(P[k])P[k][h]+=g[k]})}
   if(nd<2){wProfC=null}else{KS.forEach(k=>P[k]=P[k].map(v=>v/nd));wProfC={P,nd}}wProfT=Date.now();return wProfC}
+/* beban dapur dari jualan biasa: tiap struk/tiket jualan biasa yang masuk dapur dicatat (S.klog), lalu dihitung antriannya */
+function kLogCart(){try{const G=GRP(),q=C.lines.reduce((a,l)=>{const d=l.qty-(l.done||0);if(d<=0)return a;const g=grpOfLine(l,d);for(const f in G)a+=g[f]||0;return a},0);if(q>0){S.klog=(S.klog||[]).filter(x=>Date.now()-x.t<3*36e5);S.klog.push({t:Date.now(),q})}}catch(e){}}
+function kBusy(){const KR=kRate().r,now=Date.now(),L=(S.klog||[]).filter(x=>now-x.t<90*6e4).sort((a,b)=>a.t-b.t);let busy=0,q30=0;L.forEach(x=>{busy=Math.max(busy,x.t)+x.q*KR*6e4;if(now-x.t<30*6e4)q30+=x.q});return{min:Math.max(0,Math.round((busy-now)/6e4)),q30}}
 const workOf=n=>Math.max(10,Math.ceil(n*kRate().r)),rushB=d=>d>=660&&d<=810?20:0;
 /* antrian dapur: pre-order hari ini yang belum dibuat dikerjakan berurutan, dijadwalkan mundur dari jam ambil */
 function preSched(extra){const L=preToday().filter(p=>preOpen(p)&&!p.made).map(p=>({id:p.id,due:tmin(p.time),w:workOf(prePorsi(p)),n:prePorsi(p),p}));
@@ -530,7 +533,7 @@ function cekTable(r){return `<table class="tbl small"><thead><tr><th>Jam</th><th
    Dapur 1 jalur (0,6 menit/porsi). Tiap pesanan dipecah per bahan (Ayam/Taliwang/Ikan/lainnya).
    Dapur mengerjakan yang jam ambilnya paling dekat dulu; kalau bahannya belum matang, dapur pindah ke bahan lain
    (misal bakar ikan sambil nunggu kloter ayam). Pesanan didahulukan atas jualan biasa; dampak ke jualan biasa dilaporkan terpisah. */
-function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),KR=kRate().r,WP=walkProf(),SC=preSched(extra?{time:extra.time,n:extra.n}:null);
+function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),KR=kRate().r,WP=walkProf(),BZ=kBusy(),SC=preSched(extra?{time:extra.time,n:extra.n}:null);
   const fam=k=>{const f=famOf(k);return F.includes(f)?f:null};
   const O=[];const mk=(id,name,due,pq,n,ready)=>{const it={};let fq=0;for(const k in pq){const f=fam(k);if(!f)continue;it[f]=(it[f]||0)+pq[k]}for(const f in it){it[f]=Math.max(0,it[f]-(ready?ready(f):0));fq+=it[f]}
     const other=Math.max(0,n-Object.values(pq).reduce((a,b)=>a+b,0));if(other)it['']=other;const x=SC[id];O.push({id,name,due,rem:{...it},tot:{...it},n,st:x?x.st:due-workOf(n)-rushB(due),fin:Object.values(it).some(v=>v>0)?null:now})};
@@ -543,7 +546,7 @@ function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),KR
   const WC={};F.forEach(f=>{const man=(S.settings.walk||{})[f],c=[0];for(let m=now;m<24*60;m++){const h=Math.floor(m/60);c.push(c[c.length-1]+((man==null||man==='')&&WP&&WP.P[f]?WP.P[f][h]:(rate[f]||0))/60)}WC[f]=c});
   const walkAt=(f,t)=>{const c=WC[f];if(!c)return 0;return c[Math.max(0,Math.min(c.length-1,t-now))]};let t=now,end=O.length?Math.max(...O.map(o=>o.due))+240:now;
   for(;t<=Math.min(end,24*60);t++){
-    if(t>=start){let c=cap;const ready=O.filter(o=>o.st-30<=t&&Object.values(o.rem).some(v=>v>1e-6)).sort((a,b)=>a.due-b.due||(a.id==='_new')-(b.id==='_new')||a.st-b.st);
+    if(t>=start){let c=t<now+BZ.min?0:cap*Math.max(0.25,1-F.reduce((a,f)=>a+(walkAt(f,t+1)-walkAt(f,t)),0)*KR);const ready=O.filter(o=>o.st-30<=t&&Object.values(o.rem).some(v=>v>1e-6)).sort((a,b)=>a.due-b.due||(a.id==='_new')-(b.id==='_new')||a.st-b.st);
       const resv=f=>{if(!f)return 0;const nx=B[f].find(b=>b.t>t);return walkAt(f,nx?nx.t:t+60)},LS=seg[seg.length-1],left=o=>Object.entries(o.rem).reduce((a,[k,v])=>a+v,0)*KR,urgent=o=>t>=o.due-left(o)-1;
       for(const pass of [0,1])for(const o of ready){if(c<=1e-6)break;if(pass&&!urgent(o))continue;const ks=Object.keys(o.rem).filter(k=>o.rem[k]>1e-6).sort((a,b)=>(a===''?1:0)-(b===''?1:0)||((LS&&LS.id===o.id&&LS.k===b)?1:0)-((LS&&LS.id===o.id&&LS.k===a)?1:0)||(avail(b||null,t)-resv(b))-(avail(a||null,t)-resv(a)));
         for(const k of ks){if(c<=1e-6)break;const a=Math.min(c,o.rem[k],pass?avail(k||null,t):avail(k||null,t)-resv(k));if(a<=1e-6)continue;o.rem[k]-=a;c-=a;if(k)used[k]+=a;
@@ -552,13 +555,14 @@ function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),KR
     F.forEach(f=>{const v=avail(f,t)-walkAt(f,t);if(v<low[f].v)low[f]={v,t}});
     if(O.every(o=>o.fin!=null)&&t>Math.max(...O.map(o=>o.due),start))break}
   const fin=Math.max(t,...O.map(o=>o.fin||0)),after={};F.forEach(f=>after[f]=Math.floor(avail(f,fin)-walkAt(f,fin)));
-  O.forEach(o=>{o.short={};for(const k in o.rem)if(o.rem[k]>0.5)o.short[k]=Math.ceil(o.rem[k]);o.ok=o.fin!=null&&o.fin<=o.due});
-  return{O,seg,low,after,B,st0,rate,start,now,F}}
+  O.forEach(o=>{o.short={};for(const k in o.rem)if(o.rem[k]>0.5)o.short[k]=Math.ceil(o.rem[k]);const a0=seg.filter(x=>x.id===o.id).reduce((m,x)=>Math.min(m,x.a),1e9);if(o.fin!=null&&a0<1e9)o.fin=Math.max(o.fin,a0+10);o.ok=o.fin!=null&&o.fin<=o.due});
+  return{O,seg,low,after,B,st0,rate,start,now,F,BZ,KR,load:t0=>Math.min(0.75,F.reduce((a,f)=>a+(walkAt(f,t0+60)-walkAt(f,t0)),0)*KR/60)}}
 function kplanCek(items,time){const n=items.reduce((a,x)=>a+x.q,0),r=kplan({items,time,n});r.X=r.O.find(o=>o.id==='_new');r.ok=r.O.every(o=>o.ok);
   if(!r.ok){for(let t=Math.ceil((tmin(time)+15)/15)*15;t<=23*60;t+=15){const r2=kplan({items,time:tstr(t),n});if(r2.O.every(o=>o.ok)){r.alt=tstr(t);break}}}return r}
 function kplanHTML(items,time){const r=kplanCek(items,time),X=r.X,U=f=>f==='Ikan'?'ekor':'potong',fams=r.F.filter(f=>r.O.some(o=>o.tot[f])),li=[];
   if(tmin(time)<=r.now)li.unshift(`&#9200; <b>Jam ambil ${esc(time)} sudah lewat</b> (sekarang ${tstr(r.now)}). Ganti jam ambilnya dulu.`);
   const late=r.O.filter(o=>o.id!=='_new'&&o.due<=r.now);if(late.length)li.unshift(`&#128204; Pesanan ${late.map(o=>`<b>${esc(o.name)}</b> (ambil ${tstr(o.due)})`).join(', ')} sudah lewat jam ambil tapi <b>belum dicentang "sudah dibuat"</b>, jadi masih dihitung makan bahan & waktu dapur. Kalau sudah dibuat, centang dulu di notifikasi atas, lalu cek lagi.`);
+  if(r.BZ.min>=5)li.push(`&#128293; Dapur lagi rame: antrian struk jualan biasa masih &plusmn;<b>${r.BZ.min} menit</b> (${Math.round(r.BZ.q30)} porsi masuk 30 menit terakhir). Selama itu dapur belum bisa nyicil pre-order.`);
   li.push(`&#127831; Sudah matang sekarang: ${fams.map(f=>`${esc(f)} <b>${Math.floor(r.st0[f])}</b>`).join(', ')||'-'}.`);
   const K=fams.filter(f=>r.B[f].length);li.push(K.length?`&#128293; Kloter yang akan matang: ${K.map(f=>r.B[f].map(b=>`${esc(f)} <b>${esc(b.time)}</b> (+${b.q})`).join(', ')).join('; ')}.`:'&#128293; Tidak ada kloter lagi hari ini.');
   const others=r.O.filter(o=>o.id!=='_new');if(others.length)li.push(`&#128203; Pesanan lain yang ikut dihitung: ${others.map(o=>`${tstr(o.due)} ${esc(o.name)} (${o.n} porsi)`).join(', ')}.`);
@@ -572,7 +576,7 @@ function kplanHTML(items,time){const r=kplanCek(items,time),X=r.X,U=f=>f==='Ikan
     r.O.filter(o=>!o.ok&&o.fin).forEach(o=>{const lt={};r.seg.filter(x=>x.id===o.id&&x.b>o.due&&x.k).forEach(x=>lt[x.k]=(lt[x.k]||0)+x.q);Object.entries(lt).forEach(([k,q])=>{q=Math.ceil(q-0.01);if(q>0)sol.push(`tambah kloter ${esc(k)} ±<b>${q}</b> yang matang paling lambat jam <b>${tstr(o.due-Math.ceil(q*0.6))}</b>`)})});if(r.alt)sol.push(`geser jam ambil calon pesanan baru ke <b>${r.alt}</b>`);if(!sol.length)sol.push('kurangi porsi atau geser jam ambil');li.push(`&#128161; Solusi: ${[...new Set(sol)].join(', atau ')}.`)}
   const LW=fams.filter(f=>r.low[f].v<0);if(r.ok&&LW.length)li.push(`&#128161; Supaya jualan biasa tetap jalan: ${LW.map(f=>`tambah kloter ${esc(f)} ±<b>${Math.ceil(-r.low[f].v)}</b> yang matang sebelum jam ${tstr(r.low[f].t)}`).join(', ')}.`);
   const head=r.ok&&LW.length?`&#9888; SANGGUP, TAPI jualan biasa ${LW.map(f=>esc(f)+' kurang ±'+Math.ceil(-r.low[f].v)).join(', ')}: ${items.map(x=>x.q+' '+esc(x.k)).join(' + ')} jam ${esc(time)}`:r.ok?`&#10003; SANGGUP: ${items.map(x=>x.q+' '+esc(x.k)).join(' + ')} jam ${esc(time)}${X?` &middot; mulai jam ${tstr(Math.max(r.start,r.now))}`:''}`:`&#9888; BELUM SANGGUP: ${items.map(x=>x.q+' '+esc(x.k)).join(' + ')} jam ${esc(time)}`;
-  return `<div class="cekr ${r.ok&&!LW.length?'ok':'no'}"><b class="cekh">${head}</b><ul class="cekst">${li.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mut small">Hitungan: dapur 1 jalur ±30 menit per 50 porsi. Yang jam ambilnya paling dekat dikerjakan dulu; kalau ayam belum matang, dapur mengerjakan menu lain dulu (misal ikan) sambil menunggu kloter. Jualan biasa diperkirakan dari rata-rata 7 hari terakhir (atur di "perkiraan jualan biasa").</p></div>`}
+  return `<div class="cekr ${r.ok&&!LW.length?'ok':'no'}"><b class="cekh">${head}</b><ul class="cekst">${li.map(x=>`<li>${x}</li>`).join('')}</ul><p class="mut small">Hitungan: dapur 1 jalur ±${Math.round(r.KR*50)} menit per 50 porsi${kRate().def?"":" (dari riwayat)"}, tiap pesanan minimal 10 menit. Yang jam ambilnya paling dekat dikerjakan dulu; kalau ayam belum matang, dapur mengerjakan menu lain dulu (misal ikan) sambil menunggu kloter. Dapur juga ikut melayani jualan biasa: antrian struk yang baru masuk dan pola ramai per jam (misal jam makan siang) mengurangi tenaga untuk pre-order. Jualan biasa diperkirakan per jam dari riwayat 14 hari (atur di "perkiraan jualan biasa").</p></div>`}
 function cekStory(k,q,time,r){const s=r.s,rows=s.rows,due=tmin(time),u=k==='Ikan'?'ekor':'potong',nm=k==='Taliwang'?'ayam taliwang':k.toLowerCase();
   const K=s.B.filter(b=>!b.done).sort((a,b)=>tmin(a.time)-tmin(b.time)),PO=s.P.filter(x=>!x.extra&&x.p),mn=rows.reduce((a,x)=>!a||x.left<a.left?x:a,null),last=rows[rows.length-1],li=[];
   li.push(`&#127831; Sudah matang sekarang: <b>${rows.length?rows[0].ck:0}</b> ${u}.`);
@@ -868,7 +872,7 @@ let scrollNew=false;window.addEventListener&&window.addEventListener('resize',()
 
 function simpan(){if(!C.lines.length&&!C.removed.length&&!C.corrDirty)return;if(!C.cust.trim()){toast('Isi nama / no. meja dulu supaya pesanannya gampang dicari');return}
   const u=deltaUse(),sh=stockShort(u);if(sh){toast('Stok '+sh.name+' tidak cukup');return}
-  const kl=kDelta(),kAdd=C.lines.some(l=>l.done>0)||C.removed.length>0;for(const k in u){const s=stockOf(k);if(s)s.qty-=u[k]}
+  const kl=kDelta(),kAdd=C.lines.some(l=>l.done>0)||C.removed.length>0;kLogCart();for(const k in u){const s=stockOf(k);if(s)s.qty-=u[k]}
   C.lines.forEach(l=>{l.done=l.qty;delete l.corr});C.removed=[];C.adjU={};C.corrDirty=false;S.bills=S.bills||[];let b=S.bills.find(x=>x.id===C.billId);const prevB=b?JSON.parse(JSON.stringify(b)):null;oldOpen=false;
   if(!b){b={id:'ob'+Date.now().toString(36)+uid(),created:new Date().toISOString(),kasir:S.settings.kasir[kasirIx]||'Kasir'};S.bills.push(b)}
   if(!b.no||!String(b.no).startsWith(noPre(C.type)+'-'))b.no=takeNo(C.type);
@@ -940,7 +944,7 @@ function payParts(){const T=$('#pyTot');if(!T)return;const c=calc();T.innerHTML=
   const due=dueAmt(c),sz=document.getElementById?document.getElementById('pySisa'):null;if(sz)sz.textContent=rp(due);
   if(x)x.textContent=rp(cash);if(g)g.innerHTML=!due?'Sudah lunas, tidak ada yang perlu dibayar':!cash?'Masukkan uang yang diterima':cash>=due?`Kembalian <b>${rp(cash-due)}</b>`:`Kurang <b class="neg">${rp(due-cash)}</b>`;
   if(go){const ok=!due||C.pay!=='Tunai'||cash>=due;go.disabled=!ok;go.textContent=ok?'Selesai & cetak':'Uang kurang'}}
-function commitPay(doPrint){const k=payCheck();if(!k){$('#dlg').hidden=true;return}for(const s in k.u){const x=stockOf(s);if(x)x.qty-=k.u[s]}
+function commitPay(doPrint){const k=payCheck();if(!k){$('#dlg').hidden=true;return}if(!C.pre)kLogCart();for(const s in k.u){const x=stockOf(s);if(x)x.qty-=k.u[s]}
   if(C.pre){const p=preOf(C.pre);if(p&&p.ready){const us=C.lines.reduce((a,l)=>addTo(a,grpOfLine(l,l.qty-(l.done||0))),{});for(const f in p.ready){const take=Math.min(p.ready[f]||0,us[f]||0),id=(GRP()[f]||[])[0],st=id&&stockOf(id);if(take&&st){st.qty+=take;p.ready[f]-=take}}}}
   const t=mkTx(cartNo(true),k.c,k.cash);
   if(C.pre){const p=(S.pre||[]).find(x=>x.id===C.pre);if(p){p.status='selesai';p.txId=t.id;onlSt(p,'selesai')}}
@@ -1128,7 +1132,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261207-0330';
+const APP_V='20261207-0342';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1267,6 +1271,8 @@ function onlAuto(id,o,force){const c=onlV[id];if(!force&&c&&Date.now()-c.at<6e4)
   const c2={};lines.forEach(l=>addTo(c2,grpOfLine(l)));const it=Object.entries(c2).filter(([k,v])=>v>0).map(([k,v])=>({k,q:v}));
   const K=kRate(),WP=walkProf();let est=null,alt=null,ok=true;
   if(lines.length&&tmin(o.jam)>now){if(it.length){const r=kplanCek(it,o.jam),X=r.X;est=X&&X.fin!=null?X.fin:null;
+      if(r.BZ.min>=5)warn.push(`Dapur lagi rame: masih ada antrian jualan biasa &plusmn;<b>${r.BZ.min} menit</b> (${Math.round(r.BZ.q30)} porsi masuk dapur 30 menit terakhir). Sudah ikut dihitung.`);
+      {const t0=Math.max(now,tmin(o.jam)-45),L=r.load(t0),ph=Math.round(L*60/r.KR);if(L>=0.3)(L>=0.45?warn:good).push(`Jam ${tstr(t0)}&ndash;${tstr(t0+60)} biasanya ramai (&plusmn;${ph} porsi/jam jualan biasa), jadi dapur cuma nyicil pesanan ini sekitar ${Math.round((1-Math.max(L,0))*100)}% tenaga. Sudah ikut dihitung.`)}
       if(!X||!X.ok){ok=false;if(r.alt){alt=r.alt;bad.push(`Dapur <b>tidak keburu</b> jam ${esc(o.jam)}${X&&Object.keys(X.short).length?' (bahan kurang: '+Object.entries(X.short).map(([k,v])=>esc(k)+' '+v).join(', ')+')':''}. Paling cepat bisa siap jam <b>${alt}</b>, tawarkan jam itu ke pelanggan.`)}else bad.push('Dapur <b>tidak sanggup</b> hari ini (stok/kloter tidak cukup).')}
       else if(!r.ok){ok=false;const L=r.O.filter(x=>x.id!=='_new'&&!x.ok).map(x=>esc(x.name));bad.push('Kalau diterima, pre-order <b>'+L.join(', ')+'</b> bisa telat.'+(r.alt?' Coba tawarkan jam <b>'+r.alt+'</b>.':''));alt=r.alt||null}
       else{const sh=r.F.filter(f=>it.some(x=>famOf(x.k)===f)&&r.low[f].v<0);if(sh.length)warn.push('Bisa, tapi jualan biasa sempat <b>kurang '+sh.map(f=>esc(f)+' '+Math.ceil(-r.low[f].v)+' sekitar jam '+tstr(r.low[f].t)).join(', ')+'</b> sebelum kloter berikut matang.');
