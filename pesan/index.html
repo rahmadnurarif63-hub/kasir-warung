@@ -94,7 +94,7 @@ label.f{display:grid;gap:4px;margin-top:10px;font-weight:700;font-size:14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .hp{position:absolute;left:-9999px}
 footer{margin:40px 0 120px;color:var(--mut);font-size:13px;text-align:center}
-.row{display:flex;gap:8px;align-items:center}.mine{margin-top:14px;background:#fff;border:2px solid var(--yel);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row{display:flex;gap:8px;align-items:center}.mine .mx{background:#fff;border:2px solid #ddd;color:#666;width:42px;padding:0;font-size:24px;line-height:1}.mine{margin-top:14px;background:#fff;border:2px solid var(--yel);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .mine button{border:0;background:var(--yel);border-radius:10px;padding:8px 12px;font-weight:800}
 .steps{display:flex;margin:14px 0 6px;position:relative}.steps .sp{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;font-size:13px;color:#9ca3af}
 .steps .sp:not(:last-child)::after{content:'';position:absolute;top:15px;left:calc(50% + 17px);right:calc(-50% + 17px);height:3px;background:#e5e7eb;border-radius:2px}
@@ -187,7 +187,7 @@ function watch(id){close();open('<div class="stat"><div class="spin"></div><b>Me
     const wa=`<a class="sec" style="display:block;text-decoration:none" href="https://wa.me/${WA}?text=${encodeURIComponent('Halo, saya '+o.nama+' tanya pesanan online jam '+o.jam)}" target="_blank" rel="noopener">&#128172; Chat warung</a>`;
     $('#sh').innerHTML=o.st==='baru'?`<div class="stat"><div class="spin"></div><h3 style="justify-content:center">Menunggu konfirmasi kasir</h3><p>Pesanan atas nama <b>${esc(o.nama)}</b>, ambil jam <b>${esc(o.jam)}</b>.<br>Halaman ini otomatis berubah kalau sudah dicek. Jangan ditutup ya.</p>${list}${wa}<button class="sec" data-a="close">Tutup</button></div>`
       :STEP[o.st]?stepView(o,list,wa)
-      :`<div class="stat"><div class="ic">&#128542;</div><h3 style="justify-content:center">${o.st==='batal'?'Pesanan dibatalkan':'Maaf, pesanan belum bisa diterima'}</h3><p>${esc(o.alasan||'')}${o.bayar==='qris'?'<br><b>Pembayaran QRIS kamu akan dikembalikan, silakan chat warung.</b>':''}</p>${wa}<button class="sec" data-a="close">Tutup</button></div>`})}
+      :`<div class="stat"><div class="ic">&#128542;</div><h3 style="justify-content:center">${o.st==='batal'?'Pesanan dibatalkan':'Maaf, pesanan belum bisa diterima'}</h3><p>${esc(o.alasan||'')}${o.bayar==='qris'?'<br><b>Pembayaran QRIS kamu akan dikembalikan, silakan chat warung.</b>':''}</p>${wa}<button class="sec" data-a="forget" data-v="${esc(id)}">Hapus dari riwayat</button><button class="sec" data-a="close">Tutup</button></div>`})}
 const STEP={terima:1,masak:2,siap:3,selesai:4},STL=['Diterima','Dimasak','Siap diambil'],
   STW={terima:'Pesanan diterima!',masak:'Pesanan sedang dimasak &#128293;',siap:'Pesanan siap diambil! &#127881;',selesai:'Pesanan sudah diambil. Terima kasih!'},
   STI={terima:'&#9989;',masak:'&#127859;',siap:'&#128717;',selesai:'&#128588;'},
@@ -204,7 +204,7 @@ function stepView(o,list,wa){const n=STEP[o.st],at=[o.tAt||o.terimaAt,o.masakAt,
 const tracked={};
 function ding(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.3,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d+.2);o.start(A.currentTime+d);o.stop(A.currentTime+d+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function track(id){if(tracked[id]||!db)return;tracked[id]=1;db.ref('online/'+id+'/st').on('value',s=>{const st=s.val();if(!st)return;const M=mine(),k=M.find(x=>x.id===id);if(!k)return;const old=k.st;if(old!==st){k.st=st;setMine(M);renderMine();if(st==='siap'||st==='masak'){ding();if(!watching)watch(id)}}},()=>{})}
-function renderMine(){const M=mine().filter(x=>Date.now()-x.at<864e5&&x.st!=='selesai');const b=M[0];$('#mine').innerHTML=b?`<div class="mine ${b.st==='siap'?'rdy':''}"><span>&#129534; Pesanan kamu: <b>${STLBL[b.st]||b.st}</b></span><button data-a="watch" data-v="${esc(b.id)}">Lihat</button></div>`:''}
+function renderMine(){const M=mine().filter(x=>Date.now()-x.at<864e5&&x.st!=='selesai'&&!x.hide);const b=M[0],end=b&&(b.st==='tolak'||b.st==='batal');$('#mine').innerHTML=b?`<div class="mine ${b.st==='siap'?'rdy':''}"><span>&#129534; Pesanan kamu: <b>${STLBL[b.st]||b.st}</b></span><span class="row"><button data-a="watch" data-v="${esc(b.id)}">Lihat</button>${end?`<button class="mx" data-a="forget" data-v="${esc(b.id)}" aria-label="Hapus dari riwayat">&times;</button>`:''}</span></div>`:''}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t){if(e.target.id==='ov')close();return}const a=t.dataset.a,v=t.dataset.v;
   if(a==='menu'){$('#menuH').scrollIntoView({behavior:'smooth'})}
   else if(a==='cat'){cat=v;menu()}
@@ -218,7 +218,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   else if(a==='checkout')showCheckout();
   else if(a==='send')send();
   else if(a==='close')close();
-  else if(a==='watch')watch(v)});
+  else if(a==='watch')watch(v)
+  else if(a==='forget'){setMine(mine().map(x=>x.id===v?{...x,hide:1}:x));close();renderMine()}});
 document.addEventListener('change',async e=>{if(e.target.name==='pb'){$('#qbox').hidden=e.target.value!=='qris'}if(e.target.id==='fB'&&e.target.files[0]){try{bukti=await shrink(e.target.files[0]);const p=$('#bPrev');p.src=bukti;p.hidden=false}catch(x){bukti=null;$('#fE').textContent='Gambar tidak bisa dibaca, coba screenshot lain.'}}});
 function start(){status();setInterval(status,60e3);renderMine();cbar();
   try{firebase.initializeApp(CFG);db=firebase.database()}catch(e){$('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>';return}
