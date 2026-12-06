@@ -96,6 +96,13 @@ label.f{display:grid;gap:4px;margin-top:10px;font-weight:700;font-size:14px}
 footer{margin:40px 0 120px;color:var(--mut);font-size:13px;text-align:center}
 .row{display:flex;gap:8px;align-items:center}.mine{margin-top:14px;background:#fff;border:2px solid var(--yel);border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .mine button{border:0;background:var(--yel);border-radius:10px;padding:8px 12px;font-weight:800}
+.steps{display:flex;margin:14px 0 6px;position:relative}.steps .sp{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;font-size:13px;color:#9ca3af}
+.steps .sp:not(:last-child)::after{content:'';position:absolute;top:15px;left:calc(50% + 17px);right:calc(-50% + 17px);height:3px;background:#e5e7eb;border-radius:2px}
+.steps .sp.done:not(:last-child)::after{background:#16a34a}
+.steps i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e5e7eb;color:#6b7280;font-weight:800}
+.steps .done i{background:#16a34a;color:#fff}.steps .now i{background:#ea580c;color:#fff;box-shadow:0 0 0 5px #fed7aa}
+.steps .done,.steps .now{color:#111;font-weight:700}.steps small{font-weight:400;color:#6b7280;min-height:15px}
+.mine.rdy{background:#16a34a!important;color:#fff}
 </style>
 </head>
 <body>
@@ -170,7 +177,7 @@ async function send(){const E=$('#fE');E.textContent='';if($('#fH').value)return
   const btn=document.querySelector('[data-a=send]');btn.disabled=true;btn.textContent='Mengirim…';
   try{localStorage.setItem('mtMe',JSON.stringify({n,w:w0}))}catch(e){}
   const o={nama:n,wa:w,jam:j,catatan:c,items:JSON.stringify(cart.map(x=>({id:x.id,n:x.n,o:x.ov,q:x.q,p:x.p}))),total:t,bayar:pb,st:'baru',at:Date.now()};if(pb==='qris')o.bukti=bukti;
-  try{const ref=db.ref('online').push();await ref.set(o);setMine([{id:ref.key,at:Date.now(),st:'baru'},...mine()]);cart=[];saveCart();cbar();menu();watch(ref.key);history.replaceState(null,'','?o='+ref.key)}
+  try{const ref=db.ref('online').push();await ref.set(o);setMine([{id:ref.key,at:Date.now(),st:'baru'},...mine()]);track(ref.key);cart=[];saveCart();cbar();menu();watch(ref.key);history.replaceState(null,'','?o='+ref.key)}
   catch(e){btn.disabled=false;btn.textContent='Kirim pesanan';E.innerHTML='Pesanan gagal terkirim'+(String(e&&e.message||'').includes('PERMISSION')?' (nomor ini tidak bisa memesan online)':'')+'. <a href="'+waLink(n,j,c)+'" target="_blank" rel="noopener">Kirim lewat WhatsApp saja</a>.'}}
 function waLink(n,j,c){const t=cart.reduce((a,x)=>a+x.q*x.p,0);return 'https://wa.me/'+WA+'?text='+encodeURIComponent('Halo Mas Tarjo, saya mau pesan (ambil jam '+(j||'-')+'):\n'+cart.map(x=>'- '+x.q+'x '+x.n+(x.ol?' ('+x.ol+')':'')).join('\n')+'\nTotal '+rp(t)+'\nNama: '+(n||'')+(c?'\nCatatan: '+c:''))}
 function watch(id){close();open('<div class="stat"><div class="spin"></div><b>Memuat status pesanan…</b></div>');const r=db.ref('online/'+id);watching=r;
@@ -179,9 +186,25 @@ function watch(id){close();open('<div class="stat"><div class="spin"></div><b>Me
     let items=[];try{items=JSON.parse(o.items)}catch(e){}const list=`<div style="text-align:left;margin-top:6px">${items.map(x=>`<div class="ln"><span>${x.q}x ${esc(x.n)}${x.o?` <small>(${esc(String(x.o).split(',').filter(z=>!/^\s*campur\s*$/i.test(z)).join(',').trim())})</small>`:''}</span></div>`).join('')}<div class="tot"><span>Total</span><span>${rp(o.total)}</span></div></div>`;
     const wa=`<a class="sec" style="display:block;text-decoration:none" href="https://wa.me/${WA}?text=${encodeURIComponent('Halo, saya '+o.nama+' tanya pesanan online jam '+o.jam)}" target="_blank" rel="noopener">&#128172; Chat warung</a>`;
     $('#sh').innerHTML=o.st==='baru'?`<div class="stat"><div class="spin"></div><h3 style="justify-content:center">Menunggu konfirmasi kasir</h3><p>Pesanan atas nama <b>${esc(o.nama)}</b>, ambil jam <b>${esc(o.jam)}</b>.<br>Halaman ini otomatis berubah kalau sudah dicek. Jangan ditutup ya.</p>${list}${wa}<button class="sec" data-a="close">Tutup</button></div>`
-      :o.st==='terima'?`<div class="stat"><div class="ic">&#9989;</div><h3 style="justify-content:center">Pesanan diterima!</h3><p>Silakan ambil di warung jam <b style="font-size:22px">${esc(o.siap||o.jam)}</b>.<br>Sebutkan nama <b>${esc(o.nama)}</b> ke kasir.${o.bayar==='qris'?'<br>Pembayaran QRIS sudah dicek &#128077;':'<br>Bayar di kasir waktu ambil.'}</p>${list}<a class="sec" style="display:block;text-decoration:none" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#128205; Lihat lokasi</a>${wa}<button class="sec" data-a="close">Tutup</button></div>`
-      :`<div class="stat"><div class="ic">&#128542;</div><h3 style="justify-content:center">Maaf, pesanan belum bisa diterima</h3><p>${esc(o.alasan||'')}${o.bayar==='qris'?'<br><b>Pembayaran QRIS kamu akan dikembalikan, silakan chat warung.</b>':''}</p>${wa}<button class="sec" data-a="close">Tutup</button></div>`})}
-function renderMine(){const M=mine().filter(x=>Date.now()-x.at<864e5);const b=M[0];$('#mine').innerHTML=b?`<div class="mine"><span>&#129534; Pesanan kamu: <b>${b.st==='baru'?'menunggu konfirmasi':b.st==='terima'?'diterima':'ditolak'}</b></span><button data-a="watch" data-v="${esc(b.id)}">Lihat</button></div>`:''}
+      :STEP[o.st]?stepView(o,list,wa)
+      :`<div class="stat"><div class="ic">&#128542;</div><h3 style="justify-content:center">${o.st==='batal'?'Pesanan dibatalkan':'Maaf, pesanan belum bisa diterima'}</h3><p>${esc(o.alasan||'')}${o.bayar==='qris'?'<br><b>Pembayaran QRIS kamu akan dikembalikan, silakan chat warung.</b>':''}</p>${wa}<button class="sec" data-a="close">Tutup</button></div>`})}
+const STEP={terima:1,masak:2,siap:3,selesai:4},STL=['Diterima','Dimasak','Siap diambil'],
+  STW={terima:'Pesanan diterima!',masak:'Pesanan sedang dimasak &#128293;',siap:'Pesanan siap diambil! &#127881;',selesai:'Pesanan sudah diambil. Terima kasih!'},
+  STI={terima:'&#9989;',masak:'&#127859;',siap:'&#128717;',selesai:'&#128588;'},
+  STLBL={baru:'menunggu konfirmasi',terima:'diterima',masak:'sedang dimasak',siap:'siap diambil',selesai:'sudah diambil',tolak:'ditolak',batal:'dibatalkan'};
+const hhmm=t=>{if(!t)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function stepView(o,list,wa){const n=STEP[o.st],at=[o.tAt||o.terimaAt,o.masakAt,o.siapAt];
+  const bar=`<div class="steps">${STL.map((l,i)=>`<div class="sp ${n>i+1||n>=3?'done':n===i+1?'now':''}"><i>${n>i+1||(n===i+1&&i===2)||n===4?'&#10003;':i+1}</i><span>${l}</span><small>${n>=i+1&&at[i]?hhmm(at[i]):''}</small></div>`).join('')}</div>`;
+  const msg=o.st==='terima'?`Pesanan kamu masuk antrian dapur. Ambil di warung jam <b style="font-size:22px">${esc(o.siap||o.jam)}</b>.`
+    :o.st==='masak'?`Dapur lagi nyiapin pesanan kamu. Perkiraan siap jam <b style="font-size:22px">${esc(o.siap||o.jam)}</b>.`
+    :o.st==='siap'?`<b>Silakan datang ke warung sekarang.</b><br>Sebutkan nama <b>${esc(o.nama)}</b> ke kasir.`
+    :`Selamat menikmati, ${esc(o.nama)}! Ditunggu pesanan berikutnya &#128591;`;
+  const pay=o.st==='selesai'?'':o.bayar==='qris'?'<br>Pembayaran QRIS sudah dicek &#128077;':'<br>Bayar di kasir waktu ambil.';
+  return `<div class="stat"><div class="ic">${STI[o.st]}</div><h3 style="justify-content:center">${STW[o.st]}</h3>${bar}<p>${msg}${pay}</p>${list}${o.st!=='selesai'?'<a class="sec" style="display:block;text-decoration:none" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#128205; Lihat lokasi</a>':''}${wa}<button class="sec" data-a="close">Tutup</button></div>`}
+const tracked={};
+function ding(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.3,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d+.2);o.start(A.currentTime+d);o.stop(A.currentTime+d+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function track(id){if(tracked[id]||!db)return;tracked[id]=1;db.ref('online/'+id+'/st').on('value',s=>{const st=s.val();if(!st)return;const M=mine(),k=M.find(x=>x.id===id);if(!k)return;const old=k.st;if(old!==st){k.st=st;setMine(M);renderMine();if(st==='siap'||st==='masak'){ding();if(!watching)watch(id)}}},()=>{})}
+function renderMine(){const M=mine().filter(x=>Date.now()-x.at<864e5&&x.st!=='selesai');const b=M[0];$('#mine').innerHTML=b?`<div class="mine ${b.st==='siap'?'rdy':''}"><span>&#129534; Pesanan kamu: <b>${STLBL[b.st]||b.st}</b></span><button data-a="watch" data-v="${esc(b.id)}">Lihat</button></div>`:''}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t){if(e.target.id==='ov')close();return}const a=t.dataset.a,v=t.dataset.v;
   if(a==='menu'){$('#menuH').scrollIntoView({behavior:'smooth'})}
   else if(a==='cat'){cat=v;menu()}
@@ -202,7 +225,7 @@ function start(){status();setInterval(status,60e3);renderMine();cbar();
   db.ref('pub/info').on('value',s=>{try{INFO={...INFO,...JSON.parse(s.val()||'{}')}}catch(e){}status()});
   db.ref('pub/menu').on('value',s=>{try{MENU=JSON.parse(s.val()||'[]')}catch(e){MENU=[]}cart=cart.filter(x=>MENU.some(m=>m.id===x.id));cbar();menu()});
   db.ref('pub/img').on('value',s=>{IMG=s.val()||{};menu()},()=>{});
-  const q=new URLSearchParams(location.search).get('o');if(q)watch(q)}
+  mine().filter(x=>Date.now()-x.at<864e5&&!['selesai','tolak','batal'].includes(x.st)).forEach(x=>track(x.id));const q=new URLSearchParams(location.search).get('o');if(q)watch(q)}
 if(window.firebase)start();else window.addEventListener('load',()=>window.firebase?start():($('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>'));
 </script>
 </body>
