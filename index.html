@@ -179,7 +179,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .qset{border:1px solid #d9d0c4;background:#fff;border-radius:8px;min-width:46px;padding:4px 6px;font-weight:800;font-size:16px;cursor:pointer;color:#1d1916}.qin{font-size:30px;text-align:center;font-weight:800}
 .pbar{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:98;background:#fde68a;color:#1d1916;border:3px solid #b45309;border-radius:14px;padding:12px 18px;font-weight:800;font-size:17px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer;max-width:92vw}
 .pcard .sub{font-size:14px;border-top:1px dashed #d9d0c4;padding-top:2px}.pcard .sub b{color:#15803d}
-.pst{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}.onlauto{border-radius:10px;padding:8px 12px;margin:8px 0;border:2px solid}.onlauto ul{margin:4px 0 0;padding-left:18px}.onlauto li{margin:2px 0}.onlauto.okb{background:#ecfdf5;border-color:#16a34a}.onlauto.okb>b{color:#15803d}.onlauto.wb{background:#fffbeb;border-color:#f59e0b}.onlauto.wb>b{color:#b45309}.onlauto.nb{background:#fef2f2;border-color:#dc2626}.onlauto.nb>b{color:#b91c1c}.pst.onls{background:#dbeafe;color:#1e40af}.pst.unpaid{background:#fee2e2;color:#991b1b}.pst.dp{background:#fef3c7;color:#92400e}.pst.paid{background:#dcfce7;color:#166534}.pydp{border:2px dashed #15803d;border-radius:10px;padding:6px 8px;margin:6px 0}.neg{color:#b91c1c}
+.pst{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}.trgrid{display:grid;gap:8px}.trb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;height:auto}.trb small{font-weight:400;color:#555;white-space:normal}.trb{white-space:normal}.onlauto{border-radius:10px;padding:8px 12px;margin:8px 0;border:2px solid}.onlauto ul{margin:4px 0 0;padding-left:18px}.onlauto li{margin:2px 0}.onlauto.okb{background:#ecfdf5;border-color:#16a34a}.onlauto.okb>b{color:#15803d}.onlauto.wb{background:#fffbeb;border-color:#f59e0b}.onlauto.wb>b{color:#b45309}.onlauto.nb{background:#fef2f2;border-color:#dc2626}.onlauto.nb>b{color:#b91c1c}.pst.onls{background:#dbeafe;color:#1e40af}.pst.unpaid{background:#fee2e2;color:#991b1b}.pst.dp{background:#fef3c7;color:#92400e}.pst.paid{background:#dcfce7;color:#166534}.pydp{border:2px dashed #15803d;border-radius:10px;padding:6px 8px;margin:6px 0}.neg{color:#b91c1c}
 .pre .btn:not(.red),.pcard .btn:not(.red),.cekr .btn:not(.red){background:#f2ede6;color:#1d1916;border-color:#d9d0c4}.pre .btn.dpb{background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800}
 .pre .btn.pdelc{background:#b91c1c!important;color:#fff!important;border-color:#b91c1c!important}.pre .btn.red{background:#d23a26;color:#fff;border-color:#d23a26}
 @media(max-width:1000px){.pya{grid-template-columns:1fr 1fr}.pya .pay{grid-column:1/-1}}
@@ -207,7 +207,7 @@ const TRAIN_AT='';
  if(!o||o.at!==TRAIN_AT||o.day!==today){const d=new RD(),hm=TRAIN_AT.split(':');o={at:TRAIN_AT,day:today,off:new RD(d.getFullYear(),d.getMonth(),d.getDate(),+hm[0],+hm[1]).getTime()-RD.now()};try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
  const off=o.off;class FD extends RD{constructor(...a){if(a.length)super(...a);else super(RD.now()+off)}static now(){return RD.now()+off}}window.__TrainDate=FD;
  window.__trainReset=()=>{try{localStorage.removeItem(K)}catch(e){}location.reload()};
- const show=()=>{const b=document.createElement('div');b.className='trainbar';b.innerHTML='&#127891; MODE LATIHAN &middot; jam dimulai '+TRAIN_AT+' &middot; data di sini bukan data warung <button onclick="__trainReset()">Ulang ke '+TRAIN_AT+'</button>';document.body.prepend(b)};
+ const show=()=>{const b=document.createElement('div');b.className='trainbar';b.innerHTML='&#127891; MODE LATIHAN &middot; jam dimulai '+TRAIN_AT+' &middot; data di sini bukan data warung <button onclick="__trainReset()">Ulang ke '+TRAIN_AT+'</button><button data-act="trOnlMenu">&#128718; Coba pesanan online</button>';document.body.prepend(b)};
  if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();
 </script>
 <script>
@@ -954,6 +954,8 @@ function clickAct(a,v){
   if(window.__syReady&&syGuard(a,v))return;
   switch(a){
   case 'sylogin':case 'sylogout':case 'syrole':case 'syuse':syAct(a,v);break;
+  case 'trOnlMenu':trOnlMenu();break;
+  case 'trOnl':trOnl(v);break;
   case 'onlopen':case 'onlcek':case 'onlok':case 'onlno':case 'onlno2':onlAct(a,v);break;
   case 'nxt':nxOpen=!nxOpen;refBar();break;
   case 'onlmasak':{const p=preOf(v);if(p){onlSt(p,'masak');save();toast('Pelanggan '+p.cust+' dikabari: sedang dimasak');render()}break}
@@ -1126,7 +1128,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261207-0323';
+const APP_V='20261207-0330';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1274,8 +1276,27 @@ function onlAuto(id,o,force){const c=onlV[id];if(!force&&c&&Date.now()-c.at<6e4)
   const v=bad.length?(alt?'alt':'no'):warn.length?'warn':'ok';const res={v,bad,warn,good,est,alt,ok,tot,at:Date.now()};onlV[id]=res;return res}
 function onlAutoHTML(id,o){const a=onlAuto(id,o),T={ok:['&#9989; AMAN, BISA DITERIMA','okb'],warn:['&#9888;&#65039; BISA DITERIMA, TAPI PERHATIKAN','wb'],alt:['&#9888;&#65039; TIDAK KEBURU JAM '+esc(o.jam)+' &rarr; TAWARKAN JAM '+(a.alt||''),'wb'],no:['&#10060; SEBAIKNYA JANGAN DITERIMA','nb']}[a.v];
   return `<div class="onlauto ${T[1]}"><b>${T[0]}</b><ul>${[...a.bad.map(x=>'<li class="neg">'+x+'</li>'),...a.warn.map(x=>'<li>'+x+'</li>'),...a.good.map(x=>'<li class="mut">'+x+'</li>')].join('')}</ul></div>`}
+/* kirim status ke pelanggan; di mode latihan (tanpa Firebase) cukup diubah di perangkat ini */
+function onlUpd(v,d){if(fbDb)return fbDb.ref('online/'+v).update(d);if(TRAIN_AT&&onl[v]){Object.assign(onl[v],d);onlBar();return Promise.resolve()}return Promise.reject(new Error('offline'))}
+/* MODE LATIHAN: pesanan online pura-pura, buat latihan pegawai menerima/menolak */
+const TR_NAMES=['Budi','Sari','Rina','Andi','Dewi','Yanto','Fitri','Joko','Lia','Hendra','Wati','Rudi'];
+function trBukti(t){try{const c=document.createElement('canvas');c.width=360;c.height=220;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,360,220);x.fillStyle='#0f766e';x.fillRect(0,0,360,48);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.fillText('Transaksi Berhasil',16,32);x.fillStyle='#111';x.font='bold 30px sans-serif';x.fillText(rp(t),16,104);x.font='15px sans-serif';x.fillText('QRIS · AYAM BAKAR MAS TARJO',16,140);x.fillText(new Date().toLocaleString('id-ID'),16,166);x.fillStyle='#ea580c';x.font='bold 14px sans-serif';x.fillText('CONTOH BUKTI (MODE LATIHAN)',16,200);return c.toDataURL('image/jpeg',.8)}catch(e){return''}}
+function trOnl(kind){const now=nowMin(),M=S.menu,find=re=>M.find(m=>re.test(m.name)),ay=find(/^(nasi )?ayam bakar$/i)||find(/ayam bakar/i)||M[0],ik=find(/ikan/i),tl=find(/taliwang/i),dr=find(/es teh susu/i)||find(/teh/i);
+  const pick=a=>a[Math.floor(Math.random()*a.length)],items=[],add=(m,q)=>{if(m)items.push({id:m.id,n:m.name,o:'',q,p:m.price})};
+  let nama=pick(TR_NAMES),wa='6281'+String(Math.floor(1e8+Math.random()*9e8)),jam=now+45,bayar='warung',cat='';
+  if(kind==='biasa'){add(ay,2+Math.floor(Math.random()*2));add(dr,2)}
+  else if(kind==='besar'){add(ay,6);add(tl||ay,2);add(dr,8);bayar='qris';jam=now+60;cat='Sambalnya dipisah ya'}
+  else if(kind==='dadakan'){add(ay,70);add(ik||ay,15);jam=now+40;nama='Kantor '+pick(['Dinas','Camat','Bank'])}
+  else if(kind==='iseng'){add(ay,10);wa='6281299990000';nama='Rizal';jam=now+50;
+    S.pre=S.pre||[];if(!S.pre.some(p=>p.wa===wa)){const y=dkey(Date.now()-864e5);S.pre.push({id:'potr'+uid(),date:y,time:'12:00',cust:'Rizal (online)',wa,note:'(data latihan: pesanan kemarin tidak diambil)',type:'Pesanan online',lines:onlLines({items:JSON.stringify([{id:ay.id,q:8}])}).lines,status:'baru',created:new Date(Date.now()-864e5).toISOString(),pays:[]});save()}}
+  const tt=items.reduce((a,x)=>a+x.p*x.q,0);const op=tmin(onlSet().onlBuka||'08:00');if(jam<op+15)jam=op+15+(jam-now-40);jam=Math.ceil(Math.min(jam,19*60+45)/5)*5;
+  const id='tr'+Date.now().toString(36);onl[id]={nama,wa,jam:tstr(jam),items:JSON.stringify(items),total:tt,bayar,catatan:cat,st:'baru',at:Date.now(),...(bayar==='qris'?{bukti:trBukti(tt)}:{})};
+  $('#dlg').hidden=true;beep();toast('🛎 Pesanan online masuk: '+nama+' (latihan)');onlBar()}
+function trOnlMenu(){$('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:520px"><div class="bh"><h2>&#128718; Coba pesanan online</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div>
+  <p class="mut">Pura-pura ada pelanggan pesan dari web. Pesanan muncul di tombol merah bawah, lalu latih cara Terima / Tolak. Tidak ada yang terkirim ke mana-mana.</p>
+  <div class="trgrid">${[['biasa','&#128578; Pesanan biasa','2–3 nasi ayam + minum, ambil 45 menit lagi, bayar di warung'],['besar','&#128176; Pesanan besar (wajib QRIS)','Di atas Rp150rb, ada bukti bayar QRIS. Latihan cek uang masuk dulu'],['dadakan','&#128293; Pesanan dadakan banyak','85 porsi, ambil 40 menit lagi. Biasanya tidak keburu, latihan tawarkan jam lain / tolak'],['iseng','&#128064; Nomor yang pernah tidak ambil','Pelanggan yang kemarin pesan tapi tidak datang']].map(([k,t,d])=>`<button class="btn trb" data-act="trOnl" data-v="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;$('#dlg').hidden=false}
 const ONL_ST={terima:'Diterima',masak:'Sedang dimasak',siap:'Siap diambil',selesai:'Sudah diambil',batal:'Dibatalkan'};
-function onlSt(p,st,x){if(p&&st==='masak'&&!p.made&&!p.startAt)p.startAt=new Date().toISOString();if(!p||!p.onl||p.onlSt===st)return;p.onlSt=st;if(fbDb&&SY.role==='utama'){fbDb.ref('online/'+p.onl).update({st,...(x||{}),[st+'At']:Date.now()}).catch(()=>toast('Status online belum terkirim, cek internet'))}}
+function onlSt(p,st,x){if(p&&st==='masak'&&!p.made&&!p.startAt)p.startAt=new Date().toISOString();if(!p||!p.onl||p.onlSt===st)return;p.onlSt=st;if(fbDb&&SY.role==='utama'){fbDb.ref('online/'+p.onl).update({st,...(x||{}),[st+'At']:Date.now()}).catch(()=>toast('Status online belum terkirim, cek internet'))}else if(TRAIN_AT&&onl[p.onl])Object.assign(onl[p.onl],{st,...(x||{}),[st+'At']:Date.now()})}
 async function onlAct(a,v){const o=onl[v];if(a==='onlopen'){onlShow();return}if(!o)return;
   if(a==='onlcek'){const {lines}=onlLines(o),c={};lines.forEach(l=>addTo(c,grpOfLine(l)));const it=Object.entries(c).filter(([k,q])=>q>0).map(([k,q])=>({k,q}));$('#oc_'+v).innerHTML=it.length?kplanHTML(it,$('#ot_'+v).value||o.jam):'<p class="mut small">Tidak memakai ayam/ikan, aman.</p>';return}
   if(a==='onlok'){const {lines}=onlLines(o);if(!lines.length){toast('Menu pesanan tidak ditemukan');return}const tot=lines.reduce((p,l)=>p+l.price*l.qty,0),t=$('#ot_'+v).value||o.jam;
@@ -1283,10 +1304,10 @@ async function onlAct(a,v){const o=onl[v];if(a==='onlopen'){onlShow();return}if(
     S.pre=S.pre||[];const id='po'+Date.now().toString(36)+uid();
     S.pre.push({id,date:dkey(),time:t,cust:o.nama+' (online)',wa:o.wa,note:o.catatan||'',type:'Pesanan online',lines,status:'baru',created:new Date().toISOString(),onl:v,
       onlSt:'terima',pays:o.bayar==='qris'?[{id:'pp'+uid(),at:new Date().toISOString(),amount:tot,method:'QRIS',ref:'Pesan online (bukti di web)',kind:'Lunas',by:S.settings.kasir[kasirIx]||'Kasir'}]:[]});save();
-    try{await fbDb.ref('online/'+v).update({st:'terima',siap:t,po:id,by:S.settings.kasir[kasirIx]||'Kasir',tAt:Date.now()})}catch(e){toast('Gagal kirim status ke pelanggan, cek internet')}
+    try{await onlUpd(v,{st:'terima',siap:t,po:id,by:S.settings.kasir[kasirIx]||'Kasir',tAt:Date.now()})}catch(e){toast('Gagal kirim status ke pelanggan, cek internet')}
     toast('Pesanan online '+o.nama+' diterima, masuk pre-order jam '+t);render();onlShow();return}
   if(a==='onlno'){$('#oc_'+v).innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><select class="in" id="or_${esc(v)}" style="max-width:260px"><option>Stok menu habis</option><option>Jam itu tidak sanggup</option><option>Bukti bayar tidak valid</option><option>Warung sedang tutup</option><option>Pesanan tidak jelas / iseng</option></select><button class="btn red" data-act="onlno2" data-v="${esc(v)}">Tolak pesanan</button><label class="row mut" style="gap:6px"><input type="checkbox" id="ob_${esc(v)}"> blokir nomor ${esc(o.wa)}</label></div>`;return}
-  if(a==='onlno2'){const al=$('#or_'+v).value,bl=$('#ob_'+v)&&$('#ob_'+v).checked;try{await fbDb.ref('online/'+v).update({st:'tolak',alasan:al,tAt:Date.now()});if(bl)await fbDb.ref('blk/'+o.wa).set(true)}catch(e){toast('Gagal, cek internet');return}toast('Pesanan '+o.nama+' ditolak'+(bl?' dan nomor diblokir':''));onlShow()}}
+  if(a==='onlno2'){const al=$('#or_'+v).value,bl=$('#ob_'+v)&&$('#ob_'+v).checked;try{await onlUpd(v,{st:'tolak',alasan:al,tAt:Date.now()});if(bl&&fbDb)await fbDb.ref('blk/'+o.wa).set(true)}catch(e){toast('Gagal, cek internet');return}toast('Pesanan '+o.nama+' ditolak'+(bl?' dan nomor diblokir':''));onlShow()}}
 
 window.__kasir={get S(){return S},get SY(){return SY},get pend(){return syPend},save:()=>save(),ev:c=>eval(c)};window.__syReady=true;if(SY.role)syStart();
 
