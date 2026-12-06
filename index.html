@@ -179,7 +179,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .qset{border:1px solid #d9d0c4;background:#fff;border-radius:8px;min-width:46px;padding:4px 6px;font-weight:800;font-size:16px;cursor:pointer;color:#1d1916}.qin{font-size:30px;text-align:center;font-weight:800}
 .pbar{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:98;background:#fde68a;color:#1d1916;border:3px solid #b45309;border-radius:14px;padding:12px 18px;font-weight:800;font-size:17px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer;max-width:92vw}
 .pcard .sub{font-size:14px;border-top:1px dashed #d9d0c4;padding-top:2px}.pcard .sub b{color:#15803d}
-.pst{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}.pst.onls{background:#dbeafe;color:#1e40af}.pst.unpaid{background:#fee2e2;color:#991b1b}.pst.dp{background:#fef3c7;color:#92400e}.pst.paid{background:#dcfce7;color:#166534}.pydp{border:2px dashed #15803d;border-radius:10px;padding:6px 8px;margin:6px 0}.neg{color:#b91c1c}
+.pst{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}.onlauto{border-radius:10px;padding:8px 12px;margin:8px 0;border:2px solid}.onlauto ul{margin:4px 0 0;padding-left:18px}.onlauto li{margin:2px 0}.onlauto.okb{background:#ecfdf5;border-color:#16a34a}.onlauto.okb>b{color:#15803d}.onlauto.wb{background:#fffbeb;border-color:#f59e0b}.onlauto.wb>b{color:#b45309}.onlauto.nb{background:#fef2f2;border-color:#dc2626}.onlauto.nb>b{color:#b91c1c}.pst.onls{background:#dbeafe;color:#1e40af}.pst.unpaid{background:#fee2e2;color:#991b1b}.pst.dp{background:#fef3c7;color:#92400e}.pst.paid{background:#dcfce7;color:#166534}.pydp{border:2px dashed #15803d;border-radius:10px;padding:6px 8px;margin:6px 0}.neg{color:#b91c1c}
 .pre .btn:not(.red),.pcard .btn:not(.red),.cekr .btn:not(.red){background:#f2ede6;color:#1d1916;border-color:#d9d0c4}.pre .btn.dpb{background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800}
 .pre .btn.pdelc{background:#b91c1c!important;color:#fff!important;border-color:#b91c1c!important}.pre .btn.red{background:#d23a26;color:#fff;border-color:#d23a26}
 @media(max-width:1000px){.pya{grid-template-columns:1fr 1fr}.pya .pay{grid-column:1/-1}}
@@ -435,8 +435,17 @@ const tstr=m=>p2(Math.floor(((m%1440)+1440)%1440/60))+':'+p2(((m%60)+60)%60);
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const preQty=p=>p.lines.reduce((a,l)=>addTo(a,grpOfLine(l)),{});
 const prePorsi=p=>p.lines.reduce((a,l)=>a+l.qty,0);
-const lead=p=>{const n=prePorsi(p),due=tmin(p.time),rush=due>=11*60&&due<=13*60+30;return Math.max(10,Math.ceil(n*0.6))+(rush?20:0)};
-const workOf=n=>Math.max(10,Math.ceil(n*0.6)),rushB=d=>d>=660&&d<=810?20:0;
+const lead=p=>{const n=prePorsi(p),due=tmin(p.time),rush=due>=11*60&&due<=13*60+30;return Math.max(10,Math.ceil(n*kRate().r))+(rush?20:0)};
+/* kecepatan dapur dari riwayat: tiket ke dapur (p.startAt) -> dicentang sudah dibuat (p.made), 30 hari terakhir */
+let kRateC=null,kRateT=0;
+function kRate(){if(kRateC&&Date.now()-kRateT<6e4)return kRateC;const H=(S.pre||[]).filter(p=>p.startAt&&p.made&&Date.now()-new Date(p.made).getTime()<30*864e5).map(p=>({d:(new Date(p.made)-new Date(p.startAt))/6e4,n:prePorsi(p)})).filter(x=>x.n>0&&x.d>=3&&x.d<=240).sort((a,b)=>a.d/a.n-b.d/b.n);
+  let r={r:0.6,n:H.length,def:true};if(H.length>=5){const k=H.slice(Math.floor(H.length*.1),Math.ceil(H.length*.8)),v=k.reduce((a,x)=>a+x.d,0)/k.reduce((a,x)=>a+x.n,0);r={r:Math.min(2,Math.max(0.3,Math.round(v*100)/100)),n:H.length}}kRateC=r;kRateT=Date.now();return r}
+/* pola jualan biasa per jam dari 14 hari terakhir (porsi per jam, rata-rata hari yang ada jualannya) */
+let wProfC=null,wProfT=0;
+function walkProf(){if(wProfC&&Date.now()-wProfT<3e5)return wProfC;const KS=KEYS(),P={};let nd=0;KS.forEach(k=>P[k]=Array(24).fill(0));
+  for(let i=1;i<=14;i++){const d=dkey(Date.now()-i*864e5),T=S.tx.filter(t=>!t.void&&!t.pre&&dkey(t.time)===d);if(T.length<3)continue;nd++;T.forEach(t=>{const h=new Date(t.time).getHours(),g={};t.lines.forEach(l=>addTo(g,grpOfLine(l)));for(const k in g)if(P[k])P[k][h]+=g[k]})}
+  if(nd<2){wProfC=null}else{KS.forEach(k=>P[k]=P[k].map(v=>v/nd));wProfC={P,nd}}wProfT=Date.now();return wProfC}
+const workOf=n=>Math.max(10,Math.ceil(n*kRate().r)),rushB=d=>d>=660&&d<=810?20:0;
 /* antrian dapur: pre-order hari ini yang belum dibuat dikerjakan berurutan, dijadwalkan mundur dari jam ambil */
 function preSched(extra){const L=preToday().filter(p=>preOpen(p)&&!p.made).map(p=>({id:p.id,due:tmin(p.time),w:workOf(prePorsi(p)),n:prePorsi(p),p}));
   if(extra)L.push({id:'_new',due:tmin(extra.time),w:workOf(extra.n),n:extra.n});
@@ -474,7 +483,7 @@ function cek1(k,qty,time,N){const s=sim(k,{qty,time,n:N});const due=tmin(time),n
   if(!ok){for(let t=Math.ceil((due+15)/15)*15;t<=23*60;t+=15){const s2=sim(k,{qty,time:tstr(t),n:N});if(!s2.rows.some(r=>r.left<0)&&s2.SC._new.st>=now-1){alt=tstr(t);break}}}
   return{ok,short,alt,s,nb,late,first:bad.length?bad[0].t:null}}
 function preTicket(p){return{no:'PO '+p.time,saved:true,pre:p.id,time:new Date().toISOString(),type:(p.type||'Bungkus')+' (PESANAN '+p.time+')',cust:p.cust,lines:p.lines.map(l=>({...l,st:stOf(menuOf(l.id))}))}}
-function prePrint(p,auto){const t=preTicket(p);p.printed=true;if(!p.made&&(p.onlSt||'terima')==='terima')onlSt(p,'masak');save();if(NP()){nativeRun(t,txKeys(t,false));if(auto)toast('Tiket pesanan '+p.cust+' jam '+p.time+' dicetak ke dapur');return}showSaved(t,'dikirim ke dapur')}
+function prePrint(p,auto){const t=preTicket(p);p.printed=true;if(!p.made&&!p.startAt)p.startAt=new Date().toISOString();if(!p.made&&(p.onlSt||'terima')==='terima')onlSt(p,'masak');save();if(NP()){nativeRun(t,txKeys(t,false));if(auto)toast('Tiket pesanan '+p.cust+' jam '+p.time+' dicetak ke dapur');return}showSaved(t,'dikirim ke dapur')}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);o.start(a.currentTime+t);o.stop(a.currentTime+t+.22)})}catch(e){}}
 function preAlert(msg){let b=document.getElementById('pBar');if(!b){b=document.createElement('div');b.id='pBar';b.className='pbar';b.onclick=()=>b.remove();document.body.appendChild(b)}b.innerHTML=msg+'<br><small style="font-weight:600">ketuk untuk tutup</small>';beep()}
 function preTick(){if(!S)return;if(window.__syReady&&syMon()){if(tab==='kasir'){const b=document.getElementById('preBar');if(b&&!syBusyInput())b.outerHTML=preBarHTML()}return}const now=nowMin();S.pre=S.pre||[];if(window.__syReady&&syOn()&&SY.role==='utama'){onlPublish();if(onlPending().length&&Date.now()-onlBeepT>110e3){onlBeepT=Date.now();beep()}}
@@ -521,7 +530,7 @@ function cekTable(r){return `<table class="tbl small"><thead><tr><th>Jam</th><th
    Dapur 1 jalur (0,6 menit/porsi). Tiap pesanan dipecah per bahan (Ayam/Taliwang/Ikan/lainnya).
    Dapur mengerjakan yang jam ambilnya paling dekat dulu; kalau bahannya belum matang, dapur pindah ke bahan lain
    (misal bakar ikan sambil nunggu kloter ayam). Pesanan didahulukan atas jualan biasa; dampak ke jualan biasa dilaporkan terpisah. */
-function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),SC=preSched(extra?{time:extra.time,n:extra.n}:null);
+function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),KR=kRate().r,WP=walkProf(),SC=preSched(extra?{time:extra.time,n:extra.n}:null);
   const fam=k=>{const f=famOf(k);return F.includes(f)?f:null};
   const O=[];const mk=(id,name,due,pq,n,ready)=>{const it={};let fq=0;for(const k in pq){const f=fam(k);if(!f)continue;it[f]=(it[f]||0)+pq[k]}for(const f in it){it[f]=Math.max(0,it[f]-(ready?ready(f):0));fq+=it[f]}
     const other=Math.max(0,n-Object.values(pq).reduce((a,b)=>a+b,0));if(other)it['']=other;const x=SC[id];O.push({id,name,due,rem:{...it},tot:{...it},n,st:x?x.st:due-workOf(n)-rushB(due),fin:Object.values(it).some(v=>v>0)?null:now})};
@@ -530,11 +539,12 @@ function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),SC
   const B={};F.forEach(f=>B[f]=prodToday().filter(b=>!b.done&&famOf(b.grp)===f).map(b=>({t:tmin(b.time)<now?now+15:tmin(b.time),q:+b.qty||0,time:b.time})));
   const st0={},used={};F.forEach(f=>{st0[f]=Math.max(0,stockNow(f));used[f]=0});
   const arr=(f,t)=>B[f].filter(b=>b.t<=t).reduce((a,b)=>a+b.q,0),avail=(f,t)=>f?st0[f]+arr(f,t)-used[f]:Infinity;
-  const start=O.length?Math.max(now,Math.min(...O.map(o=>o.st))):now,cap=1/0.6,seg=[],low={};F.forEach(f=>low[f]={v:Infinity,t:now});
-  const walkAt=(f,t)=>(rate[f]||0)*(t-now)/60;let t=now,end=O.length?Math.max(...O.map(o=>o.due))+240:now;
+  const start=O.length?Math.max(now,Math.min(...O.map(o=>o.st))):now,cap=1/KR,seg=[],low={};F.forEach(f=>low[f]={v:Infinity,t:now});
+  const WC={};F.forEach(f=>{const man=(S.settings.walk||{})[f],c=[0];for(let m=now;m<24*60;m++){const h=Math.floor(m/60);c.push(c[c.length-1]+((man==null||man==='')&&WP&&WP.P[f]?WP.P[f][h]:(rate[f]||0))/60)}WC[f]=c});
+  const walkAt=(f,t)=>{const c=WC[f];if(!c)return 0;return c[Math.max(0,Math.min(c.length-1,t-now))]};let t=now,end=O.length?Math.max(...O.map(o=>o.due))+240:now;
   for(;t<=Math.min(end,24*60);t++){
     if(t>=start){let c=cap;const ready=O.filter(o=>o.st-30<=t&&Object.values(o.rem).some(v=>v>1e-6)).sort((a,b)=>a.due-b.due||(a.id==='_new')-(b.id==='_new')||a.st-b.st);
-      const resv=f=>{if(!f)return 0;const nx=B[f].find(b=>b.t>t);return walkAt(f,t)+(rate[f]||0)*((nx?nx.t:t+60)-t)/60},LS=seg[seg.length-1],left=o=>Object.entries(o.rem).reduce((a,[k,v])=>a+v,0)*0.6,urgent=o=>t>=o.due-left(o)-1;
+      const resv=f=>{if(!f)return 0;const nx=B[f].find(b=>b.t>t);return walkAt(f,nx?nx.t:t+60)},LS=seg[seg.length-1],left=o=>Object.entries(o.rem).reduce((a,[k,v])=>a+v,0)*KR,urgent=o=>t>=o.due-left(o)-1;
       for(const pass of [0,1])for(const o of ready){if(c<=1e-6)break;if(pass&&!urgent(o))continue;const ks=Object.keys(o.rem).filter(k=>o.rem[k]>1e-6).sort((a,b)=>(a===''?1:0)-(b===''?1:0)||((LS&&LS.id===o.id&&LS.k===b)?1:0)-((LS&&LS.id===o.id&&LS.k===a)?1:0)||(avail(b||null,t)-resv(b))-(avail(a||null,t)-resv(a)));
         for(const k of ks){if(c<=1e-6)break;const a=Math.min(c,o.rem[k],pass?avail(k||null,t):avail(k||null,t)-resv(k));if(a<=1e-6)continue;o.rem[k]-=a;c-=a;if(k)used[k]+=a;
           const L=seg[seg.length-1];if(L&&L.id===o.id&&L.k===k&&L.b===t)L.b=t+1,L.q+=a;else seg.push({id:o.id,name:o.name,k,a:t,b:t+1,q:a});
@@ -1116,7 +1126,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261206-1738';
+const APP_V='20261207-0323';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1210,7 +1220,7 @@ function onlStart(){if(onlOn||!syOn()||SY.role!=='utama')return;onlOn=true;const
   const up=sn=>{const o=sn.val();const was=onl[sn.key];onl[sn.key]=o;if(o&&o.st==='baru'&&!was){beep();toast('🛎 Pesanan online masuk: '+(o.nama||''))}onlBar()};
   r.on('child_added',up);r.on('child_changed',up);r.on('child_removed',sn=>{delete onl[sn.key];onlBar()});syRefs.push(r);onlPublish(true)}
 function onlBar(){const n=onlPending().length;let b=document.getElementById('onlBtn');if(!n){if(b)b.remove();return}
-  if(!b){b=document.createElement('button');b.id='onlBtn';b.className='onlbtn';b.setAttribute('data-act','onlopen');document.body.appendChild(b)}b.innerHTML=`&#128718; ${n} pesanan online menunggu`}
+  if(!b){b=document.createElement('button');b.id='onlBtn';b.className='onlbtn';b.setAttribute('data-act','onlopen');document.body.appendChild(b)}let sum='';try{const V=onlPending().map(([id,o])=>onlAuto(id,o).v);const ok=V.filter(v=>v==='ok'||v==='warn').length;sum=ok===V.length?' · &#9989; bisa diterima':ok?` · ${ok} bisa diterima`:' · &#9888; perlu dicek'}catch(e){}b.innerHTML=`&#128718; ${n} pesanan online menunggu${sum}`}
 function onlMenu(){const fams=Object.keys(GRP()),famOfId=id=>{const s=stockOf(id);const f=s&&famOf(s.name);return fams.includes(f)?f:null};
   const fr={};fams.forEach(f=>fr[f]=Math.max(0,freeNow(f)));
   const okU=us=>{if(availUses(us)<=0)return false;for(const id in us){const f=famOfId(id);if(f&&fr[f]<=0)return false}return true};
@@ -1225,19 +1235,47 @@ function onlItems(o){try{return JSON.parse(o.items||'[]')}catch(e){return[]}}
 function onlLines(o){const out=[],miss=[];onlItems(o).forEach(it=>{const m=menuOf(it.id);if(!m){miss.push(it.n||it.id);return}const g=parseOpts(m.opts),names=String(it.o||'').split(',').map(z=>z.trim()).filter(Boolean),ch=g.map((x,i)=>x.choices.find(c=>c.name===names[i])||x.choices[0]);
   const price=m.price+ch.reduce((a,c)=>a+(c.d||0),0),cost=+m.hpp?Math.max(0,+m.hpp+ch.reduce((a,c)=>a+(c.hd||0),0)):0;
   out.push({id:m.id,name:m.name,opts:ch.map(c=>c.name).join(', '),price,cost,uses:mergeUses(m.uses||{},...ch.map(c=>c.su)),qty:Math.max(1,Math.min(99,+it.q||1)),note:'',xs:ch.filter(c=>c.to).map(c=>({to:c.to,n:c.name})),bk:false,done:0})});return{lines:out,miss}}
-function onlShow(){const L=onlPending(),R=Object.entries(onl).filter(([k,o])=>o&&o.st!=='baru'&&Date.now()-(o.at||0)<864e5).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,10);
+function onlShow(){Object.keys(onlV).forEach(k=>delete onlV[k]);const L=onlPending(),R=Object.entries(onl).filter(([k,o])=>o&&o.st!=='baru'&&Date.now()-(o.at||0)<864e5).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,10);
   $('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:620px"><div class="bh"><h2>&#128718; Pesanan online</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div>
   ${L.length?L.map(([id,o])=>{const {lines,miss}=onlLines(o),tot=lines.reduce((a,l)=>a+l.price*l.qty,0),q=o.bayar==='qris';return `<div class="onlcard"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:17px">${esc(o.nama)}</b><a class="btn ghost" href="https://wa.me/${esc(o.wa)}" target="_blank" rel="noopener">WA ${esc(o.wa)}</a></div>
     <div>Ambil jam <b>${esc(o.jam)}</b> &middot; masuk ${o.at?hm(new Date(o.at).toISOString()).slice(-5):''}</div>
+    ${onlAutoHTML(id,o)}
     <ul class="onli">${lines.map(l=>`<li>${l.qty}x ${esc(l.name)}${od(l.opts)?` <small class="mut">(${esc(od(l.opts))})</small>`:''} &middot; ${rp(l.price*l.qty)}</li>`).join('')}${miss.map(n=>`<li class="neg">${esc(n)} (menu sudah tidak ada)</li>`).join('')}</ul>
     ${o.catatan?`<div>Catatan: <i>${esc(o.catatan)}</i></div>`:''}
     <div>Total <b>${rp(tot)}</b>${Math.abs(tot-(+o.total||0))>1?` <small class="neg">(di web tertulis ${rp(+o.total||0)}, pakai harga kasir)</small>`:''} &middot; ${q?'<b class="neg">Bayar QRIS di depan</b>':'Bayar di warung'}</div>
     ${o.bukti?`<details ${q?'open':''}><summary>Bukti bayar</summary><img src="${esc(o.bukti)}" alt="Bukti bayar" style="max-width:100%;max-height:360px;border-radius:8px;margin-top:6px"></details>`:q?'<div class="neg">Bukti bayar tidak ada!</div>':''}
     ${q?`<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="oq_${esc(id)}"> Uang ${rp(tot)} <b>sudah masuk</b> di Livin' Merchant</label>`:''}
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><label class="mut">Siap jam <input class="in" type="time" id="ot_${esc(id)}" value="${esc(o.jam)}" style="max-width:120px"></label><button class="btn ghost" data-act="onlcek" data-v="${esc(id)}">Cek sanggup</button><button class="btn red" data-act="onlok" data-v="${esc(id)}">&#10003; Terima</button><button class="btn ghost" data-act="onlno" data-v="${esc(id)}">Tolak</button></div><div id="oc_${esc(id)}"></div></div>`}).join(''):'<p class="mut">Tidak ada pesanan yang menunggu.</p>'}
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><label class="mut">Siap jam <input class="in" type="time" id="ot_${esc(id)}" value="${esc(onlV[id]&&onlV[id].v==='alt'&&onlV[id].alt||o.jam)}" style="max-width:120px"></label><button class="btn ghost" data-act="onlcek" data-v="${esc(id)}">Lihat hitungan dapur</button><button class="btn red" data-act="onlok" data-v="${esc(id)}">&#10003; Terima</button><button class="btn ghost" data-act="onlno" data-v="${esc(id)}">Tolak</button></div><div id="oc_${esc(id)}"></div></div>`}).join(''):'<p class="mut">Tidak ada pesanan yang menunggu.</p>'}
   ${R.length?`<h3>Sudah diproses (24 jam terakhir)</h3><ul class="onli">${R.map(([id,o])=>`<li>${esc(o.nama)} &middot; ${esc(o.jam)} &middot; ${o.st!=='tolak'?'&#10003; '+({terima:'diterima',masak:'sedang dimasak',siap:'siap diambil',selesai:'sudah diambil',batal:'dibatalkan'}[o.st]||o.st):'&#10007; ditolak'+(o.alasan?' ('+esc(o.alasan)+')':'')}</li>`).join('')}</ul>`:''}</div>`;$('#dlg').hidden=false}
+/* cek otomatis pesanan online sebelum di-ACC pegawai */
+const wa62=w=>{w=String(w||'').replace(/\D/g,'');return w.startsWith('0')?'62'+w.slice(1):w.startsWith('8')?'62'+w:w};
+function custHist(wa){const w=wa62(wa),td=dkey(),P=(S.pre||[]).filter(p=>p.wa&&wa62(p.wa)===w&&p.date<=td);
+  return{n:P.length,done:P.filter(p=>p.status==='selesai').length,batal:P.filter(p=>p.status==='batal').length,noshow:P.filter(p=>p.date<td&&preOpen(p)).length}}
+const onlV={};
+function onlAuto(id,o,force){const c=onlV[id];if(!force&&c&&Date.now()-c.at<6e4)return c;const bad=[],warn=[],good=[];const {lines,miss}=onlLines(o),now=nowMin(),q=o.bayar==='qris';
+  const tot=lines.reduce((a,l)=>a+l.price*l.qty,0);
+  if(miss.length)bad.push('Menu <b>'+miss.map(esc).join(', ')+'</b> sudah tidak ada di kasir.');
+  if(!lines.length)bad.push('Isi pesanan kosong / tidak dikenali.');
+  if(q&&!o.bukti)bad.push('Wajib QRIS tapi <b>bukti bayar tidak ada</b>.');
+  if(tmin(o.jam)<=now)bad.push('Jam ambil <b>'+esc(o.jam)+'</b> sudah lewat.');
+  const h=custHist(o.wa);
+  if(!h.n)warn.push('Pelanggan <b>baru</b> (nomor ini belum pernah pesan).'+(q?'':' Kalau ragu, telepon/WA dulu untuk konfirmasi.'));
+  else if(h.noshow||h.batal)warn.push(`Nomor ini pernah pesan ${h.n}x: ${h.done}x diambil${h.noshow?`, <b class="neg">${h.noshow}x tidak diambil</b>`:''}${h.batal?`, ${h.batal}x batal`:''}.`+(h.noshow>=2&&!q?' <b>Minta bayar QRIS dulu sebelum dimasak.</b>':''));
+  else good.push(`Langganan: sudah ${h.n}x pesan, semuanya diambil.`);
+  const c2={};lines.forEach(l=>addTo(c2,grpOfLine(l)));const it=Object.entries(c2).filter(([k,v])=>v>0).map(([k,v])=>({k,q:v}));
+  const K=kRate(),WP=walkProf();let est=null,alt=null,ok=true;
+  if(lines.length&&tmin(o.jam)>now){if(it.length){const r=kplanCek(it,o.jam),X=r.X;est=X&&X.fin!=null?X.fin:null;
+      if(!X||!X.ok){ok=false;if(r.alt){alt=r.alt;bad.push(`Dapur <b>tidak keburu</b> jam ${esc(o.jam)}${X&&Object.keys(X.short).length?' (bahan kurang: '+Object.entries(X.short).map(([k,v])=>esc(k)+' '+v).join(', ')+')':''}. Paling cepat bisa siap jam <b>${alt}</b>, tawarkan jam itu ke pelanggan.`)}else bad.push('Dapur <b>tidak sanggup</b> hari ini (stok/kloter tidak cukup).')}
+      else if(!r.ok){ok=false;const L=r.O.filter(x=>x.id!=='_new'&&!x.ok).map(x=>esc(x.name));bad.push('Kalau diterima, pre-order <b>'+L.join(', ')+'</b> bisa telat.'+(r.alt?' Coba tawarkan jam <b>'+r.alt+'</b>.':''));alt=r.alt||null}
+      else{const sh=r.F.filter(f=>it.some(x=>famOf(x.k)===f)&&r.low[f].v<0);if(sh.length)warn.push('Bisa, tapi jualan biasa sempat <b>kurang '+sh.map(f=>esc(f)+' '+Math.ceil(-r.low[f].v)+' sekitar jam '+tstr(r.low[f].t)).join(', ')+'</b> sebelum kloter berikut matang.');
+        const sl=tmin(o.jam)-est;good.push(`Stok & dapur sanggup. Perkiraan siap jam <b>${tstr(est)}</b>`+(sl>=0?` (${sl} menit sebelum jam ambil)`:'')+'.');if(sl<rushB(tmin(o.jam)))warn.push('Waktunya mepet dengan jam makan siang, kabari pelanggan kalau bisa sedikit telat.')}}
+    else{est=now+10;good.push('Tidak pakai ayam/ikan, cukup disiapkan sebentar.')}}
+  if(est!=null)good.push(`Hitungan pakai kecepatan dapur <b>${String(K.r).replace('.',',')} menit/porsi</b> `+(K.def?`(patokan standar; riwayat baru ${K.n} pesanan, minimal 5)`:`(dari ${K.n} pesanan 30 hari terakhir)`)+(WP?` dan pola ramai jualan per jam dari ${WP.nd} hari terakhir.`:'.'));
+  const v=bad.length?(alt?'alt':'no'):warn.length?'warn':'ok';const res={v,bad,warn,good,est,alt,ok,tot,at:Date.now()};onlV[id]=res;return res}
+function onlAutoHTML(id,o){const a=onlAuto(id,o),T={ok:['&#9989; AMAN, BISA DITERIMA','okb'],warn:['&#9888;&#65039; BISA DITERIMA, TAPI PERHATIKAN','wb'],alt:['&#9888;&#65039; TIDAK KEBURU JAM '+esc(o.jam)+' &rarr; TAWARKAN JAM '+(a.alt||''),'wb'],no:['&#10060; SEBAIKNYA JANGAN DITERIMA','nb']}[a.v];
+  return `<div class="onlauto ${T[1]}"><b>${T[0]}</b><ul>${[...a.bad.map(x=>'<li class="neg">'+x+'</li>'),...a.warn.map(x=>'<li>'+x+'</li>'),...a.good.map(x=>'<li class="mut">'+x+'</li>')].join('')}</ul></div>`}
 const ONL_ST={terima:'Diterima',masak:'Sedang dimasak',siap:'Siap diambil',selesai:'Sudah diambil',batal:'Dibatalkan'};
-function onlSt(p,st,x){if(!p||!p.onl||p.onlSt===st)return;p.onlSt=st;if(fbDb&&SY.role==='utama'){fbDb.ref('online/'+p.onl).update({st,...(x||{}),[st+'At']:Date.now()}).catch(()=>toast('Status online belum terkirim, cek internet'))}}
+function onlSt(p,st,x){if(p&&st==='masak'&&!p.made&&!p.startAt)p.startAt=new Date().toISOString();if(!p||!p.onl||p.onlSt===st)return;p.onlSt=st;if(fbDb&&SY.role==='utama'){fbDb.ref('online/'+p.onl).update({st,...(x||{}),[st+'At']:Date.now()}).catch(()=>toast('Status online belum terkirim, cek internet'))}}
 async function onlAct(a,v){const o=onl[v];if(a==='onlopen'){onlShow();return}if(!o)return;
   if(a==='onlcek'){const {lines}=onlLines(o),c={};lines.forEach(l=>addTo(c,grpOfLine(l)));const it=Object.entries(c).filter(([k,q])=>q>0).map(([k,q])=>({k,q}));$('#oc_'+v).innerHTML=it.length?kplanHTML(it,$('#ot_'+v).value||o.jam):'<p class="mut small">Tidak memakai ayam/ikan, aman.</p>';return}
   if(a==='onlok'){const {lines}=onlLines(o);if(!lines.length){toast('Menu pesanan tidak ditemukan');return}const tot=lines.reduce((p,l)=>p+l.price*l.qty,0),t=$('#ot_'+v).value||o.jam;
