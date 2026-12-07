@@ -45,7 +45,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
 - Item yang sudah dipesan dikunci (ikon gembok). Buka gembok → +/- mengoreksi baris itu langsung, **tanpa tiket dapur**, stok & transaksi ikut menyesuaikan (`corr`, `adjU`).
 - Tombol **📋 Tersimpan** dibuat beda: biru kalau kosong, oranye + angka hitam kalau ada pesanan tersimpan (`.savedb`).
-- Ada **Undo** simpan terakhir (`undoSave`). Jumlah bisa diketik manual.
+- **Undo** simpan terakhir (`undoSave`) — 7 Des 2026 pegawai tak sengaja menekan tombol Undo di atas daftar Tersimpan (dikira baris pesanan) → pesanan TA-65 hilang & tiket "KOREKSI / BATAL" tercetak. Sekarang: tombol Undo **hanya** berupa link kecil di bawah dialog "disimpan", harus ditekan **2x** (`undoArm`, 8 dtk), dan cuma berlaku 5 menit setelah simpan; tidak ada lagi di daftar Tersimpan. Jumlah bisa diketik manual.
 
 ## Stok & kloter masak (tab Stok)
 - Stok Ayam / Taliwang / Ikan = **hanya yang sudah matang**, bertambah dari kloter. Ayam mentah tidak dihitung.
