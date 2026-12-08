@@ -45,6 +45,8 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Tombol jenis pesanan di panel **dihapus**. Pesanan baru: pilih menu → Simpan/Bayar → popup **"Pesanan ini untuk?"** (`askType(mode)`, aksi `tpick`, `C.typeOk`) dengan kolom Nama/no. meja (wajib untuk Simpan). Simpan menawarkan Dine in / Take away belum bayar / Pesanan WA / Online; Tombol **Bayar** langsung (pesanan baru) = otomatis **Take away sudah dibayar** tanpa popup (label kecil di tombol), tapi `C.typeOk` TIDAK diset — kalau layar bayar ditutup lalu tekan Simpan, popup jenis tetap muncul; Dine in, WA, Online selalu lewat Simpan — keputusan Rahmad 8 Des 2026. Setelah dipilih, panel menampilkan label + "ubah" (`tclr`).
 - **Tambahan ke pesanan tersimpan TIDAK otomatis dicetak ke dapur** (pembeli sering pesan tambahan langsung ke dapur → dobel). Simpan tambahan → dialog `showTam` dengan tombol merah besar "CETAK TAMBAHAN KE DAPUR" (`pTam` → `printDapur`) atau "Tidak perlu". Bayar pesanan tersimpan → toggle besar `kprint` (`C.kPrint`, default mati); `mkTx` memberi `kLines:[]` kalau tidak dicentang (struk pelanggan tetap dicetak). Pesanan baru tetap cetak dapur otomatis seperti biasa.
 
+- Panel Pesanan dirampingkan (9 Des 2026): tombol **+ Biaya** dipindah ke **Rekap → Laba rugi** ("+ Catat biaya", `showCost`; belum pernah dipakai), teks petunjuk Dine in/Take away & "Tap menu…" dihapus, header Pesanan + tombol dikecilkan.
+
 ## Pesanan tersimpan (bill)
 - Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
 - Item yang sudah dipesan dikunci (ikon gembok). Buka gembok → +/- mengoreksi baris itu langsung, **tanpa tiket dapur**, stok & transaksi ikut menyesuaikan (`corr`, `adjU`).
