@@ -65,7 +65,7 @@ section>.cath:first-of-type{margin-top:4px}
 .qb.del{margin-left:auto;color:#a92416;font-size:22px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}.ph .btn{background:#fff;color:#1d1916;border-color:#d9d0c4;padding:6px 10px;min-height:40px;font-size:14px}
 .billtag{background:#fff4d1;border:1px solid #f2b705;border-radius:8px;padding:6px 10px;font-size:14px;margin:6px 0;color:#1d1916}
-.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin-top:14px}.btns .pay{margin-top:0}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin-top:14px}.btns .pay{margin-top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.btns .pay small{display:block;font-size:12px;font-weight:500}
 .save{min-height:60px;border:2px solid #1d1916;border-radius:12px;background:#fff;color:#1d1916;font-size:17px;font-weight:800;cursor:pointer;line-height:1.1}.save small{display:block;font-size:12px;font-weight:400}.save:disabled{opacity:.4}
 .bl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.bl b{font-size:17px}
 .lhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#6f665f}.lhd .clr{min-height:38px;padding:4px 12px;font-size:14px;background:#fff;color:#a92416;border:2px solid #e8b4ad}.lhd .clr.red{background:var(--red);color:#fff;border-color:var(--red)}
@@ -158,7 +158,7 @@ body.kfix .pfoot .tr{padding:0;font-size:13px;line-height:1.35}body.kfix .pfoot 
 body.kfix .pfoot .quick button{min-height:38px;padding:2px 6px}body.kfix .pfoot .row{margin:2px 0}body.kfix .pfoot .row .in{min-height:38px;padding-top:4px;padding-bottom:4px}
 body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:2px 0 4px}body.kfix .dtx{gap:8px;flex-wrap:wrap}body.kfix .dtx2{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:14px}body.kfix .pfoot .save,body.kfix .pfoot .pay{min-height:52px}body.kfix .pfoot #chg{font-size:14px}}
 .wrapt{width:100%;margin:6px 0;padding:8px 10px;border:2px dashed #b9ae9f;border-radius:10px;background:#fff;color:#6f665f;font-weight:700;font-size:14px;cursor:pointer}.wrapt.on{border:2px solid #b45309;background:#fef3c7;color:#92400e}.op.bkt{display:inline-block;background:#fef3c7;color:#92400e;font-weight:800;border-radius:6px;padding:0 6px;margin-top:2px}
-.tw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tw .pay{margin-top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:17px;min-height:64px}.tw .pay small{font-size:13px;font-weight:600;opacity:.9}.tw .twd{background:#15803d}.tw .twb{background:#b45309}
+.tw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.tw .pay{margin-top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:17px;min-height:64px}.tw .pay small{display:block;font-size:12px;font-weight:500;opacity:.9}.tw .twd{background:#15803d}.tw .twb{background:#b45309}
 .lgrp{margin:6px 0;border-radius:10px;padding:4px 6px 2px}.lgh{font-weight:800;font-size:13px;padding:2px 2px 4px;display:flex;justify-content:space-between}.lgh small{font-weight:600;opacity:.8}
 .g-old{background:#efebe5}.g-old .lgh{color:#6f665f}.g-old .lnb{filter:grayscale(.7)}.g-di{background:#dcfce7}.g-di .lgh{color:#15803d}.g-bk{background:#fef3c7}.g-bk .lgh{color:#92400e}
 .save.pendb{border-color:#b91c1c;color:#b91c1c;background:#fee2e2}.pend{margin-top:6px;padding:6px 8px;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:13px}.qb[disabled]{opacity:.3}
@@ -421,7 +421,7 @@ function alertText(){return['PERINGATAN STOK - '+S.settings.name,hm(Date.now()),
 /* tampilan */
 function totHTML(c){return `<div class="tr"><span>Subtotal</span><span>${rp(c.sub)}</span></div>${c.disc?`<div class="tr"><span>Diskon${C.discT==='pct'?' '+(+C.discV)+'%':''}</span><span>-${rp(c.disc)}</span></div>`:''}${c.tax?`<div class="tr"><span>Pajak ${c.pct}%</span><span>${rp(c.tax)}</span></div>`:''}<div class="tr total"><span>Total</span><span>${rp(c.total)}</span></div>${C.pre&&preOf(C.pre)&&prePaid(preOf(C.pre))?`${(preOf(C.pre).pays||[]).map(x=>`<div class="tr"><span>&#10003; ${esc(x.kind+' '+x.method)}</span><span>-${rp(x.amount)}</span></div>`).join('')}<div class="tr total"><span>Sisa</span><span>${rp(dueAmt(c))}</span></div>`:''}`}
 function chgHTML(c){const cash=+C.cash||0;if(!cash)return '<span>Kembalian</span><span>-</span>';return cash>=c.total?`<span>Kembalian</span><b>${rp(cash-c.total)}</b>`:`<span>Kurang</span><b class="neg">${rp(c.total-cash)}</b>`}
-function updTot(){if(document.getElementById&&document.getElementById('pyTot'))payParts();const t=$('#tot');if(!t)return;const c=calc();t.innerHTML=totHTML(c);const p=$('#payBtn');p.textContent=C.pre&&dueAmt(c)<c.total?(dueAmt(c)?'Bayar sisa '+rp(dueAmt(c)):'Selesaikan (lunas)'):'Bayar '+rp(c.total);p.disabled=!C.lines.length;const g=$('#chg');if(g)g.innerHTML=chgHTML(c)}
+function updTot(){if(document.getElementById&&document.getElementById('pyTot'))payParts();const t=$('#tot');if(!t)return;const c=calc();t.innerHTML=totHTML(c);const p=$('#payBtn');p.innerHTML=esc(C.pre&&dueAmt(c)<c.total?(dueAmt(c)?'Bayar sisa '+rp(dueAmt(c)):'Selesaikan (lunas)'):'Bayar '+rp(c.total))+(!C.billId&&!C.pre&&!C.preMode&&!C.preEditId?'<small>take away sudah bayar</small>':'');p.disabled=!C.lines.length;const g=$('#chg');if(g)g.innerHTML=chgHTML(c)}
 /* ===== Pre-order, kloter masak, papan ayam siap, cek sanggup ===== */
 const GRP=()=>{const g={};S.stock.forEach(s=>{const m=String(s.name).match(/^(ayam|taliwang|ikan)/i);if(m){const k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();(g[k]=g[k]||[]).push(s.id)}});return g};
 const famOf=k=>{const m=String(k).match(/^(ayam|taliwang|ikan)/i);return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():k};
@@ -887,7 +887,7 @@ function askType(mode){typeMode=mode;const opts=mode==='simpan'?['Makan di sini'
   $('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:520px"><div class="bh"><h2>Pesanan ini untuk?</h2><button class="x" data-act="close" aria-label="Kembali">&times;</button></div>
   <label class="mut">Nama / no. meja${mode==='simpan'?' <b>(wajib)</b>':''}<input class="in" id="tCust" placeholder="misal: Meja 5 / Budi" value="${esc(C.cust)}"></label>
   <div class="tgrid">${opts.map(x=>`<button class="tbig ${x==='Makan di sini'?'di':'ta'}" data-act="tpick" data-v="${esc(x)}">${x==='Makan di sini'?'&#127869;&#65039;':x.startsWith('Bungkus')?'&#128717;&#65039;':x==='Pesanan WA'?'&#128172;':'&#128757;'} ${esc(tl(x))}</button>`).join('')}</div>
-  <p class="mut small">${mode==='simpan'?'Simpan = bayar nanti.':'Bayar sekarang. Pesanan WA / Online pakai tombol <b>Simpan</b>.'} Tiket dapur dicetak setelah memilih.</p></div>`;$('#dlg').hidden=false;setTimeout(()=>{const i=$('#tCust');if(i&&!C.cust)i.focus()},50)}
+  <p class="mut small">${mode==='simpan'?'Simpan = bayar nanti.':''} Tiket dapur dicetak setelah memilih.</p></div>`;$('#dlg').hidden=false;setTimeout(()=>{const i=$('#tCust');if(i&&!C.cust)i.focus()},50)}
 function simpan(){if(!C.lines.length&&!C.removed.length&&!C.corrDirty)return;if(!C.billId&&!C.typeOk){askType('simpan');return}if(!C.cust.trim()){toast('Isi nama / no. meja dulu supaya pesanannya gampang dicari');return}
   const u=deltaUse(),sh=stockShort(u);if(sh){toast('Stok '+sh.name+' tidak cukup');return}
   const kl=kDelta(),kAdd=C.lines.some(l=>l.done>0)||C.removed.length>0;kLogCart();for(const k in u){const s=stockOf(k);if(s)s.qty-=u[k]}
@@ -941,7 +941,7 @@ const takeNo=type=>{const q=seqT(),p=noPre(type);q[p]++;return fmtNo(p,q[p])};
 const billOf=id=>(S.bills||[]).find(b=>b.id===id);
 const cartNo=take=>{const b=C.billId&&billOf(C.billId);if(b&&b.no&&String(b.no).startsWith(noPre(C.type)+'-'))return b.no;return take?takeNo(C.type):peekNo(C.type)};
 const nextNo=()=>cartNo(false);
-function pay(){if(!C.lines.length)return;if(!C.billId&&!C.pre&&!C.typeOk){askType('pay');return}if(splitAsk())return;const st=S.settings,c=calc();
+function pay(){if(!C.lines.length)return;if(!C.billId&&!C.pre&&!C.typeOk){C.type='Bungkus';C.typeOk=true;C.wrapNew=false;render()}if(splitAsk())return;const st=S.settings,c=calc();
   $('#dlg').innerHTML=`<div class="box paybox" role="dialog" aria-modal="true"><div class="bh"><h2>Pembayaran${C.cust?' · '+esc(C.cust):''}</h2><button class="x" data-act="close" aria-label="Kembali">&times;</button></div>
   <div class="pyg"><div class="pyl">
     <div class="pysum">${C.lines.map(l=>`<div class="tr"><span>${l.qty}x ${esc(l.name)}${od(l.opts)?` <small class="mut">${esc(od(l.opts))}</small>`:''}${l.bk?' <small class="op bkt">bungkus</small>':''}</span><span>${rp(l.price*l.qty)}</span></div>`).join('')}</div>
@@ -1168,7 +1168,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261208-2042';
+const APP_V='20261208-2207';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
