@@ -41,6 +41,10 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Hapus pesanan tersimpan → **tidak dicetak**.
 - Rekap harian → Daftar transaksi: tombol **Lihat** hanya menampilkan struk & tiket (`showTx(t,false,true)`); cetak ulang lewat tombol "Cetak ulang…".
 
+## Jenis pesanan & tambahan (8 Des 2026, keluhan pegawai)
+- Tombol jenis pesanan di panel **dihapus**. Pesanan baru: pilih menu → Simpan/Bayar → popup **"Pesanan ini untuk?"** (`askType(mode)`, aksi `tpick`, `C.typeOk`) dengan kolom Nama/no. meja (wajib untuk Simpan). Simpan menawarkan Dine in / Take away belum bayar / Pesanan WA / Online; Bayar menawarkan Dine in / Take away sudah dibayar / Pesanan WA / Online. Setelah dipilih, panel menampilkan label + "ubah" (`tclr`).
+- **Tambahan ke pesanan tersimpan TIDAK otomatis dicetak ke dapur** (pembeli sering pesan tambahan langsung ke dapur → dobel). Simpan tambahan → dialog `showTam` dengan tombol merah besar "CETAK TAMBAHAN KE DAPUR" (`pTam` → `printDapur`) atau "Tidak perlu". Bayar pesanan tersimpan → toggle besar `kprint` (`C.kPrint`, default mati); `mkTx` memberi `kLines:[]` kalau tidak dicentang (struk pelanggan tetap dicetak). Pesanan baru tetap cetak dapur otomatis seperti biasa.
+
 ## Pesanan tersimpan (bill)
 - Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
 - Item yang sudah dipesan dikunci (ikon gembok). Buka gembok → +/- mengoreksi baris itu langsung, **tanpa tiket dapur**, stok & transaksi ikut menyesuaikan (`corr`, `adjU`).
