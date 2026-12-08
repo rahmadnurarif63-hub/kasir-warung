@@ -1150,7 +1150,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261208-1014';
+const APP_V='20261208-1025';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1303,7 +1303,7 @@ function apply(ss,op){const sh=sheetOf(ss,op.s,op.h),W=op.h.length,last=sh.getLa
   op.rows.forEach(r=>{const id=String(r[k-1]);if(pos[id])sh.getRange(pos[id],1,1,W).setValues([r]);else{add.push(r);pos[id]=-1}});
   if(add.length)sh.getRange(sh.getLastRow()+1,1,add.length,W).setValues(add)}
 `}
-function gsHTML(){if(!fbUser||TRAIN_AT)return '';const st=GS.st,u=SY.role==='utama',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'barusan':m<60?m+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu'};
+function gsHTML(){if(TRAIN_AT)return '';if(!fbUser)return `<div class="card gsbox"><h3>&#128202; Laporan otomatis ke Google Sheets</h3><p class="mut">Untuk memasang, <b>login sinkron dulu</b> di kotak "Sinkron tablet · laptop · HP" di atas (pilih <b>Pantau</b> kalau ini laptop/HP), pakai email &amp; password akun kasir warung. Setelah tersambung, kotak ini berisi langkah pasang.</p></div>`;const st=GS.st,u=SY.role==='utama',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'barusan':m<60?m+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu'};
   const stat=!GS.cfg?'':st&&st.err?`<p class="neg">&#9888;&#65039; Gagal kirim terakhir (${esc(ago(st.at))}): ${esc(st.err)}. Dicoba lagi otomatis.</p>`:st&&st.ok?`<p class="okc">&#10003; Tersambung. Terakhir kirim ${esc(ago(st.ok))}${st.pend?`, masih antre ${st.pend}`:''}.</p>`:'<p class="mut">Menunggu kiriman pertama dari tablet kasir utama…</p>';
   return `<div class="card gsbox"><h3>&#128202; Laporan otomatis ke Google Sheets</h3>
   <p class="mut small">Setiap transaksi otomatis tercatat di Google Sheets warung: sheet <b>Transaksi</b>, <b>Harian</b>, <b>Per menu</b>, <b>Pajak bulanan</b>, <b>Selisih stok</b>. Dikirim dari tablet kasir utama; kalau internet putus, diantre &amp; dikirim lagi otomatis.</p>${stat}
