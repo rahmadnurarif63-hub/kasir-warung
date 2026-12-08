@@ -250,7 +250,8 @@ else if(S.dataV!==DATA_V){const n=sample(),img={};S.menu.forEach(m=>{if(m.img)im
   S.menu=n.menu.map(m=>img[m.name.toLowerCase()]?{...m,img:img[m.name.toLowerCase()]}:m);S.stock=n.stock;if(!S.settings.stations||!S.settings.stations.length)S.settings.stations=n.settings.stations;
   S.dataV=DATA_V;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.__upgraded=true}
 const famOfName=k=>{const m=String(k).match(/^(ayam|taliwang|ikan)/i);return m?m[1][0].toUpperCase()+m[1].slice(1).toLowerCase():k};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(window.__syReady)syOnSave();return true}catch(e){return false}};
+let saveFailAt=0;const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false;if(Date.now()-saveFailAt>6e4){saveFailAt=Date.now();try{toast('⚠ Penyimpanan tablet PENUH! Data tetap dikirim ke cloud. Kabari Rahmad.')}catch(_){}}}if(window.__syReady)syOnSave();return ok};
+const storeKB=()=>{try{return Math.round((localStorage.getItem(KEY)||'').length*2/1024)}catch(e){return 0}};
 if((S.imgV||0)<9){const fams={};S.stock.forEach(x=>{const m=String(x.name).match(/^(ayam|taliwang)\s+(paha|dada)$/i);if(m){const f=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();(fams[f]=fams[f]||[]).push(x)}});
   for(const f in fams){const L=fams[f],keep=L[0],map={},NM=L.map(x=>x.name);L.forEach(x=>map[x.id]=keep.id);keep.qty=L.reduce((a,x)=>a+(+x.qty||0),0);keep.min=L.reduce((a,x)=>a+(+x.min||0),0);keep.name=f;S.stock=S.stock.filter(x=>x===keep||!L.includes(x));
     const remap=u=>{if(!u)return u;const o={};for(const k in u){const t=map[k]||k;o[t]=(o[t]||0)+u[k]}return o};
@@ -833,7 +834,7 @@ function vRekap(){const r=rk();return `<section class="band" style="padding-top:
   <div><h3>Per kasir</h3>${r.ks.length?`<table class="tbl"><thead><tr><th>Kasir</th><th class="r">Transaksi</th><th class="r">Rp</th></tr></thead><tbody>${r.ks.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.n}</td><td class="r">${num(o.r)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div></div>
   ${(()=>{const L=closeOf(rekapDate);return `<h3>Selisih hitung sisa (tutup toko)</h3>${L?closeTable(L):'<p class="mut">Belum diisi. Isi lewat tombol <b>Sisa hari ini</b> di tab Stok waktu tutup.</p>'}`})()}
   <h3>Daftar transaksi</h3>${r.T.length?`<table class="tbl stack"><thead><tr><th>No</th><th>Jam</th><th>Kasir</th><th>Jenis</th><th>Bayar</th><th class="r">Total (Rp)</th><th>Aksi</th></tr></thead><tbody>${r.T.map(t=>`<tr class="${t.void?'void':''}"><td>${t.no}</td><td>${hm(t.time).slice(6)}</td><td>${esc(t.kasir)}</td><td>${esc(tl(t.type))}</td><td>${esc(t.pay)}</td><td class="r">${num(t.total)}${t.void?' (batal)':''}</td><td class="acts"><button class="btn ghost" data-act="view" data-v="${t.id}">Lihat</button>${t.void?'':`<button class="btn ${voidAsk===t.id?'red':'ghost'}" data-act="void" data-v="${t.id}">${voidAsk===t.id?'Yakin batalkan?':'Batalkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada transaksi di tanggal ini.</p>'}</section>`}
-function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''}</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
+function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''} · data di perangkat ${(storeKB()/1024).toFixed(1).replace('.',',')} MB</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
   <div class="form"><label>Nama warung<input class="in" data-f="set" data-k="name" value="${esc(st.name)}"></label>
   <label>Alamat di struk<textarea class="in" rows="3" data-f="set" data-k="addr">${esc(st.addr)}</textarea></label>
   <label>Pesan bawah struk<input class="in" data-f="set" data-k="footer" value="${esc(st.footer)}"></label>
@@ -1149,7 +1150,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261208-1008';
+const APP_V='20261208-1014';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};

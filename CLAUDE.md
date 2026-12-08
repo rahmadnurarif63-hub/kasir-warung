@@ -114,5 +114,6 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Tes: `/tmp/onltest.py` + `/tmp/fbmock2.js` (18 cek).
 
 ## Belum dikerjakan / rencana
+- **Batas penyimpanan tablet** (localStorage ±5 MB per origin di WebView). 8 Des 2026: data 733 rb karakter (≈1,4 MB; menu+foto 508 rb, transaksi ±813 karakter/trx, ±36 trx/hari) → perkiraan penuh dalam ±4–6 bulan. Sudah: `save()` tetap sinkron ke cloud walau simpan lokal gagal + toast peringatan, ukuran tampil di judul Pengaturan (`storeKB`). **Perlu**: arsip otomatis transaksi >3 bulan (simpan ke `kasir/arsip`, dikecualikan dari diff sinkron supaya tidak terhapus di cloud), atau pindah ke IndexedDB.
 - Opsional: batas pergantian hari bisnis (misal jam 04:00).
 - Nanti disambungkan dengan bot WhatsApp Business warung.
