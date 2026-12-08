@@ -89,6 +89,12 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Tes: `/tmp/sytest.py` + mock Firebase `/tmp/fbmock.js` (3 perangkat, 18 cek).
 - Cloud = backup: tablet bisa diinstal ulang lalu login sebagai utama → "Pakai data cloud".
 
+## Laporan otomatis Google Sheets (8 Des 2026)
+- Rahmad mau backup + laporan penjualan + laporan pajak otomatis tanpa repot. Pajak = **PBJT/PB1 restoran 10%, ditambahkan di struk** (setelan `tax`=10, `taxOn` sekarang masih false → laporan menampilkan "kurang pungut").
+- Konfigurasi di Firebase `kasir/gs` {key, url, status} (bisa diisi dari laptop/pantau; tablet utama yang mengirim). Hash terkirim per baris disimpan lokal `kasirGS.v1`.
+- `gsBuild()` (62 hari terakhir) → sheet **Transaksi** (upsert by ID kolom 14), **Harian** (upsert tanggal; uang masuk per metode, HPP, laba, pengeluaran, selisih), **Per menu** & **Selisih stok** (ganti per tanggal, `g`), **Pajak bulanan** (DPP = sub−disc, dipungut, terutang tarif%, kurang pungut, trx tanpa pajak). `gsFlush()` kirim yang berubah saja (maks ±250 baris/permintaan), dipicu `syOnSave` (20 dtk) + tiap 5 menit, retry 2 menit kalau gagal. `gsScript(key)` = kode Apps Script (doPost upsert/group, doGet tes). UI `gsHTML()` di Pengaturan (aksi gsinit/gscopy/gsurl/gstest/gsnow/gsall).
+- Tes: `/tmp/gstest.py` (7 cek, mock endpoint) + `/tmp/appsrun.js` (Apps Script di node dengan mock).
+
 ## Versi latihan (artifact Claude)
 - Artifact claude.ai (slug `f010cdd3-…`, https://claude.ai/artifact/WeNXGrwLJA6yyQCXyxffpr) = tempat latihan/coba-coba, data terpisah dari tablet.
 - `const TRAIN_AT=''` di `<script>` pertama: kalau diisi 'HH:MM', jam aplikasi dimulai dari jam itu (`Date` dibayangi di dalam blok script utama `const Date=window.__TrainDate||window.Date`, global Date TIDAK diubah karena merusak viewer artifact; offset disimpan di localStorage `kasirTrain.v1`), ada bar oranye MODE LATIHAN + tombol ulang, dan sinkron dimatikan.

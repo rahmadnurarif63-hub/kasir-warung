@@ -162,7 +162,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .lgrp{margin:6px 0;border-radius:10px;padding:4px 6px 2px}.lgh{font-weight:800;font-size:13px;padding:2px 2px 4px;display:flex;justify-content:space-between}.lgh small{font-weight:600;opacity:.8}
 .g-old{background:#efebe5}.g-old .lgh{color:#6f665f}.g-old .lnb{filter:grayscale(.7)}.g-di{background:#dcfce7}.g-di .lgh{color:#15803d}.g-bk{background:#fef3c7}.g-bk .lgh{color:#92400e}
 .save.pendb{border-color:#b91c1c;color:#b91c1c;background:#fee2e2}.pend{margin-top:6px;padding:6px 8px;border-radius:8px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:13px}.qb[disabled]{opacity:.3}
-.lockb{display:block;width:100%;margin:2px 0 6px;padding:7px 8px;border:2px solid #b9ae9f;border-radius:9px;background:#fff;color:#6f665f;font-weight:700;font-size:13px;cursor:pointer}.lockb.open{border-color:#b91c1c;background:#fee2e2;color:#991b1b}.lkd{gap:10px;align-items:center}.whyb{grid-column:1/-1;margin:-4px 0 8px;padding:8px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px}.whyg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}.whyg label{font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}.whyr td{font-size:13px;color:#9a3412;background:#fff7ed;border-top:0!important}.undoz{margin-top:14px;padding-top:8px;border-top:1px dashed #ddd;text-align:center}.undol{color:#6b7280;font-size:13px}.undol.arm{color:#b91c1c;font-weight:800;font-size:15px}.undob{width:100%;margin:4px 0 10px;border:2px solid #1d4ed8;color:#1d4ed8;background:#eff6ff;font-weight:800}
+.lockb{display:block;width:100%;margin:2px 0 6px;padding:7px 8px;border:2px solid #b9ae9f;border-radius:9px;background:#fff;color:#6f665f;font-weight:700;font-size:13px;cursor:pointer}.lockb.open{border-color:#b91c1c;background:#fee2e2;color:#991b1b}.lkd{gap:10px;align-items:center}.whyb{grid-column:1/-1;margin:-4px 0 8px;padding:8px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px}.whyg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}.whyg label{font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}.whyr td{font-size:13px;color:#9a3412;background:#fff7ed;border-top:0!important}.gsbox{margin-top:12px}.gsol li{margin:4px 0}.gsbox textarea{font-family:monospace;font-size:11px}.undoz{margin-top:14px;padding-top:8px;border-top:1px dashed #ddd;text-align:center}.undol{color:#6b7280;font-size:13px}.undol.arm{color:#b91c1c;font-weight:800;font-size:15px}.undob{width:100%;margin:4px 0 10px;border:2px solid #1d4ed8;color:#1d4ed8;background:#eff6ff;font-weight:800}
 .paybox{max-width:980px!important;width:96vw}.pyg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.pysum{max-height:28vh;overflow:auto;border:1px dashed #b9ae9f;border-radius:10px;padding:6px 8px;margin-bottom:8px;font-size:14px}
 .pyh{margin:10px 0 2px;font-size:15px}.pyl .pays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.pyl .pays button{min-height:42px}
 .pyd{background:#1d1916;color:#fff;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}.pyd b{font-size:32px;line-height:1.1}.pyd small{opacity:.75}.pyd span{font-size:15px}.pyd .neg{color:#fca5a5}
@@ -833,7 +833,7 @@ function vRekap(){const r=rk();return `<section class="band" style="padding-top:
   <div><h3>Per kasir</h3>${r.ks.length?`<table class="tbl"><thead><tr><th>Kasir</th><th class="r">Transaksi</th><th class="r">Rp</th></tr></thead><tbody>${r.ks.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.n}</td><td class="r">${num(o.r)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div></div>
   ${(()=>{const L=closeOf(rekapDate);return `<h3>Selisih hitung sisa (tutup toko)</h3>${L?closeTable(L):'<p class="mut">Belum diisi. Isi lewat tombol <b>Sisa hari ini</b> di tab Stok waktu tutup.</p>'}`})()}
   <h3>Daftar transaksi</h3>${r.T.length?`<table class="tbl stack"><thead><tr><th>No</th><th>Jam</th><th>Kasir</th><th>Jenis</th><th>Bayar</th><th class="r">Total (Rp)</th><th>Aksi</th></tr></thead><tbody>${r.T.map(t=>`<tr class="${t.void?'void':''}"><td>${t.no}</td><td>${hm(t.time).slice(6)}</td><td>${esc(t.kasir)}</td><td>${esc(tl(t.type))}</td><td>${esc(t.pay)}</td><td class="r">${num(t.total)}${t.void?' (batal)':''}</td><td class="acts"><button class="btn ghost" data-act="view" data-v="${t.id}">Lihat</button>${t.void?'':`<button class="btn ${voidAsk===t.id?'red':'ghost'}" data-act="void" data-v="${t.id}">${voidAsk===t.id?'Yakin batalkan?':'Batalkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada transaksi di tanggal ini.</p>'}</section>`}
-function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''}</small></h2>${window.__syReady?syHTML()+onlHTML():''}
+function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''}</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
   <div class="form"><label>Nama warung<input class="in" data-f="set" data-k="name" value="${esc(st.name)}"></label>
   <label>Alamat di struk<textarea class="in" rows="3" data-f="set" data-k="addr">${esc(st.addr)}</textarea></label>
   <label>Pesan bawah struk<input class="in" data-f="set" data-k="footer" value="${esc(st.footer)}"></label>
@@ -973,6 +973,7 @@ function clickAct(a,v){
   case 'sylogin':case 'sylogout':case 'syrole':case 'syuse':syAct(a,v);break;
   case 'trOnlMenu':trOnlMenu();break;
   case 'trOnl':trOnl(v);break;
+  case 'gsinit':case 'gscopy':case 'gsurl':case 'gstest':case 'gsnow':case 'gsall':gsAct(a);break;
   case 'onlopen':case 'onlcek':case 'onlok':case 'onlno':case 'onlno2':onlAct(a,v);break;
   case 'nxt':nxOpen=!nxOpen;refBar();break;
   case 'onlmasak':{const p=preOf(v);if(p){onlSt(p,'masak');save();toast('Pelanggan '+p.cust+' dikabari: sedang dimasak');render()}break}
@@ -1148,7 +1149,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261207-2026';
+const APP_V='20261208-1008';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1179,7 +1180,7 @@ function syRender(){if(syBusyInput()){if(!syDefer){syDefer=true;const go=()=>{se
 async function syStart(){if(!SY.role||TRAIN_AT)return;try{syStatus('memuat…');await syLoadSdk();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
   if(syHooked){fbUser=firebase.auth().currentUser;if(fbUser)syBoot();return}syHooked=true;firebase.auth().onAuthStateChanged(u=>{fbUser=u;if(u&&SY.role)syBoot();else{syStop();syStatus('belum login');}})}catch(e){syStatus(e.message)}}
 function syStop(){syRefs.forEach(r=>{try{r.off()}catch(e){}});syRefs=[];fbDb=null;syState='off';onlOn=false;onl={};try{onlBar()}catch(e){}}
-async function syBoot(){syStop();fbDb=firebase.database();const R=n=>fbDb.ref(SYROOT+'/'+n);
+async function syBoot(){syStop();fbDb=firebase.database();GS.on=false;setTimeout(gsListen,0);const R=n=>fbDb.ref(SYROOT+'/'+n);
   const ci=fbDb.ref('.info/connected');ci.on('value',s=>{syConn=!!s.val();syStatus()});syRefs.push(ci);
   try{if(SY.role==='utama'){syStatus('cek data cloud…');const snap=await R('data').once('value'),rf=syTreeFlat(snap.val()),has=!!rf['k/menu'];
       if(has&&!SY.init){const m=(await R('meta').once('value')).val()||{};syAsk={rf,by:m.by||'perangkat lain',at:m.at||0,ntx:Object.keys(rf).filter(p=>p.startsWith('c/tx/')&&!p.endsWith('/_')).length};syState='ask';syStatus('pilih data');tab='set';render();return}
@@ -1212,7 +1213,7 @@ function syOutbox(){if(!syMon()||!syBase)return;const B=JSON.parse(syBase),out=[
 function syRebuildSoon(){clearTimeout(syT2);syT2=setTimeout(syRebuild,350)}
 function syRebuild(){if(!syMon())return;const R=syUnflat(syRemote);if(!R.menu||!R.settings){syStatus();return}const ns={...S,...R};ns.dataV=S.dataV;Object.values(syPend).forEach(o=>{try{syApplyOp(ns,o,false)}catch(e){}});S=ns;
   syBase=JSON.stringify({pre:S.pre||[],prod:S.prod||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syRender()}
-function syOnSave(){if(!window.__syReady||!syOn())return;if(SY.role==='utama'){clearTimeout(syT1);syT1=setTimeout(()=>{syPush();onlPublish()},700)}else{clearTimeout(syT3);syT3=setTimeout(syOutbox,250)}}
+function syOnSave(){if(!window.__syReady||!syOn())return;if(SY.role==='utama'){clearTimeout(syT1);syT1=setTimeout(()=>{syPush();onlPublish();gsKick()},700)}else{clearTimeout(syT3);syT3=setTimeout(syOutbox,250)}}
 function syGuard(a,v){if(!syMon())return false;let bad=SY_BLOCK.has(a);if(!bad&&(a==='kedit'||a==='ksave'||a==='kdel')){const b=Object.values(S.prod||{}).flat().find(x=>x.id===v);bad=!!(b&&b.done&&!b.sisa)}
   if(bad)toast('📱 Mode pantau: ini hanya bisa dilakukan di tablet kasir');return bad}
 function syHTML(){const on=syOn(),r=SY.role;let b='';
@@ -1252,6 +1253,76 @@ function onlPublish(force){if(!syOn()||SY.role!=='utama')return;const st=onlSet(
   const u={};if(force||onlPubLast.menu!==menu)u['pub/menu']=menu;if(force||onlPubLast.info!==info||Date.now()-(onlPubLast.at||0)>5*60e3)u['pub/info']=info;
   S.menu.forEach(m=>{const k='pub/img/'+syKey(m.id),v=m.img||null,h=v?v.length+':'+v.slice(-40):'';if(force?v:onlPubLast[k]!==h){u[k]=v;onlPubLast[k]=h}});
   if(!Object.keys(u).length)return;fbDb.ref().update(u).then(()=>{onlPubLast.menu=menu;onlPubLast.info=info;onlPubLast.at=Date.now()}).catch(()=>{})}
+/* ===== Laporan otomatis ke Google Sheets (tablet = pengirim) ===== */
+const GSL='kasirGS.v1',GS={cfg:null,key:null,st:null,busy:false,t:null,on:false,msg:''};
+const gsLoc=()=>{try{return JSON.parse(localStorage.getItem(GSL))||{sent:{}}}catch(e){return{sent:{}}}};
+const gsSaveLoc=o=>{try{localStorage.setItem(GSL,JSON.stringify(o))}catch(e){}};
+const GS_H={'Transaksi':['Tanggal','Jam','No','Jenis','Pelanggan','Kasir','Isi pesanan','Subtotal','Diskon','Pajak','Total','Bayar','Status','ID'],
+ 'Harian':['Tanggal','Jumlah transaksi','Omzet','Diskon','Pajak dipungut','Masuk tunai','Masuk QRIS','Masuk transfer','Masuk lain','HPP','Laba kotor','Pengeluaran','Selisih stok'],
+ 'Per menu':['Tanggal','Menu','Porsi','Omzet'],
+ 'Pajak bulanan':['Bulan','Jumlah transaksi','Penjualan (DPP)','Pajak dipungut di struk','Pajak terutang','Kurang pungut','Transaksi tanpa pajak','Tarif %'],
+ 'Selisih stok':['Tanggal','Bahan','Tercatat aplikasi','Hitungan manual','Selisih','Alasan']};
+function gsListen(){if(GS.on||!fbDb||!fbUser)return;GS.on=true;const gr=fbDb.ref(SYROOT+'/gs');syRefs.push(gr);gr.on('value',s=>{const v=s.val()||{};GS.key=v.key||null;GS.cfg=v.url&&v.key?{url:v.url,key:v.key}:null;GS.st=v.status||null;if(tab==='set'&&!document.querySelector('#dlg:not([hidden])'))render();gsKick(4000)})}
+function gsKick(ms){if(SY.role!=='utama'||!GS.cfg||TRAIN_AT)return;clearTimeout(GS.t);GS.t=setTimeout(gsFlush,ms==null?20000:ms)}
+const gsHm=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function gsDay(d){const keep=rekapDate;rekapDate=d;let r;try{r=rk()}finally{rekapDate=keep}
+  let tu=0,qr=0,tf=0,ln=0;Object.entries(r.by||{}).forEach(([k,v])=>{if(/qris/i.test(k))qr+=v;else if(/transfer/i.test(k))tf+=v;else if(/tunai|cash/i.test(k))tu+=v;else ln+=v});
+  const L=closeOf(d),sel=L?Object.entries(L.items).filter(([k,v])=>v.diff).map(([k,v])=>k+' '+(v.diff>0?'+':'')+v.diff+(v.diff<0&&whyTxt(v,1)?' ('+whyTxt(v,1)+')':'')).join('; ')||'cocok':'';
+  return{row:[d,r.ok.length,r.total,r.disc,r.tax,tu,qr,tf,ln,Math.round(r.hpp||0),Math.round(r.laba||0),(r.costs||[]).reduce((a,c)=>a+(+c.amount||0),0),sel],menu:r.it.map(([n,o])=>[d,n,o.q,o.r]),L}}
+function gsBuild(){const since=dkey(Date.now()-62*864e5),ops=[],rate=+S.settings.tax||10;
+  const T=S.tx.filter(t=>dkey(t.time)>=since).sort((a,b)=>a.time<b.time?-1:1),days=new Set(T.map(t=>dkey(t.time)));(S.closeLog||[]).forEach(L=>{if(L.d>=since)days.add(L.d)});
+  T.forEach(t=>ops.push({s:'Transaksi',k:14,id:t.id,rows:[[dkey(t.time),gsHm(t.time),t.no||'',tl(t.type||''),t.cust||'',t.kasir||'',t.lines.map(l=>l.qty+'x '+label(l)).join(', '),t.sub||0,t.disc||0,t.tax||0,t.total||0,t.pay||'',t.void?'Dibatalkan':'OK',t.id]]}));
+  [...days].sort().forEach(d=>{const x=gsDay(d);ops.push({s:'Harian',k:1,id:d,rows:[x.row]});ops.push({s:'Per menu',g:d,id:d,rows:x.menu});if(x.L)ops.push({s:'Selisih stok',g:d,id:d,rows:Object.entries(x.L.items).map(([k,v])=>[d,k,v.app,v.hit,v.diff,v.diff<0?whyTxt(v,1):''])})});
+  new Set([...days].map(d=>d.slice(0,7))).forEach(m=>{const M=S.tx.filter(t=>!t.void&&dkey(t.time).slice(0,7)===m),dpp=M.reduce((a,t)=>a+(t.sub||0)-(t.disc||0),0),tax=M.reduce((a,t)=>a+(t.tax||0),0),due=Math.round(dpp*rate/100);ops.push({s:'Pajak bulanan',k:1,id:m,rows:[[m,M.length,dpp,tax,due,due-tax,M.filter(t=>!t.tax).length,rate]]})});
+  return ops}
+async function gsFlush(force){if(GS.busy||SY.role!=='utama'||!GS.cfg||TRAIN_AT)return;GS.busy=true;const loc=gsLoc();if(force)loc.sent={};let sentN=0,err=null,pend=0;
+  try{const all=gsBuild().map(o=>({...o,hs:JSON.stringify(o.rows)})).filter(o=>loc.sent[o.s+'|'+o.id]!==o.hs);pend=all.length;
+    for(let i=0;i<all.length;){const part=[];let n=0;while(i<all.length&&(n<250||!part.length)){part.push(all[i]);n+=all[i].rows.length+1;i++}
+      const ops=[];part.forEach(o=>{if(o.g!=null)ops.push({s:o.s,h:GS_H[o.s],g:o.g,rows:o.rows});else{let m=ops.find(x=>x.s===o.s&&x.k===o.k&&x.g==null);if(!m)ops.push(m={s:o.s,h:GS_H[o.s],k:o.k,rows:[]});m.rows.push(...o.rows)}});
+      const r=await fetch(GS.cfg.url,{method:'POST',body:JSON.stringify({key:GS.cfg.key,ops})});let j=null;try{j=await r.json()}catch(e){throw new Error('Jawaban Google tidak terbaca')}if(!j||!j.ok)throw new Error(j&&j.err||'gagal');
+      part.forEach(o=>{loc.sent[o.s+'|'+o.id]=o.hs});sentN+=part.length;pend-=part.length;gsSaveLoc(loc)}}
+  catch(e){err=String(e&&e.message||e).slice(0,160)}
+  GS.busy=false;if(Object.keys(loc.sent).length>8000){const keep=new Set(gsBuild().map(o=>o.s+'|'+o.id));Object.keys(loc.sent).forEach(k=>{if(!keep.has(k))delete loc.sent[k]});gsSaveLoc(loc)}
+  try{if(sentN||err||force)await fbDb.ref(SYROOT+'/gs/status').set({at:Date.now(),n:sentN,pend,err,ok:err?(GS.st&&GS.st.ok)||null:Date.now(),by:SY.name||'Tablet'})}catch(e){}
+  if(err)gsKick(120000);else if(pend>0)gsKick(5000)}
+function gsScript(key){return `// Kasir Mas Tarjo -> Google Sheets (laporan otomatis). Jangan ubah KEY.
+const KEY='${key}';
+function doGet(){return out({ok:true,app:'Kasir Mas Tarjo'})}
+function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try{const b=JSON.parse(e.postData.contents);if(b.key!==KEY)return out({ok:false,err:'kode rahasia salah'});
+    const ss=SpreadsheetApp.getActiveSpreadsheet();(b.ops||[]).forEach(op=>apply(ss,op));return out({ok:true})}
+  catch(err){return out({ok:false,err:String(err)})}finally{lock.releaseLock()}}
+function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
+function sheetOf(ss,name,head){let sh=ss.getSheetByName(name);if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,head.length).setValues([head]).setFontWeight('bold').setBackground('#fde68a');sh.setFrozenRows(1);sh.getRange('A:A').setNumberFormat('@');sh.getRange(1,head.length,sh.getMaxRows(),1).setNumberFormat('@');
+    ['Sheet1','Lembar1','Sheet 1'].forEach(n=>{const d=ss.getSheetByName(n);if(d&&d.getLastRow()===0&&ss.getSheets().length>1)ss.deleteSheet(d)})}return sh}
+function apply(ss,op){const sh=sheetOf(ss,op.s,op.h),W=op.h.length,last=sh.getLastRow();
+  if(op.g!=null){if(last>1){const v=sh.getRange(2,1,last-1,1).getDisplayValues();for(let i=v.length-1;i>=0;i--)if(v[i][0]===String(op.g))sh.deleteRow(i+2)}
+    if(op.rows.length)sh.getRange(sh.getLastRow()+1,1,op.rows.length,W).setValues(op.rows);return}
+  const k=op.k||1,pos={};if(last>1)sh.getRange(2,k,last-1,1).getDisplayValues().forEach((r,i)=>pos[r[0]]=i+2);const add=[];
+  op.rows.forEach(r=>{const id=String(r[k-1]);if(pos[id])sh.getRange(pos[id],1,1,W).setValues([r]);else{add.push(r);pos[id]=-1}});
+  if(add.length)sh.getRange(sh.getLastRow()+1,1,add.length,W).setValues(add)}
+`}
+function gsHTML(){if(!fbUser||TRAIN_AT)return '';const st=GS.st,u=SY.role==='utama',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'barusan':m<60?m+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu'};
+  const stat=!GS.cfg?'':st&&st.err?`<p class="neg">&#9888;&#65039; Gagal kirim terakhir (${esc(ago(st.at))}): ${esc(st.err)}. Dicoba lagi otomatis.</p>`:st&&st.ok?`<p class="okc">&#10003; Tersambung. Terakhir kirim ${esc(ago(st.ok))}${st.pend?`, masih antre ${st.pend}`:''}.</p>`:'<p class="mut">Menunggu kiriman pertama dari tablet kasir utama…</p>';
+  return `<div class="card gsbox"><h3>&#128202; Laporan otomatis ke Google Sheets</h3>
+  <p class="mut small">Setiap transaksi otomatis tercatat di Google Sheets warung: sheet <b>Transaksi</b>, <b>Harian</b>, <b>Per menu</b>, <b>Pajak bulanan</b>, <b>Selisih stok</b>. Dikirim dari tablet kasir utama; kalau internet putus, diantre &amp; dikirim lagi otomatis.</p>${stat}
+  ${!GS.key?`<button class="btn red" data-act="gsinit">Mulai pasang</button>`:`<details ${GS.cfg?'':'open'}><summary><b>${GS.cfg?'Cara pasang / pasang ulang':'Cara pasang (sekali saja, di laptop)'}</b></summary><ol class="small gsol">
+    <li>Buka <b>sheets.new</b> pakai akun Google warung &rarr; beri nama, misal <i>Laporan Kasir Mas Tarjo</i>.</li>
+    <li>Menu <b>Ekstensi &rarr; Apps Script</b>. Hapus semua isi, lalu tempel kode: <button class="btn ghost" data-act="gscopy">Salin kode</button></li>
+    <li>Klik <b>Terapkan &rarr; Deployment baru</b> &rarr; jenis <b>Aplikasi web</b>. "Jalankan sebagai": <b>Saya</b>. "Yang memiliki akses": <b>Siapa saja</b>. Klik Terapkan, lalu izinkan akses.</li>
+    <li>Salin <b>URL aplikasi web</b> (berakhiran <code>/exec</code>), tempel di bawah, tekan Simpan.</li></ol>
+    <textarea class="in small" rows="4" readonly id="gsCode">${esc(gsScript(GS.key))}</textarea></details>
+    <div class="row" style="gap:6px;margin-top:8px"><input class="in" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(GS.cfg?GS.cfg.url:'')}"><button class="btn red" data-act="gsurl">Simpan</button></div>
+    ${GS.cfg?`<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost" data-act="gstest">Tes sambungan</button>${u?'<button class="btn ghost" data-act="gsnow">Kirim sekarang</button><button class="btn ghost" data-act="gsall">Kirim ulang semua (62 hari)</button>':''}</div>`:''}`}
+  </div>`}
+async function gsAct(a){
+  if(a==='gsinit'){const k=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');await fbDb.ref(SYROOT+'/gs').update({key:k});toast('Kode dibuat. Ikuti langkah pasang.');return}
+  if(a==='gscopy'){const t=gsScript(GS.key);try{await navigator.clipboard.writeText(t);toast('Kode tersalin. Tempel di Apps Script.')}catch(e){const x=$('#gsCode');if(x){x.select();document.execCommand('copy');toast('Kode tersalin')}}return}
+  if(a==='gsurl'){const u=($('#gsUrl')||{}).value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){toast('URL harus dari script.google.com dan berakhiran /exec');return}await fbDb.ref(SYROOT+'/gs').update({url:u});toast('URL disimpan. Mengetes…');gsAct('gstest');return}
+  if(a==='gstest'){if(!GS.cfg&&!($('#gsUrl')||{}).value)return;const url=(GS.cfg&&GS.cfg.url)||$('#gsUrl').value.trim();try{const r=await fetch(url);const j=await r.json();toast(j&&j.ok?'✓ Sambungan ke Google Sheets OK':'Sambungan gagal')}catch(e){toast('Tidak bisa menghubungi Google Sheets. Cek URL & pengaturan "Siapa saja".')}return}
+  if(a==='gsnow'){toast('Mengirim…');await gsFlush();toast(GS.st&&GS.st.err?'Gagal: '+GS.st.err:'✓ Terkirim');return}
+  if(a==='gsall'){toast('Mengirim ulang semua data 62 hari…');await gsFlush(true);toast('Selesai');return}}
+
 function onlHTML(){if(!SY.role||SY.role!=='utama'||!fbUser)return '';const st=onlSet();return `<h3>Pesanan online (web warung)</h3><div class="form"><label class="row" style="gap:8px"><input type="checkbox" data-f="onlOn" ${st.onlOn?'checked':''}> Terima pesanan online dari web</label><label>Wajib bayar QRIS di depan mulai dari (Rp)<input class="in r" inputmode="numeric" data-f="onlMin" value="${num(st.onlMin)}"></label></div><p class="mut small">Menu &amp; stok yang tersedia di web ikut otomatis dari kasir ini. Pesanan masuk muncul sebagai tombol merah di kiri bawah.</p>`}
 function onlItems(o){try{return JSON.parse(o.items||'[]')}catch(e){return[]}}
 function onlLines(o){const out=[],miss=[];onlItems(o).forEach(it=>{const m=menuOf(it.id);if(!m){miss.push(it.n||it.id);return}const g=parseOpts(m.opts),names=String(it.o||'').split(',').map(z=>z.trim()).filter(Boolean),ch=g.map((x,i)=>x.choices.find(c=>c.name===names[i])||x.choices[0]);
@@ -1333,7 +1404,7 @@ async function onlAct(a,v){const o=onl[v];if(a==='onlopen'){onlShow();return}if(
 
 window.__kasir={get S(){return S},get SY(){return SY},get pend(){return syPend},save:()=>save(),ev:c=>eval(c)};window.__syReady=true;if(SY.role)syStart();
 
-chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
+chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setInterval(()=>gsKick(0),5*60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
 }
 </script>
