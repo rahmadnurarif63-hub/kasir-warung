@@ -137,9 +137,10 @@ const saveCart=()=>{try{sessionStorage.setItem('mtCart',JSON.stringify(cart))}ca
 const mine=()=>{try{return JSON.parse(localStorage.getItem('mtMine')||'[]')}catch(e){return[]}};
 const setMine=a=>{try{localStorage.setItem('mtMine',JSON.stringify(a.slice(0,5)))}catch(e){}};
 const isOpen=()=>{const n=nowMin();return n>=tmin(INFO.buka)&&n<tmin(INFO.tutup)};
-const canOrder=()=>INFO.acc!==false&&isOpen()&&nowMin()<=tmin(INFO.tutup)-30;
+const lastOrder=()=>{const l=Math.floor((tmin(INFO.tutup)-15)/15)*15-30;return l};
+const canOrder=()=>INFO.acc!==false&&isOpen()&&slots().length>0;
 
-function status(){const e=$('#st'),o=isOpen();e.classList.toggle('cl',!o);e.querySelector('span').textContent=o?(INFO.acc===false?'Buka · pesan online sedang ditutup':'Buka sekarang · sampai '+INFO.tutup):'Tutup · buka lagi jam '+INFO.buka}
+function status(){const e=$('#st'),o=isOpen();e.classList.toggle('cl',!o);e.querySelector('span').textContent=o?(INFO.acc===false?'Buka · pesan online sedang ditutup':!slots().length?'Buka sampai '+INFO.tutup+' · pesan online terakhir jam '+tstr(lastOrder()):'Buka sekarang · sampai '+INFO.tutup):'Tutup · buka lagi jam '+INFO.buka}
 function cats(){const C=[...new Set((MENU||[]).map(m=>m.c))];if(!cat||!C.includes(cat))cat='';$('#cats').innerHTML=['',...C].map(c=>`<button class="${cat===c?'on':''}" data-a="cat" data-v="${esc(c)}">${c?esc(c):'Semua'}</button>`).join('')}
 function menu(){if(!MENU){return}cats();const L=MENU.filter(m=>!cat||m.c===cat);if(!L.length){$('#menu').innerHTML='<p class="empty">Menu belum tersedia.</p>';return}
   const G={};L.forEach(m=>(G[m.c]=G[m.c]||[]).push(m));
@@ -154,7 +155,7 @@ function showPick(){const m=MENU.find(x=>x.id===pick.id);const pr=m.p+(m.g||[]).
   <button class="pri" data-a="padd" ${ok?'':'disabled'}>Masukkan ke pesanan · ${rp(pr*pick.q)}</button>`)}
 function showCart(){if(!cart.length){close();return}const t=cart.reduce((a,x)=>a+x.q*x.p,0);
   open(`<h3>Pesanan kamu<button class="cls" data-a="close" aria-label="Tutup">&times;</button></h3>${cart.map((x,i)=>`<div class="ln"><div><b>${esc(x.n)}</b>${x.ol?`<br><small>${esc(x.ol)}</small>`:''}<br><small>${rp(x.p)}</small></div><div class="q"><button data-a="cq" data-v="${i}:-1" aria-label="Kurangi">&minus;</button><b>${x.q}</b><button data-a="cq" data-v="${i}:1" aria-label="Tambah">+</button></div></div>`).join('')}
-  <div class="tot"><span>Total</span><span>${rp(t)}</span></div><button class="pri" data-a="checkout" ${canOrder()?'':'disabled'}>Lanjut isi data pengambilan</button>${canOrder()?'':`<p class="err" style="margin-top:8px">${INFO.acc===false?'Pesan online sedang ditutup. Silakan chat WhatsApp.':'Warung sudah tutup / mau tutup. Pesan online buka jam '+INFO.buka+'–'+tstr(tmin(INFO.tutup)-30)+'.'}</p>`}<button class="sec" data-a="close">Tambah menu lain</button>`)}
+  <div class="tot"><span>Total</span><span>${rp(t)}</span></div><button class="pri" data-a="checkout" ${canOrder()?'':'disabled'}>Lanjut isi data pengambilan</button>${canOrder()?'':`<p class="err" style="margin-top:8px">${INFO.acc===false?'Pesan online sedang ditutup. Silakan chat WhatsApp.':(isOpen()?'Pesan online hari ini sudah ditutup (terakhir jam '+tstr(lastOrder())+', ambil paling lambat '+tstr(tmin(INFO.tutup)-15)+'). Silakan chat WhatsApp atau datang langsung ke warung.':'Warung sedang tutup. Pesan online bisa jam '+INFO.buka+'–'+tstr(lastOrder())+'.')}</p>`}<button class="sec" data-a="close">Tambah menu lain</button>`)}
 function slots(){const a=Math.max(nowMin()+30,tmin(INFO.buka)+15),s=[];for(let m=Math.ceil(a/15)*15;m<=tmin(INFO.tutup)-15;m+=15)s.push(tstr(m));return s}
 let bukti=null;
 function showCheckout(){const t=cart.reduce((a,x)=>a+x.q*x.p,0),must=t>=(INFO.min||150000),S=slots();bukti=null;const me=JSON.parse(localStorage.getItem('mtMe')||'{}');
