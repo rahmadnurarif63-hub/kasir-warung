@@ -24,7 +24,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 
 ## Konsep kode (nama fungsi penting)
 - Event delegation pakai atribut `data-act` / `data-f`, ditangani `clickAct(a,v)`.
-- Migrasi data bertahap pakai `IMG_V` (sekarang 9). `fixSt()` memperbaiki stasiun printer yang yatim (cocokkan berdasarkan nama).
+- Migrasi data bertahap pakai `IMG_V` (sekarang 10). `fixSt()` memperbaiki stasiun printer yang yatim (cocokkan berdasarkan nama).
 - Jenis pesanan tampil sebagai **Dine in / Take away sudah dibayar / Take away belum bayar / Pesanan WA / Online** (opsi Antar dihapus 6 Des 2026) (helper `tl()`); nilai internal tetap `Makan di sini` / `Bungkus` / `Bungkus belum bayar` supaya data lama & logika aman.
 - Nomor antrian: prefix **DI** (makan di sini) & **TA** (bungkus/take away); pesanan disimpan langsung dapat nomor (`takeNo`, `peekNo`, `cartNo`).
 - Pembayaran: layar ala Kasir Pintar dengan keypad (`pay()`, `payParts()`, `dueAmt()`); tombol uang pas/nominal menambah.
@@ -60,6 +60,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Tutup toko: isi "Sisa hari ini" → jadi stok awal besok. Selisih (tercatat aplikasi vs hitungan manual) disimpan di `S.closeLog` (per tanggal, 3 bulan; migrasi dari `S.closeCount` lama), muncul di dialog hasil, di **Rekap harian → "Selisih hitung sisa (tutup toko)"**, dan di teks rekap WA. Ada laporan sendiri **Rekap → Laporan selisih stok** (`vSelisih`, `rekapMode='selisih'`): periode (7 hari / bulan ini / bulan lalu / custom), total selisih per bahan (kurang/lebih & jumlah hari), tabel per hari + Rincian, daftar hari yang belum dihitung, tombol Salin laporan (`selText`). Tombol "Sisa kemarin" sengaja dihapus.
 - **Alasan selisih kurang** (7 Des 2026): di dialog Sisa hari ini, tiap Ayam/Taliwang/Ikan yang kurang muncul isian Kecil / Diambil owner (makan) / Rusak saat proses (`WHY`, `whyInputs`, `whyUpd`, `whyRead`); sisanya "belum jelas". Disimpan `closeLog[].items[k].why`, tidak mengubah stok. Tampil di `closeTable` (+ tombol "Isi/Ubah alasan selisih" → aksi `selwhy`/`selwhyok`, bisa diisi belakangan), teks rekap WA, Laporan selisih (total per alasan + belum jelas, per hari, Salin).
 - Sisa hari ini juga menghitung **Bakso / Pentol & Tempe** (`tkExtra`, `tkStock`, `tkNow`; key = nama stok). Alasan selisih untuk keduanya hanya Diambil owner / Rusak (opsi Kecil khusus Ayam/Taliwang/Ikan).
+- **Ayam Hemat** (9 Des 2026): ayam supplier 170–180 gr (normal 200 gr). Stok terpisah `hemat` "Ayam Hemat" (famKey → keluarga 'Ayam Hemat', bukan 'Ayam'; `famKey` dipakai GRP/famOf/famOfName). Menu `m50` "Ayam Bakar Hemat" Rp22.000 (tanpa nasi 15rb, tanpa tempe 21rb; HPP normal−2000), opsi sama dengan Ayam Bakar, foto sama; ditambahkan lewat migrasi IMG_V 10. Kloter tetap masuk stok Ayam; tukang bakar menyortir → kasir tekan **🔀 sortir hemat** (bar bebas & tab Stok; `hemDlg`, aksi `hemat`/`hemok`) memindah n potong Ayam → Ayam Hemat (atau balik), tercatat di riwayat stok. Ikut stok di web online & Sisa hari ini. Rahmad tidak mau nama "kecil" (kurang etis).
 - Ganti hari → angka harian otomatis kosong.
 - Riwayat perubahan stok (`S.slog`) ditampilkan per hari dengan pemilih tanggal + tombol ‹ › (`slogDate`, aksi `slogd`); disimpan 2 bulan (maks 3000 baris).
 
