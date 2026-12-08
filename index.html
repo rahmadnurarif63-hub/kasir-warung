@@ -941,7 +941,7 @@ const takeNo=type=>{const q=seqT(),p=noPre(type);q[p]++;return fmtNo(p,q[p])};
 const billOf=id=>(S.bills||[]).find(b=>b.id===id);
 const cartNo=take=>{const b=C.billId&&billOf(C.billId);if(b&&b.no&&String(b.no).startsWith(noPre(C.type)+'-'))return b.no;return take?takeNo(C.type):peekNo(C.type)};
 const nextNo=()=>cartNo(false);
-function pay(){if(!C.lines.length)return;if(!C.billId&&!C.pre&&!C.typeOk){C.type='Bungkus';C.typeOk=true;C.wrapNew=false;render()}if(splitAsk())return;const st=S.settings,c=calc();
+function pay(){if(!C.lines.length)return;if(!C.billId&&!C.pre&&!C.typeOk){C.type='Bungkus';C.wrapNew=false}if(splitAsk())return;const st=S.settings,c=calc();
   $('#dlg').innerHTML=`<div class="box paybox" role="dialog" aria-modal="true"><div class="bh"><h2>Pembayaran${C.cust?' · '+esc(C.cust):''}</h2><button class="x" data-act="close" aria-label="Kembali">&times;</button></div>
   <div class="pyg"><div class="pyl">
     <div class="pysum">${C.lines.map(l=>`<div class="tr"><span>${l.qty}x ${esc(l.name)}${od(l.opts)?` <small class="mut">${esc(od(l.opts))}</small>`:''}${l.bk?' <small class="op bkt">bungkus</small>':''}</span><span>${rp(l.price*l.qty)}</span></div>`).join('')}</div>
@@ -1168,7 +1168,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261208-2207';
+const APP_V='20261208-2356';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
