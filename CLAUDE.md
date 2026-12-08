@@ -47,6 +47,12 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 
 - Panel Pesanan dirampingkan (9 Des 2026): tombol **+ Biaya** dipindah ke **Rekap → Laba rugi** ("+ Catat biaya", `showCost`; belum pernah dipakai), teks petunjuk Dine in/Take away & "Tap menu…" dihapus, header Pesanan + tombol dikecilkan.
 
+## Antrian dapur (9 Des 2026)
+- `S.kq` (14 hari): tiap pesanan yang tiketnya masuk dapur → entri {t, src bill/tx/pre, ref, no, cust, cat di|tb|tu, n porsi makanan, sum}. Ditambah di: simpan pesanan baru, bayar langsung (kLines), `pTam`/kPrint tambahan, `prePrint` PO. Kategori: Dine in / Take away sudah bayar / Take away belum bayar+WA+Online+Pre-order (`kqCat`).
+- Estimasi (patokan Rahmad, sengaja lebih lama): `kqBase` = 3 + 0,8×(porsi−1) + 1,2 kalau dine in (1 porsi 3 mnt, 6 porsi TA 7 mnt, 2 porsi DI 5 mnt), tanpa makanan 2 mnt. `kqF()` belajar dari waktu asli (median aktual/patokan, ≥10 data, 14 hari) tapi **hanya boleh memperlama** (f ≥ 1, maks 2,5).
+- `kqPlan()` = antrian berurutan (serial, konservatif). Tombol hijau **🍳 Antrian n · ±m mnt** di bar atas (merah berkedip kalau ada yang telat) → dialog 3 kolom + tombol **Selesai** (`kqdone`; untuk PO sekaligus centang sudah dibuat / status siap). Telat = lewat perkiraan +3 mnt. Lewat 30 mnt → selesai otomatis (`auto`, tidak dipakai belajar). `kBusy()` sekarang pakai antrian ini.
+- Web: saat status Dimasak, tablet menulis `online/<id>.eta` (kqTick tiap menit), web menampilkan "±X menit lagi" (dibulatkan ke atas per 5 menit).
+
 ## Pesanan tersimpan (bill)
 - Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
 - Item yang sudah dipesan dikunci (ikon gembok). Buka gembok → +/- mengoreksi baris itu langsung, **tanpa tiket dapur**, stok & transaksi ikut menyesuaikan (`corr`, `adjU`).
