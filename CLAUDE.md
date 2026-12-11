@@ -79,6 +79,8 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - `kplan` urgent: mulai pakai cadangan stok kalau t ≥ jam ambil − buffer makan siang − sisa kerja/kapasitas efektif − 10 (dulu tanpa memperhitungkan kapasitas berkurang → selalu telat). Simulasi boleh mulai 30 mnt sebelum jadwal "siapkan" (`start` = min(st−30)); dulu PO yang dijadwal mepet (An sri 13:48 utk 14:00) dibilang telat.
 - **Tanda "Masak X hari ini selesai"** (tab Stok di bawah tabel kloter, `S.kfin[tanggal][grup]`, aksi `kfin`, otomatis batal kalau kloter grup itu ditambah): Cek sanggup menulis "Masak X sudah ditandai selesai" atau "Kloter X berikutnya belum diinput…" (tidak lagi "Tidak ada kloter lagi hari ini" yang menebak).
 
+- **Tidak bergantung ke tombol Selesai / centang "sudah dibuat"** (Rahmad 11 Des: pegawai sering tidak sempat klik): `kRate()` tetap 0,6 & `kqF()` tetap 1 (tidak belajar; fungsi lama jadi `kRateOld`/`kqFOld`); kartu antrian dianggap selesai otomatis 5 mnt setelah jam perkiraan (`kqTick`); pesanan yang lewat jadwal tidak mendorong antrian di belakangnya; di `kplan` PO yang sudah lewat jam ambil dianggap sudah dibuat, PO yang tiketnya sudah ke dapur (`startAt`) dianggap dikerjakan sejak itu.
+
 ## Pre-order (tab Pre-order)
 - Dibuat dari keranjang, bisa diedit. Tombol **+ Pre-order** dengan keranjang kosong → **mode pre-order** (`C.preMode`, `noStk()`): stok tidak dicek, menu yang habis tetap bisa dipilih (pagi hari sebelum kloter matang); tombol bawah jadi "Simpan pre-order". Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
 - Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
