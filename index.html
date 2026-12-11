@@ -447,7 +447,7 @@ const preQty=p=>p.lines.reduce((a,l)=>addTo(a,grpOfLine(l)),{});
 const prePorsi=p=>p.lines.reduce((a,l)=>{const m=S.menu.find(m=>m.id===l.id)||S.menu.find(m=>m.name===l.name);return a+(m&&/minum/i.test(m.cat||'')?0:(+l.qty||0))},0);
 /* pesanan diantar: dapur harus selesai sebelum berangkat (jam sampai − lama perjalanan), 11 Des PO An daniella */
 const pDue=p=>tmin(p.time)-(+p.antar||0);
-const lead=p=>{const n=prePorsi(p),due=pDue(p),rush=due>=11*60&&due<=13*60+30;return Math.max(10,Math.ceil(n*kRate().r))+(rush?20:0)};
+const lead=p=>{const n=prePorsi(p),due=pDue(p),rush=due>=10*60&&due<=14*60;return Math.max(10,Math.ceil(n*kRate().r))+(rush?20:0)};
 /* kecepatan dapur dari riwayat: tiket ke dapur (p.startAt) -> dicentang sudah dibuat (p.made), 30 hari terakhir */
 let kRateC=null,kRateT=0;
 function kRate(){return {r:0.6,n:0,def:true};/* 11 Des: patokan tetap 50 porsi 30 mnt — centang 'sudah dibuat' sering tidak sempat/telat */
@@ -527,7 +527,7 @@ function kqShow(){const P=kqPlan(),col=c=>{const L=P.filter(x=>x.e.cat===c);retu
 function kBusy(){const now=Date.now(),M=6e4,L=(S.klog||[]).filter(x=>now-x.t<90*M).sort((a,b)=>a.t-b.t);let busy=0,q30=0,t30=[];L.forEach(x=>{busy=Math.max(busy,x.t)+x.q*0.8*M;if(now-x.t<30*M){q30+=x.q;t30.push(x.t)}});let min=Math.max(0,Math.round((busy-now)/M));
   /* antrian dapur jualan biasa saja (pre-order dihitung sendiri di kplan) — sama dengan tombol Antrian */const P=kqPlan(null,true);if(P.length)min=Math.ceil(kqMax(P));if(kqActive().length&&!P.length)min=0;
   return{min,q30,until:now+min*M,from:t30.length?Math.min(...t30):0,to:t30.length?Math.max(...t30):0}}
-const workOf=n=>Math.max(10,Math.ceil(n*kRate().r)),rushB=d=>d>=660&&d<=810?20:0;
+const workOf=n=>Math.max(10,Math.ceil(n*kRate().r)),rushB=d=>d>=600&&d<=840?20:0;/* jam ramai 10:00–14:00: pesanan dimulai 20 mnt lebih awal (Rahmad 11 Des) */
 /* antrian dapur: pre-order hari ini yang belum dibuat dikerjakan berurutan, dijadwalkan mundur dari jam ambil */
 function preSched(extra){const L=preToday().filter(p=>preOpen(p)&&!p.made).map(p=>({id:p.id,due:pDue(p),w:workOf(prePorsi(p)),n:prePorsi(p),p}));
   if(extra)L.push({id:'_new',due:tmin(extra.time),w:workOf(extra.n),n:extra.n});
@@ -1278,7 +1278,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261211-1141';
+const APP_V='20261211-1145';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
