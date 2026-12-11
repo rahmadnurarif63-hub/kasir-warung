@@ -627,7 +627,7 @@ function kplan(extra){const now=nowMin(),F=Object.keys(GRP()),rate=walkRate(),KR
   const B={};F.forEach(f=>B[f]=prodToday().filter(b=>!b.done&&famOf(b.grp)===f).map(b=>({t:tmin(b.time)<now?now+15:tmin(b.time),q:+b.qty||0,time:b.time})));
   const st0={},used={};F.forEach(f=>{st0[f]=Math.max(0,stockNow(f));used[f]=0});
   const arr=(f,t)=>B[f].filter(b=>b.t<=t).reduce((a,b)=>a+b.q,0),avail=(f,t)=>f?st0[f]+arr(f,t)-used[f]:Infinity;
-  const start=O.length?Math.max(now,Math.min(...O.map(o=>o.st))):now,cap=1/KR,seg=[],low={};F.forEach(f=>low[f]={v:Infinity,t:now});
+  const start=O.length?Math.max(now,Math.min(...O.map(o=>o.st-30))):now,cap=1/KR/* boleh mulai 30 mnt sebelum jadwal 'siapkan' (11 Des: An sri dijadwal mepet 13:48 lalu dibilang telat) */,seg=[],low={};F.forEach(f=>low[f]={v:Infinity,t:now});
   const WC={};F.forEach(f=>{const man=(S.settings.walk||{})[f],c=[0];for(let m=now;m<24*60;m++){const h=Math.floor(m/60);c.push(c[c.length-1]+((man==null||man==='')&&WP&&WP.P[f]?WP.P[f][h]:(rate[f]||0))/60)}WC[f]=c});
   const walkAt=(f,t)=>{const c=WC[f];if(!c)return 0;return c[Math.max(0,Math.min(c.length-1,t-now))]};let t=now,end=O.length?Math.max(...O.map(o=>o.due))+240:now;
   for(;t<=Math.min(end,24*60);t++){
@@ -1270,7 +1270,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261211-1103';
+const APP_V='20261211-1110';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};

@@ -76,7 +76,7 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 ## Perbaikan Cek sanggup (11 Des 2026, keluhan Rahmad)
 - Data belajar kacau: `kRate` jadi 2 mnt/porsi (startAt = tiket dicetak di jam "siapkan", centang "sudah dibuat" telat) & `kqF` 2,3x (tombol Selesai ditekan telat). Sekarang `kRate` buang sampel d > 1,5×(0,9n+10) dan dibatasi **0,4–0,9** mnt/porsi (patokan Rahmad 50 porsi 30 mnt, makan siang s/d 45 mnt); `kqF` maks **1,3**, sampel >3x patokan dibuang.
 - `kBusy()` = antrian dapur **jualan biasa saja** (`kqPlan(null,true)`, PO tidak ikut karena dihitung di kplan) → sama dengan tombol Antrian; teks menampilkan "sampai sekitar jam hh:mm; n porsi masuk jam a–b".
-- `kplan` urgent: mulai pakai cadangan stok kalau t ≥ jam ambil − buffer makan siang − sisa kerja/kapasitas efektif − 10 (dulu tanpa memperhitungkan kapasitas berkurang → selalu telat).
+- `kplan` urgent: mulai pakai cadangan stok kalau t ≥ jam ambil − buffer makan siang − sisa kerja/kapasitas efektif − 10 (dulu tanpa memperhitungkan kapasitas berkurang → selalu telat). Simulasi boleh mulai 30 mnt sebelum jadwal "siapkan" (`start` = min(st−30)); dulu PO yang dijadwal mepet (An sri 13:48 utk 14:00) dibilang telat.
 - **Tanda "Masak X hari ini selesai"** (tab Stok di bawah tabel kloter, `S.kfin[tanggal][grup]`, aksi `kfin`, otomatis batal kalau kloter grup itu ditambah): Cek sanggup menulis "Masak X sudah ditandai selesai" atau "Kloter X berikutnya belum diinput…" (tidak lagi "Tidak ada kloter lagi hari ini" yang menebak).
 
 ## Pre-order (tab Pre-order)
