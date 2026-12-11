@@ -54,6 +54,9 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Kartu antrian: "Masuk hh:mm · sudah X mnt · waktu buat ±Y mnt" + "Perkiraan siap jam hh:mm" (posisi antrian) atau "Lewat Z mnt dari perkiraan". Panel pesanan menampilkan otomatis `kqCartHTML()` (#kqEta): "Kalau dipesan sekarang" — kalau jenis belum dipilih tampil dua: Take away ±N mnt & Dine in ±M mnt (jam hh:mm), n pesanan di depan — buat dikabarkan ke pembeli sebelum pesan (permintaan Rahmad 9 Des).
 - Web: saat status Dimasak, tablet menulis `online/<id>.eta` (kqTick tiap menit), web menampilkan "±X menit lagi" (dibulatkan ke atas per 5 menit).
 
+## Edit harga baris (`showEdit`/`saveEdit`)
+- Tombol cepat −1.000…−5.000 dan **+1.000/+2.000** (11 Des: PO 300 Ayam pakai Aqua → Rp25.000, alasan "tambah mineral gelas"). "Berlaku untuk berapa porsi?" = isian angka `#eS` (default **semua**, tombol "1 porsi" / "Semua n", aksi `eSn`); kalau kurang dari semua, porsi itu dipisah jadi baris sendiri. Dulu hanya checkbox "1 porsi saja" yang tercentang default.
+
 ## Pesanan tersimpan (bill)
 - Daftar dibagi "Sudah dipesan" dan "Tambahan". Tambah dari menu lewat tombol "Tambahan makan di sini / bungkus"; menu tanpa opsi pakai popup kecil.
 - Item yang sudah dipesan dikunci (ikon gembok). Buka gembok → +/- mengoreksi baris itu langsung, **tanpa tiket dapur**, stok & transaksi ikut menyesuaikan (`corr`, `adjU`).

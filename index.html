@@ -342,18 +342,18 @@ const lbase=l=>l.base??l.price;
 let eSplit=true;
 function showEdit(i){const l=C.lines[i];if(!l)return;const b=lbase(l);eSplit=true;$('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:560px"><div class="bh"><h2>Edit ${esc(l.name)}</h2><button class="x" data-act="close" aria-label="Batal">&times;</button></div>
   <p class="mut">${l.opts?esc(l.opts)+' · ':''}Harga normal ${rp(b)} per porsi</p>
-  <h3>Penyesuaian harga</h3><div class="quick">${[1000,2000,3000,5000].map(x=>`<button data-act="eadj" data-v="${-x}">-${num(x)}</button>`).join('')}<button data-act="eadj" data-v="0">Harga normal</button></div>
-  <div class="form" style="margin-top:8px"><label>Harga per porsi (Rp)<input class="in" id="eP" inputmode="numeric" value="${l.price}" data-base="${b}"></label><label>Alasan penyesuaian<input class="in" id="eR" placeholder="misal: ayam kecil" value="${esc(l.adjNote||'')}"></label></div>
+  <h3>Penyesuaian harga</h3><div class="quick">${[1000,2000,3000,5000].map(x=>`<button data-act="eadj" data-v="${-x}">-${num(x)}</button>`).join('')}${[1000,2000].map(x=>`<button data-act="eadj" data-v="${x}">+${num(x)}</button>`).join('')}<button data-act="eadj" data-v="0">Harga normal</button></div>
+  <div class="form" style="margin-top:8px"><label>Harga per porsi (Rp)<input class="in" id="eP" inputmode="numeric" value="${l.price}" data-base="${b}"></label><label>Alasan penyesuaian<input class="in" id="eR" placeholder="misal: ayam kecil / tambah mineral gelas" value="${esc(l.adjNote||'')}"></label></div>
   <p class="mut small" id="eD">${l.adj?'Selisih '+(l.adj>0?'+':'-')+num(Math.abs(l.adj))+' per porsi':'Belum ada penyesuaian.'}</p>
   <h3>Catatan</h3><input class="in" id="eN" placeholder="misal: pedas level 3, sambal dipisah" value="${esc(l.note||'')}">
   ${C.type==='Makan di sini'?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="eB" ${l.bk?'checked':''}> Dibungkus (dibawa pulang)</label>`:''}
-  ${l.qty>1?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="eS" checked> Terapkan ke 1 porsi saja (dipisah dari ${l.qty-1} porsi lainnya)</label>`:''}
+  ${l.qty>1?`<h3>Berlaku untuk berapa porsi?</h3><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><input class="in r" id="eS" inputmode="numeric" value="${l.qty}" data-max="${l.qty}" style="max-width:110px"><span>dari ${l.qty} porsi</span><button class="btn ghost" data-act="eSn" data-v="1">1 porsi</button><button class="btn ghost" data-act="eSn" data-v="${l.qty}">Semua ${l.qty}</button></div><p class="mut small">Kalau tidak semua, porsi yang diubah dipisah jadi baris sendiri.</p>`:''}
   <div class="acts rva" style="margin-top:14px"><button class="btn ghost" data-act="close">Batal</button><button class="btn red" data-act="lsave" data-v="${i}">Simpan perubahan</button></div></div>`;$('#dlg').hidden=false}
 function saveEdit(i){const l=C.lines[i];if(!l)return;const b=lbase(l),np=+digits($('#eP').value);if(String($('#eP').value).trim()===''){toast('Isi harga per porsi');return}
-  const note=$('#eN').value.trim(),why=$('#eR').value.trim(),sp=$('#eS')&&$('#eS').checked&&l.qty>1,bk=$('#eB')?!!$('#eB').checked:!!l.bk,changed=np!==l.price||note!==(l.note||'')||why!==(l.adjNote||'')||bk!==!!l.bk;
+  const note=$('#eN').value.trim(),why=$('#eR').value.trim(),nS=$('#eS')?Math.max(1,Math.min(l.qty,Math.floor(+digits($('#eS').value)||l.qty))):l.qty,sp=nS<l.qty,bk=$('#eB')?!!$('#eB').checked:!!l.bk,changed=np!==l.price||note!==(l.note||'')||why!==(l.adjNote||'')||bk!==!!l.bk;
   if(!changed){$('#dlg').hidden=true;return}let t=l;
-  if(sp){t={...l,uses:{...luses(l)},qty:1,done:l.done>0?1:0};l.qty-=1;if(l.done>0)l.done-=1;C.lines.splice(+i+1,0,t)}
-  t.base=b;t.price=Math.max(0,np);t.adj=t.price-b;t.adjNote=t.adj?why:'';t.note=note;t.bk=bk;$('#dlg').hidden=true;render();toast(t.adj?'Harga '+t.name+' jadi '+rp(t.price):'Perubahan disimpan')}
+  if(sp){const dn=Math.min(nS,l.done||0);t={...l,uses:{...luses(l)},qty:nS,done:dn};l.qty-=nS;if(l.done>0)l.done-=dn;C.lines.splice(+i+1,0,t)}
+  t.base=b;t.price=Math.max(0,np);t.adj=t.price-b;t.adjNote=t.adj?why:'';t.note=note;t.bk=bk;$('#dlg').hidden=true;render();toast(t.adj?'Harga '+t.qty+'x '+t.name+' jadi '+rp(t.price)+' per porsi':'Perubahan disimpan')}
 let addMode='',cancelArm=null,oldOpen=false;
 function cancelOk(i,a){if(oldOpen||cancelArm===i+':'+a)return true;const l=C.lines[i];$('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:460px"><div class="bh"><h2>Batalkan ${esc(l.name)}?</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div><p class="mut">Item ini <b>sudah dikirim ke dapur</b>. Kalau dibatalkan, dapur dapat tiket <b>BATAL</b> saat Simpan/Bayar.</p><div class="acts rva"><button class="btn ghost" data-act="close">Jangan batalkan</button><button class="btn red" data-act="cok" data-v="${i}:${a}">Ya, batalkan ${a==='dec'&&l.qty>1?'1 porsi':''}</button></div></div>`;$('#dlg').hidden=false;return false}
 const H_click=(act,v)=>clickAct(act,v);
@@ -1099,6 +1099,7 @@ function clickAct(a,v){
   case 'del':{const l=C.lines[v];if(C.billId&&l&&l.done){if(!oldOpen)return;corr(v,-l.qty);render();break}removeLine(v);render();break}
   case 'cok':{const [i,a]=v.split(':');cancelArm=i+':'+a;$('#dlg').hidden=true;H_click(a,i);cancelArm=null;break}
   case 'ledit':showEdit(+v);break;
+  case 'eSn':{const e=$('#eS');if(e)e.value=v;break}
   case 'eadj':{const e=$('#eP'),b=+e.dataset.base,nv=Math.max(0,b+(+v));e.value=nv;const d=nv-b;$('#eD').textContent=d?'Selisih '+(d>0?'+':'-')+num(Math.abs(d))+' per porsi':'Harga normal.';if(!+v)$('#eR').value='';break}
   case 'lsave':saveEdit(+v);break;
   case 'simpan':simpan();break;
@@ -1274,7 +1275,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261211-1126';
+const APP_V='20261211-1133';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
