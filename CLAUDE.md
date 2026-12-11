@@ -56,6 +56,8 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 
 - **Dua patokan beda** (Rahmad 11 Des): pre-order = borongan (kotak dibentang, bakar sekaligus) → 0,6 mnt/porsi (100 porsi ±1 jam) + 20 mnt kalau jam ramai 10:00–14:00; jualan lepas (dine in / take away) = patokan per pesanan `kqBase` (ada jeda, bakar dadakan). Kartu PO di antrian dapur (`src:'pre'`) ikut patokan PO (0,6n, min 10) dan tidak memakai jalur tukang bakar (`g:0`).
 
+- **PO di antrian dapur baru dihitung saat jam mulai dikerjakan** (Rahmad 11 Des: tiket PO jam 14:00 yang tercetak jam 11 bikin antrian kasir kelihatan lama banget): `kqStart(e)` = max(jam tiket, `needBy(p)`); `kqPlan` hanya memuat entri yang `kqStart` ≤ sekarang (dan memakai jam itu sebagai jam masuk); dialog antrian menampilkan baris kecil "Pre-order yang tiketnya sudah dicetak tapi belum waktunya dikerjakan" (`kqLater`). `kplan` menghitung progres PO dari max(startAt, jam siapkan).
+
 ## Edit harga baris (`showEdit`/`saveEdit`)
 - Tombol cepat −1.000…−5.000 dan **+1.000/+2.000** (11 Des: PO 300 Ayam pakai Aqua → Rp25.000, alasan "tambah mineral gelas"). "Berlaku untuk berapa porsi?" = isian angka `#eS` (default **semua**, tombol "1 porsi" / "Semua n", aksi `eSn`); kalau kurang dari semua, porsi itu dipisah jadi baris sendiri. Dulu hanya checkbox "1 porsi saja" yang tercentang default.
 
