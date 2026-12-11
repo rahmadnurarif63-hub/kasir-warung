@@ -408,7 +408,7 @@ const devName=a=>{if(a==='off')return 'tidak dicetak';const d=(S.settings.pdevs|
 const txKeys=(t,withStruk)=>[...(withStruk?['struk']:[]),...tickets(kt(t)).map(k=>k.s.id)].filter(k=>!NP()||addrFor(k)!=='off');
 function markBtn(k){const b=document.querySelector('[data-act=pone][data-v="'+k+'"]');if(b){b.classList.add('done');b.innerHTML='<b>&#10003; '+esc(keyName(k))+'</b><small>Sudah dicetak · tekan untuk cetak ulang</small>'}}
 let nBusy=false;
-let pQ=Promise.resolve();function nativeRun(t,keys){if(!NP()||!keys.length)return;if(nBusy)toast('Antre cetak...');pQ=pQ.then(()=>nativeRunNow(t,keys)).catch(()=>{nBusy=false});return pQ}
+let pQ=Promise.resolve();function nativeRun(t,keys){if(typeof syEd==='function'&&syEd()){toast('💻 Tidak dicetak dari laptop');return}if(!NP()||!keys.length)return;if(nBusy)toast('Antre cetak...');pQ=pQ.then(()=>nativeRunNow(t,keys)).catch(()=>{nBusy=false});return pQ}
 async function nativeRunNow(t,keys){const P=NP();if(!P||!keys.length)return;nBusy=true;const fail=[],grp=new Map();
   for(const k of keys){const a=addrFor(k);if(!a){fail.push(keyName(k)+' (printer belum diatur)');continue}if(!grp.has(a))grp.set(a,[]);grp.get(a).push(k)}
   for(const [a,ks] of grp){toast('Mencetak '+ks.map(keyName).join(' + ')+' ke '+devName(a)+'...');
@@ -420,7 +420,7 @@ async function nativeTest(role){const P=NP(),a=role==='kasir'?pmap().kasir:(pmap
   const L=[center('*** TES PRINTER ***'),center(keyName(role==='kasir'?'struk':role)),HR,'Printer: '+devName(a),'Kalau tulisan ini keluar,','printer sudah benar.',HR];
   try{await P.print({address:a,data:btoa(toEsc(L))});toast('Tes terkirim ke '+devName(a))}catch(e){toast('Gagal: '+((e&&e.message)||e))}}
 async function nativeScan(){const P=NP();if(!P)return;try{const r=await P.list();S.settings.pdevs=(r&&r.devices)||[];save();render();toast(S.settings.pdevs.length+' printer ditemukan')}catch(e){toast('Gagal: '+((e&&e.message)||e))}}
-function print(L){const b=btoa(toEsc(L));try{window.location.href='intent:base64,'+b+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'}catch(e){}toast('Dikirim ke RawBT. Kalau tidak keluar, buka file kasir langsung di Chrome tablet.')}
+function print(L){if(typeof syEd==='function'&&syEd()){toast('💻 Tidak dicetak dari laptop — cetak dari tablet kasir kalau perlu');return}const b=btoa(toEsc(L));try{window.location.href='intent:base64,'+b+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'}catch(e){}toast('Dikirim ke RawBT. Kalau tidak keluar, buka file kasir langsung di Chrome tablet.')}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Tersalin')}catch(e){toast('Tidak bisa menyalin di sini')}}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)}
 function alertText(){return['PERINGATAN STOK - '+S.settings.name,hm(Date.now()),...low().map(s=>'- '+s.name+': sisa '+num(s.qty)+' '+s.unit+' (batas '+num(s.min)+')'),'Mohon segera siapkan / belanja stok.'].join('\n')}
@@ -1265,6 +1265,7 @@ document.addEventListener('change',e=>{const el=e.target,f=el.dataset.f;
   if(f==='walk'){render();return}
   if(f==='discT'){C.discT=el.value;updTot()}
   else if(f==='taxOn'){C.taxOn=el.checked;updTot()}
+  else if(f==='syedit'){SY.edit=!!el.checked;sySave();syBase=syBaseOf(S);toast(SY.edit?'💻 Perangkat ini sekarang boleh edit':'Kembali ke mode pantau biasa');render()}
   else if(f==='setKqOn'){S.settings.kqOn=el.checked;save();toast(el.checked?'Antrian dapur dinyalakan':'Antrian dapur dimatikan')}
   else if(f==='setTaxOn'){S.settings.taxOn=el.checked;C.taxOn=el.checked;save()}
   else if(f==='smin'){const s=stockOf(el.dataset.v);s.min=+digits(el.value)||0;save();render()}
@@ -1293,13 +1294,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261211-1320';
+const APP_V='20261211-1326';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
 const SYK='kasirSync.v1',FBV='10.14.1',SYROOT='kasir',SYCOLL=['tx','pre','costs'],SYMAPS=['prod'];
 const SY_PRE_OWN=['pays','status','ready','cancel','txId'],SY_PROD_OWN=['done','doneAt','auto','sisa'];
 const SY_BLOCK=new Set(['kfin','kqdone','kqbatal','kqbx','kqtog','kqtogok','hemat','hemok','selwhy','selwhyok','simpan','bdel','lock','eadj','undo','pay','paym','cash','kp','pconfirm','bdone','bundo','sisa','tutup','tutupok','sisaok','ppay','ppayin','ppm','ppsave','pcancel','pcxok','pprint','void','sadd','esave','sdel','madd','mdel','reset','stadd','stdel','cost','csave','cdel','imgdel','addBahan','ptest','pscan','pall','pone','ptone','pS','pD','pB','clearall','splok','pnota']);
+/* laptop 'pantau + boleh edit' (Rahmad 11 Des): semua aksi boleh kecuali printer/hapus data; perubahan dikirim sebagai op ke tablet, perubahan terakhir menang */
+const SY_EDIT_BLOCK=new Set(['reset','clearall','ptest','pscan','pall','pone','ptone','pS','pD','pB','pnota','stadd','stdel']);
+const syEd=()=>syMon()&&!!SY.edit;
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYK))||{}}catch(e){return{}}})();if(!SY.dev)SY.dev='d'+uid()+uid();
 const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};sySave();
 let syHooked=false,fbDb=null,fbUser=null,syState='off',syConn=false,syLast={},syRemote={},syPend={},syBase=null,syT1=null,syT2=null,syT3=null,syAsk=null,syMsg='',syBusy=false,syRefs=[],syDefer=false,syGotData=false;
@@ -1335,12 +1339,19 @@ async function syBoot(){syStop();fbDb=firebase.database();GS.on=false;setTimeout
   }catch(e){syState='err';syStatus('gagal: '+(e.code==='PERMISSION_DENIED'?'akses ditolak':e.message))}}
 function syGoMaster(){const R=n=>fbDb.ref(SYROOT+'/'+n);syState='on';R('meta').update({master:SY.dev,masterName:SY.name||'Tablet',at:Date.now(),by:SY.name||'Tablet'});
   const mm=R('meta/master');mm.on('value',s=>{const v=s.val();if(v&&v!==SY.dev&&SY.role==='utama'){SY.role='pantau';sySave();toast('☁ Perangkat lain jadi kasir utama. Perangkat ini sekarang mode pantau.');syBoot()}});syRefs.push(mm);
-  const ib=R('inbox');ib.on('child_added',sn=>{let o=null;try{o=JSON.parse(sn.val())}catch(e){}if(!o){sn.ref.remove();return}if(SY.role!=='utama'||!o)return;try{syApplyOp(S,o,true)}catch(e){}save();sn.ref.remove();toast('☁ '+(o.t==='pre'?'Pre-order':'Kloter')+' diperbarui dari '+(o.from||'HP'));syRender()});syRefs.push(ib);
+  const ib=R('inbox');ib.on('child_added',sn=>{let o=null;try{o=JSON.parse(sn.val())}catch(e){}if(!o){sn.ref.remove();return}if(SY.role!=='utama'||!o)return;try{syApplyOp(S,o,true)}catch(e){}save();sn.ref.remove();syInToast(o);syRender()});syRefs.push(ib);
   syStatus();syPush();onlStart()}
+let syInT=null,syInN=0,syInFrom='';function syInToast(o){syInN++;syInFrom=o.from||'HP';clearTimeout(syInT);syInT=setTimeout(()=>{toast('☁ '+syInN+' perubahan dari '+syInFrom+' diterapkan');syInN=0},600)}
 function syApplyOp(s,o,master){if(o.t==='pre'){s.pre=s.pre||[];const i=s.pre.findIndex(x=>x.id===o.id);
     if(o.rm){if(i>=0&&!(master&&(s.pre[i].pays||[]).length&&!s.pre[i].hidden))s.pre.splice(i,1)}
     else if(o.nw){if(i<0)s.pre.push(o.nw)}
     else if(i>=0){const set={...(o.set||{})};if(master)SY_PRE_OWN.forEach(k=>delete set[k]);Object.assign(s.pre[i],set);(o.del||[]).filter(k=>!master||!SY_PRE_OWN.includes(k)).forEach(k=>delete s.pre[i][k])}}
+  else if(o.t==='a'){const A=s[o.k]=Array.isArray(s[o.k])?s[o.k]:[],kf=o.kf||'id',i=A.findIndex(x=>x&&x[kf]===o.id);
+    if(o.rm){if(i>=0)A.splice(i,1)}else if(o.nw){if(i<0){if(o.front)A.unshift(o.nw);else A.push(o.nw)}}
+    else if(i>=0){for(const f in (o.dq||{}))A[i][f]=(+A[i][f]||0)+o.dq[f];Object.assign(A[i],o.set||{});(o.del||[]).forEach(f=>delete A[i][f])}}
+  else if(o.t==='o'){const T=s[o.k]=s[o.k]&&typeof s[o.k]==='object'&&!Array.isArray(s[o.k])?s[o.k]:{};if(o.dv!=null)T[o.f]=(+T[o.f]||0)+o.dv;else if(o.rmf)delete T[o.f];else T[o.f]=o.v}
+  else if(o.t==='ad'){const A=s[o.k]=Array.isArray(s[o.k])?s[o.k]:[];if(o.front)A.unshift(...o.items);else A.push(...o.items)}
+  else if(o.t==='v'){s[o.k]=o.v}
   else if(o.t==='prod'){s.prod=s.prod||{};const a=s.prod[o.date]=s.prod[o.date]||[],i=a.findIndex(x=>x.id===o.id);
     if(o.rm){if(i>=0&&!(master&&a[i].done&&!a[i].sisa))a.splice(i,1)}
     else if(o.nw){if(i<0)a.push(o.nw)}
@@ -1350,15 +1361,29 @@ function syPush(){if(!syOn()||SY.role!=='utama')return;const f=syFlat(S),u={};fo
 function syDiff(rA,lA){const R=new Map((rA||[]).map(x=>[x.id,x])),L=new Map((lA||[]).map(x=>[x.id,x])),ops=[],J=JSON.stringify;
   for(const [id,l] of L){const r=R.get(id);if(!r){ops.push({id,nw:l});continue}const set={},del=[];for(const k in l)if(J(l[k])!==J(r[k]))set[k]=l[k];for(const k in r)if(!(k in l))del.push(k);if(Object.keys(set).length||del.length)ops.push({id,set,del})}
   for(const id of R.keys())if(!L.has(id))ops.push({id,rm:true});return ops}
-function syOutbox(){if(!syMon()||!syBase)return;const B=JSON.parse(syBase),out=[];syDiff(B.pre,S.pre).forEach(o=>out.push({t:'pre',...o}));
+const SY_GSKIP=new Set(['pre','prod','dataV','lastSave','imgV']);
+const syBaseOf=s=>JSON.stringify(SY.edit?Object.fromEntries(Object.entries(s).filter(([k])=>!['dataV','lastSave'].includes(k))):{pre:s.pre||[],prod:s.prod||{}});
+function syDiffK(rA,lA,kf){const R=new Map((rA||[]).map(x=>[x[kf],x])),L=new Map((lA||[]).map(x=>[x[kf],x])),ops=[],J=JSON.stringify,li=[...L.keys()];
+  for(const [id,l] of L){const r=R.get(id);if(!r){ops.push({id,nw:l,front:li.indexOf(id)===0&&L.size>1});continue}const set={},del=[];for(const k in l)if(J(l[k])!==J(r[k]))set[k]=l[k];for(const k in r)if(!(k in l))del.push(k);if(Object.keys(set).length||del.length)ops.push({id,set,del,_r:r})}
+  for(const id of R.keys())if(!L.has(id))ops.push({id,rm:true});return ops}
+/* semua data selain pre-order & kloter: per baris (id / d), per kolom setelan, stok & nomor antrian dikirim sebagai selisih supaya penjualan di tablet tidak tertimpa */
+function syGenOut(B,S2){const out=[],J=JSON.stringify,DQ={stock:['qty']};
+  for(const k of new Set([...Object.keys(B),...Object.keys(S2)])){if(SY_GSKIP.has(k))continue;const b=B[k],c=S2[k];if(J(b)===J(c))continue;
+    if(Array.isArray(b)||Array.isArray(c)){const ba=b||[],ca=c||[],all=[...ba,...ca],ob=all.every(x=>x&&typeof x==='object');const kf=ob&&all.every(x=>x.id!=null)?'id':ob&&all.every(x=>x.d!=null)?'d':null;
+      if(kf){syDiffK(ba,ca,kf).forEach(o=>{const r=o._r;delete o._r;if(o.set&&DQ[k]){const dq={};DQ[k].forEach(f=>{if(f in o.set){dq[f]=(+o.set[f]||0)-(+(r||{})[f]||0);delete o.set[f]}});if(Object.keys(dq).length)o.dq=dq}out.push({t:'a',k,kf,...o})})}
+      else{const bs=new Set(ba.map(x=>J(x))),add=ca.filter(x=>!bs.has(J(x)));if(add.length)out.push({t:'ad',k,items:add,front:ca.length>0&&!bs.has(J(ca[0]))})}}
+    else if((b&&typeof b==='object')||(c&&typeof c==='object')){const bo=b||{},co=c||{};for(const f of new Set([...Object.keys(bo),...Object.keys(co)])){if(J(bo[f])===J(co[f]))continue;
+      if(k==='seq'&&(f==='DI'||f==='TA')&&typeof co[f]==='number'&&bo.d===co.d)out.push({t:'o',k,f,dv:co[f]-(+bo[f]||0)});else if(!(f in co))out.push({t:'o',k,f,rmf:1});else out.push({t:'o',k,f,v:co[f]})}}
+    else out.push({t:'v',k,v:c})}return out}
+function syOutbox(){if(!syMon()||!syBase)return;const B=JSON.parse(syBase),out=[];if(SY.edit)syGenOut(B,S).forEach(o=>out.push(o));syDiff(B.pre,S.pre).forEach(o=>out.push({t:'pre',...o}));
   new Set([...Object.keys(B.prod||{}),...Object.keys(S.prod||{})]).forEach(d=>syDiff((B.prod||{})[d],(S.prod||{})[d]).forEach(o=>out.push({t:'prod',date:d,...o})));
   if(!out.length)return;const u={};out.forEach(o=>{const k=fbDb.ref().push().key;const v={...o,from:SY.name||'HP',at:Date.now()};u[k]=JSON.stringify(v);syPend[k]=JSON.parse(u[k])});
-  syBase=JSON.stringify({pre:S.pre||[],prod:S.prod||{}});fbDb.ref(SYROOT+'/inbox').update(u).then(()=>toast('☁ Terkirim ke tablet kasir')).catch(e=>toast('Gagal kirim: '+(e.code||e.message)))}
+  syBase=syBaseOf(S);fbDb.ref(SYROOT+'/inbox').update(u).then(()=>toast('☁ Terkirim ke tablet kasir')).catch(e=>toast('Gagal kirim: '+(e.code||e.message)))}
 function syRebuildSoon(){clearTimeout(syT2);syT2=setTimeout(syRebuild,350)}
 function syRebuild(){if(!syMon())return;const R=syUnflat(syRemote);if(!R.menu||!R.settings){syStatus();return}const ns={...S,...R};ns.dataV=S.dataV;Object.values(syPend).forEach(o=>{try{syApplyOp(ns,o,false)}catch(e){}});S=ns;
-  syBase=JSON.stringify({pre:S.pre||[],prod:S.prod||{}});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syRender()}
+  syBase=syBaseOf(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syRender()}
 function syOnSave(){if(!window.__syReady||!syOn())return;if(SY.role==='utama'){clearTimeout(syT1);syT1=setTimeout(()=>{syPush();onlPublish();gsKick()},700)}else{clearTimeout(syT3);syT3=setTimeout(syOutbox,250)}}
-function syGuard(a,v){if(!syMon())return false;let bad=SY_BLOCK.has(a);if(!bad&&(a==='kedit'||a==='ksave'||a==='kdel')){const b=Object.values(S.prod||{}).flat().find(x=>x.id===v);bad=!!(b&&b.done&&!b.sisa)}
+function syGuard(a,v){if(!syMon())return false;if(SY.edit){const bad=SY_EDIT_BLOCK.has(a);if(bad)toast('💻 Printer & hapus data hanya dari tablet kasir');return bad}let bad=SY_BLOCK.has(a);if(!bad&&(a==='kedit'||a==='ksave'||a==='kdel')){const b=Object.values(S.prod||{}).flat().find(x=>x.id===v);bad=!!(b&&b.done&&!b.sisa)}
   if(bad)toast('📱 Mode pantau: ini hanya bisa dilakukan di tablet kasir');return bad}
 function syHTML(){const on=syOn(),r=SY.role;let b='';
   if(syAsk){const d=syAsk.at?new Date(syAsk.at).toLocaleString('id-ID'):'-';b=`<div class="warnbox"><b>Di cloud sudah ada data</b> (${syAsk.ntx} transaksi, terakhir dari <b>${esc(syAsk.by)}</b>, ${esc(d)}).<br>Pilih data mana yang dipakai untuk perangkat kasir utama ini:<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="btn" data-act="syuse" data-v="cloud">Pakai data cloud (data perangkat ini diganti)</button><button class="btn ghost" data-act="syuse" data-v="local">Pakai data perangkat ini (cloud diganti)</button></div></div>`}
@@ -1367,7 +1392,8 @@ function syHTML(){const on=syOn(),r=SY.role;let b='';
     <label>Peran perangkat<select class="in" id="syR"><option value="utama" ${r==='utama'?'selected':''}>Kasir utama: tablet di warung (transaksi & cetak)</option><option value="pantau" ${r!=='utama'?'selected':''}>Pantau: laptop / HP (lihat data, input pre-order & kloter)</option></select></label></div>
     <button class="btn" data-act="sylogin" ${syBusy?'disabled':''}>${syBusy?'Menyambung…':'Sambungkan'}</button>${syMsg&&r?` <span class="mut small">${esc(syMsg)}</span>`:''}`}
   else{const np=Object.keys(syPend).length;b=`<p>Status: <b>${on?(syConn?'tersambung':'offline, nanti dikirim otomatis'):esc(syMsg||'menyambung…')}</b> · akun ${esc(fbUser.email||'')} · perangkat <b>${esc(SY.name||'-')}</b></p>
-    <p>Peran: <b>${r==='utama'?'Kasir utama':'Pantau'}</b>${r==='pantau'?` — transaksi, pembayaran, dan stok hanya dari tablet kasir. Pre-order dan kloter yang dibuat di sini dikirim ke tablet.${np?` <b>${np} perubahan menunggu tablet</b>.`:''}`:' — semua data dari perangkat ini dikirim ke cloud.'}</p>
+    <p>Peran: <b>${r==='utama'?'Kasir utama':SY.edit?'Pantau + boleh edit':'Pantau'}</b>${r==='pantau'?(SY.edit?` — perangkat ini boleh mengubah menu, harga, stok, pengaturan, transaksi & pembayaran tanpa jadi kasir utama. Perubahan dikirim ke tablet (yang terakhir disimpan yang dipakai). <b>Struk & tiket dapur tidak tercetak dari sini</b> — printer hanya di tablet.`:` — transaksi, pembayaran, dan stok hanya dari tablet kasir. Pre-order dan kloter yang dibuat di sini dikirim ke tablet.`)+(np?` <b>${np} perubahan menunggu tablet</b>.`:''):' — semua data dari perangkat ini dikirim ke cloud.'}</p>
+    ${r==='pantau'?`<label class="chk"><input type="checkbox" data-f="syedit" ${SY.edit?'checked':''}> Perangkat ini (<b>${esc(SY.name||'laptop')}</b>) boleh edit semua tanpa logout tablet kasir</label>`:''}
     <div class="row" style="gap:8px;flex-wrap:wrap">${r==='utama'?`<button class="btn ghost" data-act="syrole" data-v="pantau">Jadikan mode pantau</button>`:`<button class="btn ghost" data-act="syrole" data-v="utama">Jadikan kasir utama</button>`}<button class="btn ghost" data-act="sylogout">Keluar akun</button></div>`}
   return `<h3>Sinkron tablet · laptop · HP</h3><p class="mut">Data tersimpan di cloud (Firebase) dan otomatis sama di semua perangkat. Cukup login sekali per perangkat.</p>${b}`}
 async function syAct(a,v){
