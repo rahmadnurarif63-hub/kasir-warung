@@ -474,6 +474,8 @@ const kqNoRice=lines=>(lines||[]).filter(l=>!/^BATAL /.test(l.name)).reduce((a,l
    Bakar 0,5+0,5/porsi; bagian penyiapan baru bisa selesai 1 mnt setelah bakarnya selesai. PO/online ikut isinya (nasi / tanpa nasi). */
 const KQ_LN={di:'&#127869;&#65039; Dine in',tn:'&#127834; TA nasi',tx:'&#127831; TA tanpa nasi',d:'&#129380; Minuman'};
 const kqParts=e=>{const n=e.n||0,x=e.cat==='di'?0:Math.min(n,e.x||0),N=n-x,o={},f=1;
+  /* pre-order dikerjakan borongan (kotak dibentang, bakar sekaligus): patokan PO 0,6 mnt/porsi, min 10 — beda dengan jualan lepas (Rahmad 11 Des) */
+  if(e.src==='pre'&&n){if(N)o.tn=Math.max(N===n?10:0,0.6*N);if(x)o.tx=Math.max(x===n?10:0,0.6*x);if(e.d)o.d=1+0.5*e.d;return{ln:o,g:0}}
   if(e.cat==='di'){if(n)o.di=3+0.8*(n-1)+1.2}else{if(N)o.tn=3+0.8*(N-1);if(x)o.tx=2.5+0.7*(x-1)}
   if(e.d)o.d=1+0.5*e.d;if(!Object.keys(o).length)o[e.cat==='di'?'di':'tn']=2;return{ln:o,g:n?0.5+0.5*n:0}};
 const kqBase=e=>Math.max(...Object.values(kqParts(e).ln));
@@ -1278,7 +1280,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261211-1145';
+const APP_V='20261211-1151';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
