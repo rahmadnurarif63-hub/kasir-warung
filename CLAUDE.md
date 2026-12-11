@@ -81,6 +81,8 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 
 - **Tidak bergantung ke tombol Selesai / centang "sudah dibuat"** (Rahmad 11 Des: pegawai sering tidak sempat klik): `kRate()` tetap 0,6 & `kqF()` tetap 1 (tidak belajar; fungsi lama jadi `kRateOld`/`kqFOld`); kartu antrian dianggap selesai otomatis 5 mnt setelah jam perkiraan (`kqTick`); pesanan yang lewat jadwal tidak mendorong antrian di belakangnya; di `kplan` PO yang sudah lewat jam ambil dianggap sudah dibuat, PO yang tiketnya sudah ke dapur (`startAt`) dianggap dikerjakan sejak itu.
 
+- `prePorsi(p)` **tidak menghitung minuman** (11 Des: PO An daniella 300 Ayam + 300 Aqua Gelas dihitung 600 porsi → jadwal mundur `preSched` menyuruh PO An sri jam 14:00 disiapkan 11:18 & tiketnya tercetak 11:21).
+
 ## Pre-order (tab Pre-order)
 - Dibuat dari keranjang, bisa diedit. Tombol **+ Pre-order** dengan keranjang kosong → **mode pre-order** (`C.preMode`, `noStk()`): stok tidak dicek, menu yang habis tetap bisa dipilih (pagi hari sebelum kloter matang); tombol bawah jadi "Simpan pre-order". Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
 - Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
