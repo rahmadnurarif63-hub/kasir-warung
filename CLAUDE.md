@@ -73,6 +73,12 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Ganti hari → angka harian otomatis kosong.
 - Riwayat perubahan stok (`S.slog`) ditampilkan per hari dengan pemilih tanggal + tombol ‹ › (`slogDate`, aksi `slogd`); disimpan 2 bulan (maks 3000 baris).
 
+## Perbaikan Cek sanggup (11 Des 2026, keluhan Rahmad)
+- Data belajar kacau: `kRate` jadi 2 mnt/porsi (startAt = tiket dicetak di jam "siapkan", centang "sudah dibuat" telat) & `kqF` 2,3x (tombol Selesai ditekan telat). Sekarang `kRate` buang sampel d > 1,5×(0,9n+10) dan dibatasi **0,4–0,9** mnt/porsi (patokan Rahmad 50 porsi 30 mnt, makan siang s/d 45 mnt); `kqF` maks **1,3**, sampel >3x patokan dibuang.
+- `kBusy()` = antrian dapur **jualan biasa saja** (`kqPlan(null,true)`, PO tidak ikut karena dihitung di kplan) → sama dengan tombol Antrian; teks menampilkan "sampai sekitar jam hh:mm; n porsi masuk jam a–b".
+- `kplan` urgent: mulai pakai cadangan stok kalau t ≥ jam ambil − buffer makan siang − sisa kerja/kapasitas efektif − 10 (dulu tanpa memperhitungkan kapasitas berkurang → selalu telat).
+- **Tanda "Masak X hari ini selesai"** (tab Stok di bawah tabel kloter, `S.kfin[tanggal][grup]`, aksi `kfin`, otomatis batal kalau kloter grup itu ditambah): Cek sanggup menulis "Masak X sudah ditandai selesai" atau "Kloter X berikutnya belum diinput…" (tidak lagi "Tidak ada kloter lagi hari ini" yang menebak).
+
 ## Pre-order (tab Pre-order)
 - Dibuat dari keranjang, bisa diedit. Tombol **+ Pre-order** dengan keranjang kosong → **mode pre-order** (`C.preMode`, `noStk()`): stok tidak dicek, menu yang habis tetap bisa dipilih (pagi hari sebelum kloter matang); tombol bawah jadi "Simpan pre-order". Tiket dapur dicetak otomatis saat waktu "siapkan" + alarm 15 menit sebelum & saat waktunya.
 - Waktu siap: 30 menit per 50 porsi; +20 menit kalau jam ambil antara 11:00–13:30.
