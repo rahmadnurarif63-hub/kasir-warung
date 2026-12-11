@@ -538,8 +538,10 @@ const workOf=n=>Math.max(25,Math.ceil(n*kRate().r)),rushB=d=>d>=600&&d<=840?15:0
 function preSched(extra){const L=preToday().filter(p=>preOpen(p)&&!p.made).map(p=>({id:p.id,due:pDue(p),w:workOf(prePorsi(p)),n:prePorsi(p),p}));
   if(extra)L.push({id:'_new',due:tmin(extra.time),w:workOf(extra.n),n:extra.n});
   L.sort((a,b)=>b.due-a.due||(a.id==='_new'?1:b.id==='_new'?-1:0));let lim=Infinity;const o={};
-  for(const x of L){const end=Math.min(x.due-rushB(x.due),lim),st=end-x.w;o[x.id]={...x,st,end};lim=st}return o}
-const needBy=p=>{if(p.date===dkey()&&preOpen(p)&&!p.made){const x=preSched()[p.id];if(x)return x.st}return pDue(p)-lead(p)};
+  for(const x of L){const end=Math.min(x.due-rushB(x.due),lim),st=end-x.w;o[x.id]={...x,st,end};lim=st}
+  /* pesanan yang jadwalnya nyambung (yang satu harus selesai pas yang berikut mulai) dikerjakan digabung: tiket semuanya keluar di jam mulai paling awal (Rahmad 11 Des: Olivia 100 + Daniella 300 = 400, dikerjakan 13:50) */
+  const V=Object.values(o).sort((a,b)=>a.st-b.st);V.forEach((x,i)=>{const pv=V[i-1];x.bst=pv&&pv.end>=x.st-0.5?pv.bst:x.st});return o}
+const needBy=p=>{if(p.date===dkey()&&preOpen(p)&&!p.made){const x=preSched()[p.id];if(x)return x.bst??x.st}return pDue(p)-lead(p)};
 const preOpen=p=>p.status!=='selesai'&&p.status!=='batal';
 const preTodo=()=>preToday().filter(p=>preOpen(p)&&!p.made).sort((a,b)=>needBy(a)-needBy(b)||tmin(a.time)-tmin(b.time));
 const preToday=(d)=>(S.pre||[]).filter(p=>p.date===(d||dkey()));
@@ -1284,7 +1286,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=tru
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261211-1205';
+const APP_V='20261211-1235';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
