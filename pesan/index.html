@@ -141,7 +141,10 @@ const isOpen=()=>{const n=nowMin();return n>=tmin(INFO.buka)&&n<tmin(INFO.tutup)
 const OB=()=>tmin(INFO.ob||'08:30'),OT=()=>Math.min(tmin(INFO.ot||'18:30'),tmin(INFO.tutup)-30),lastOrder=OT;
 /* ambil secepatnya = sekarang + antrian dapur (dari tablet, qm) + 10 mnt, minimal 15 mnt; atau pilih jam sendiri (tidak boleh lewat / sebelum secepatnya) — Rahmad 12 Des */
 const lastPick=()=>Math.min(OT()+30,tmin(INFO.tutup)-15);
-const asapMin=()=>{const m=Math.max(nowMin()+Math.max(15,(+INFO.qm||0)+10),OB()+15);return Math.ceil(m/5)*5};
+/* sama dengan kasir (onlW): take away 3+0,8(n-1)+7 mnt, min 10; n = porsi makanan (tanpa minuman & tambahan) */
+const foodN=()=>cart.reduce((a,x)=>{const m=MENU.find(m=>m.id===x.id);return a+(m&&/minum|tambah/i.test(m.c||'')?0:x.q)},0);
+const onlW=n=>Math.max(10,Math.ceil(3+0.8*(Math.max(1,n)-1))+7);
+const asapMin=()=>{const n=foodN(),w=onlW(n)<25?onlW(n):Math.max(25,Math.ceil(n*0.6));const m=Math.max(nowMin()+Math.max(15,(+INFO.qm||0)+w),OB()+15);return Math.ceil(m/5)*5};
 const canOrder=()=>{const n=nowMin();return INFO.acc!==false&&isOpen()&&n>=OB()&&n<=OT()&&asapMin()<=lastPick()};
 
 function status(){const ob=document.getElementById('obt');if(ob)ob.textContent=tstr(OB()).replace(':','.')+' – '+tstr(lastOrder()).replace(':','.');const e=$('#st'),o=isOpen();e.classList.toggle('cl',!o);e.querySelector('span').textContent=o?(INFO.acc===false?'Buka · pesan online sedang ditutup':!canOrder()?(nowMin()<OB()?'Buka · pesan online mulai jam '+tstr(OB()):'Buka sampai '+INFO.tutup+' · pesan online sampai jam '+tstr(lastOrder())):'Buka sekarang · pesan online sampai '+tstr(lastOrder())):'Tutup · buka lagi jam '+INFO.buka}
