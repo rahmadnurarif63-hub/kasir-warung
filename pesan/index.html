@@ -138,7 +138,10 @@ const mine=()=>{try{return JSON.parse(localStorage.getItem('mtMine')||'[]')}catc
 const setMine=a=>{try{localStorage.setItem('mtMine',JSON.stringify(a.slice(0,5)))}catch(e){}};
 const isOpen=()=>{const n=nowMin();return n>=tmin(INFO.buka)&&n<tmin(INFO.tutup)};
 const OB=()=>tmin(INFO.ob||'08:30'),OT=()=>Math.min(tmin(INFO.ot||'18:30'),tmin(INFO.tutup)-30),lastOrder=OT;
-const canOrder=()=>{const n=nowMin();return INFO.acc!==false&&isOpen()&&n>=OB()&&n<=OT()&&slots().length>0};
+/* ambil secepatnya = sekarang + antrian dapur (dari tablet, qm) + 10 mnt, minimal 15 mnt; atau pilih jam sendiri (tidak boleh lewat / sebelum secepatnya) — Rahmad 12 Des */
+const lastPick=()=>Math.min(OT()+30,tmin(INFO.tutup)-15);
+const asapMin=()=>{const m=Math.max(nowMin()+Math.max(15,(+INFO.qm||0)+10),OB()+15);return Math.ceil(m/5)*5};
+const canOrder=()=>{const n=nowMin();return INFO.acc!==false&&isOpen()&&n>=OB()&&n<=OT()&&asapMin()<=lastPick()};
 
 function status(){const ob=document.getElementById('obt');if(ob)ob.textContent=tstr(OB()).replace(':','.')+' – '+tstr(lastOrder()).replace(':','.');const e=$('#st'),o=isOpen();e.classList.toggle('cl',!o);e.querySelector('span').textContent=o?(INFO.acc===false?'Buka · pesan online sedang ditutup':!canOrder()?(nowMin()<OB()?'Buka · pesan online mulai jam '+tstr(OB()):'Buka sampai '+INFO.tutup+' · pesan online sampai jam '+tstr(lastOrder())):'Buka sekarang · pesan online sampai '+tstr(lastOrder())):'Tutup · buka lagi jam '+INFO.buka}
 function cats(){const C=[...new Set((MENU||[]).map(m=>m.c))];if(!cat||!C.includes(cat))cat='';$('#cats').innerHTML=['',...C].map(c=>`<button class="${cat===c?'on':''}" data-a="cat" data-v="${esc(c)}">${c?esc(c):'Semua'}</button>`).join('')}
@@ -162,16 +165,19 @@ function showCheckout(){const t=cart.reduce((a,x)=>a+x.q*x.p,0),must=t>=(INFO.mi
   open(`<h3>Data pengambilan<button class="cls" data-a="close" aria-label="Tutup">&times;</button></h3>
   <label class="f">Nama<input class="in" id="fN" maxlength="40" autocomplete="name" value="${esc(me.n||'')}" placeholder="Nama kamu"></label>
   <label class="f">No. WhatsApp<input class="in" id="fW" inputmode="tel" autocomplete="tel" maxlength="16" value="${esc(me.w||'')}" placeholder="08xxxxxxxxxx"></label>
-  <label class="f">Jam ambil (hari ini)<select class="in" id="fJ">${S.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <div class="f"><b>Kapan diambil? (hari ini)</b>
+    <label class="row"><input type="radio" name="wk" value="now" checked> &#9889; Buat sekarang, ambil secepatnya <span class="note">(perkiraan siap &plusmn;jam <b id="asapT">${tstr(asapMin())}</b>)</span></label>
+    <label class="row"><input type="radio" name="wk" value="jam" id="wkJ"> &#128339; Diambil jam&nbsp;<input class="in" type="time" id="fJ" step="300" min="${tstr(asapMin())}" max="${tstr(lastPick())}" value="${tstr(asapMin())}" style="max-width:130px" onfocus="document.getElementById('wkJ').checked=true" oninput="document.getElementById('wkJ').checked=true"></label>
+    <span class="note">Paling cepat jam ${tstr(asapMin())}, paling lambat jam ${tstr(lastPick())}.</span></div>
   <label class="f">Catatan (opsional)<input class="in" id="fC" maxlength="120" placeholder="misal: sambal dipisah"></label>
   <input class="hp" id="fH" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="pay">${must?`<b>Pesanan ${rp(t)} wajib dibayar di depan lewat QRIS</b>`:`<b>Pembayaran</b><label class="row"><input type="radio" name="pb" value="tempat" checked> Bayar di warung waktu ambil</label><label class="row"><input type="radio" name="pb" value="qris"> Bayar sekarang lewat QRIS</label>`}
     <div id="qbox" ${must?'':'hidden'}><img src="img/qris.jpg" alt="QRIS Ayam Bakar Mas Tarjo"><p class="note">1. Scan QRIS di atas pakai m-banking / e-wallet.<br>2. Bayar tepat <b>${rp(t)}</b>.<br>3. Screenshot bukti bayar, lalu upload di bawah.</p><label class="f">Upload bukti bayar<input class="in" type="file" id="fB" accept="image/*"></label><img id="bPrev" alt="" hidden style="max-width:160px"></div></div>
   <p class="err" id="fE"></p><button class="pri" data-a="send">Kirim pesanan · ${rp(t)}</button><p class="note" style="margin-top:8px">Pesanan dicek kasir dulu. Kamu dapat kabar di halaman ini kalau pesanan diterima.</p>`)}
 function shrink(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>350000&&q>.3){q-=.15;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
-async function send(){const E=$('#fE');E.textContent='';if($('#fH').value)return;const n=$('#fN').value.trim(),w0=$('#fW').value.replace(/\D/g,''),j=$('#fJ').value,c=$('#fC').value.trim();
+async function send(){const E=$('#fE');E.textContent='';if($('#fH').value)return;const now=(document.querySelector('input[name=wk]:checked')||{}).value!=='jam',am=asapMin(),j=now?tstr(am):$('#fJ').value,c0=$('#fC').value.trim(),c=now?('[SECEPATNYA] '+c0).slice(0,120):c0,n=$('#fN').value.trim(),w0=$('#fW').value.replace(/\D/g,'');
   const w=w0.startsWith('0')?'62'+w0.slice(1):w0.startsWith('62')?w0:w0?'62'+w0:'';
-  if(n.length<2){E.textContent='Isi nama kamu dulu ya.';return}if(!/^62\d{8,13}$/.test(w)){E.textContent='No. WhatsApp belum benar.';return}if(!j){E.textContent='Pilih jam ambil.';return}
+  if(n.length<2){E.textContent='Isi nama kamu dulu ya.';return}if(!/^62\d{8,13}$/.test(w)){E.textContent='No. WhatsApp belum benar.';return}if(!j){E.textContent='Pilih jam ambil.';return}if(tmin(j)<am){E.textContent='Jam ambil paling cepat '+tstr(am)+' ya (jam '+j+' sudah lewat / terlalu mepet).';return}if(tmin(j)>lastPick()){E.textContent='Jam ambil paling lambat '+tstr(lastPick())+'.';return}
   const t=cart.reduce((a,x)=>a+x.q*x.p,0),must=t>=(INFO.min||150000),pb=must?'qris':(document.querySelector('input[name=pb]:checked')||{}).value||'tempat';
   if(pb==='qris'&&!bukti){E.textContent='Upload bukti bayar QRIS dulu ya.';return}
   if(mine().some(x=>x.st==='baru'&&Date.now()-x.at<3*3600e3)){E.textContent='Kamu masih punya pesanan yang menunggu konfirmasi. Tunggu dulu atau chat WhatsApp.';return}
