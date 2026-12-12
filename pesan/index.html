@@ -60,7 +60,7 @@ h2{font-size:22px;font-weight:900;margin:26px 0 10px}
 .cbar button{width:100%;max-width:688px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-weight:800;font-size:17px}
 /* sheet */
 .ov{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end;justify-content:center}
-.ov[hidden]{display:none}
+[hidden]{display:none!important}
 .sh{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh h3{font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cls{border:0;background:#f3ebe1;border-radius:10px;width:36px;height:36px;font-size:20px}
@@ -218,7 +218,13 @@ const tracked={};
 function ding(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.3,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d+.2);o.start(A.currentTime+d);o.stop(A.currentTime+d+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function track(id){if(tracked[id]||!db)return;tracked[id]=1;db.ref('online/'+id+'/st').on('value',s=>{const st=s.val();if(!st)return;const M=mine(),k=M.find(x=>x.id===id);if(!k)return;const old=k.st;if(old!==st){k.st=st;setMine(M);renderMine();if(st==='siap'||st==='masak'){ding();if(!watching)watch(id)}}},()=>{})}
 function renderMine(){const M=mine().filter(x=>Date.now()-x.at<864e5&&x.st!=='selesai'&&!x.hide);const b=M[0],end=b&&(b.st==='tolak'||b.st==='batal');$('#mine').innerHTML=b?`<div class="mine ${b.st==='siap'?'rdy':''}"><span>&#129534; Pesanan kamu: <b>${STLBL[b.st]||b.st}</b></span><span class="row"><button data-a="watch" data-v="${esc(b.id)}">Lihat</button>${end?`<button class="mx" data-a="forget" data-v="${esc(b.id)}" aria-label="Hapus dari riwayat">&times;</button>`:''}</span></div>`:''}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t){if(e.target.id==='ov')close();return}const a=t.dataset.a,v=t.dataset.v;
+const inApp=()=>/Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/i.test(navigator.userAgent);
+async function qrisSave(a){const url=a.href,name=a.getAttribute('download')||'QRIS.png';
+  try{const b=await (await fetch(url)).blob(),f=new File([b],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'QRIS Mas Tarjo'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let o=document.getElementById('qrisFull');if(!o){o=document.createElement('div');o.id='qrisFull';o.style.cssText='position:fixed;inset:0;background:#fff;z-index:99;overflow:auto;padding:16px;text-align:center';document.body.appendChild(o)}
+  o.innerHTML=`<p style="font-weight:700;font-size:17px;margin:4px 0 10px">Simpan QRIS ke galeri</p><img src="${url}" alt="QRIS" style="width:100%;max-width:340px;display:block;margin:0 auto;border-radius:8px"><p style="margin:12px 0 4px"><b>Cara 1:</b> <b>screenshot</b> layar ini sekarang.</p><p style="margin:4px 0"><b>Cara 2:</b> tekan lama gambar QRIS &rarr; <b>Simpan / Download gambar</b>.</p><p style="margin:4px 0 14px;color:#555;font-size:14px">Lalu buka m-banking / e-wallet &rarr; Scan &rarr; pilih gambar dari galeri. Nominal sudah terisi otomatis.</p><button class="pri" id="qrisFullX" style="max-width:340px;margin:0 auto">Kembali ke pesanan</button>`;
+  o.hidden=false;o.querySelector('#qrisFullX').onclick=()=>{o.hidden=true}}
+document.addEventListener('click',e=>{const dl=e.target.closest('#qrisDl');if(dl&&dl.href&&inApp()){e.preventDefault();qrisSave(dl);return}const t=e.target.closest('[data-a]');if(!t){if(e.target.id==='ov')close();return}const a=t.dataset.a,v=t.dataset.v;
   if(a==='menu'){$('#menuH').scrollIntoView({behavior:'smooth'})}
   else if(a==='cat'){cat=v;menu()}
   else if(a==='add'){const m=MENU.find(x=>x.id===v);if(!m||!m.ok)return;pick={id:v,q:1,sel:(m.g||[]).map(g=>Math.max(0,g.ch.findIndex(c=>c.ok)))};showPick()}
