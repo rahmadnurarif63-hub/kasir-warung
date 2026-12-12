@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QRIS Ayam Bakar Mas Tarjo</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:18px;text-align:center;color:#222}canvas{width:100%;max-width:340px;border-radius:8px}a.b{display:block;max-width:340px;margin:14px auto;padding:14px;border-radius:12px;background:#c62828;color:#fff;font-weight:700;font-size:17px;text-decoration:none}p{margin:6px 0}.m{color:#555;font-size:14px}</style>
+<script src="qr.js"></script></head><body>
+<p style="font-weight:700;font-size:18px">QRIS Ayam Bakar Mas Tarjo</p><canvas id="c"></canvas>
+<a class="b" id="d" download="QRIS-MasTarjo.png">&#11015;&#65039; Download gambar QRIS</a>
+<p class="m">Setelah tersimpan: buka m-banking / e-wallet &rarr; Scan &rarr; pilih gambar dari galeri. Nominal sudah terisi otomatis.</p>
+<p class="m">Lalu kembali ke Instagram untuk upload bukti bayar &amp; kirim pesanan.</p>
+<script>
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const QRIS_ST='00020101021126690021ID.CO.BANKMANDIRI.WWW01189360000801696107220211716961072210303UMI51440014ID.CO.QRIS.WWW0215ID10243604205650303UMI5204274153033605802ID5920AYAM BAKAR MAS TARJO6015Musi Banyuasin 61053071162070703A0163046B8A';
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function qrisAmt(n){const a=String(Math.round(n));let b=QRIS_ST.slice(0,-8).replace('010211','010212');const i=b.indexOf('5802ID');b=b.slice(0,i)+'54'+String(a.length).padStart(2,'0')+a+b.slice(i);b+='6304';return b+crc16(b)}
+function qrisDraw(cv,n){try{const m=window.qrMatrix(qrisAmt(n)),N=m.length,q=4,sc=Math.max(4,Math.floor(320/(N+2*q))),W=(N+2*q)*sc;cv.width=W;cv.height=W+34;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W+34);x.fillStyle='#000';for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(m[r][c])x.fillRect((c+q)*sc,(r+q)*sc,sc,sc);x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('Bayar '+rp(n),W/2,W+22);return true}catch(e){return false}}
+const n=+(new URLSearchParams(location.search).get('n')||0),c=document.getElementById('c'),d=document.getElementById('d');
+if(n>0&&n<100000000&&qrisDraw(c,n)){d.href=c.toDataURL('image/png');d.download='QRIS-MasTarjo-'+n+'.png'}else{c.hidden=true;d.textContent='Nominal tidak valid';d.removeAttribute('href')}
+</script></body></html>
