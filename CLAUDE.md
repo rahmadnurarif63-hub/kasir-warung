@@ -153,6 +153,14 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Rules RTDB sekarang: kasir/ (auth), pub/ (read publik, write auth), blk/ (auth), online/ (.read auth + indexOn at; $id .read publik, create publik tervalidasi).
 - Tes: `/tmp/onltest.py` + `/tmp/fbmock2.js` (18 cek).
 
+## Pengaman penyimpanan penuh (15 Des 2026)
+- **Aturan Rahmad: jangan hapus / ubah data atau fitur kasir tanpa izin dia dulu** (jelaskan apa & kenapa, tunggu oke). Arsip otomatis transaksi DITUNDA atas permintaannya.
+- Data riil 15 Des: ±1,55 juta karakter (tx 815 KB/1.075 trx, menu 528 KB, kq 169 KB), ±100–145 trx/hari (bukan 36) → localStorage ±5 juta karakter diperkirakan penuh ±pertengahan–akhir Jan 2027. Google Sheets **belum aktif** (key ada, url Apps Script kosong).
+- Bug lama (terbukti tes `/tmp/full.py` di versi lama): simpan lokal gagal → penjualan tetap ke cloud, tapi saat app dibuka ulang tablet (utama, `SY.init`) `syPush` menyamakan cloud dengan data lokal lama → transaksi sesudah penuh **terhapus dari cloud**. Perbaikan: `S.rev` naik tiap `save()` (ikut sinkron `k/rev`, dikecualikan dari `syBaseOf` editor); di `syBoot` utama kalau `rev` cloud > lokal → pakai data cloud (toast "Data tablet tertinggal dari cloud"), tidak menimpa cloud.
+- `storeBar()` banner tetap di atas (`#storeW`): kuning ≥70%, merah ≥90% / "PENUH — jangan tutup aplikasi" kalau simpan gagal (`saveFail`). `STORE_MAX`=5e6 karakter; `storeKB` sekarang = karakter/1024, judul Pengaturan "x MB dari ±5 MB (n%)".
+- `sw.js`: respons server ≥500 (GitHub bermasalah) → pakai salinan cache.
+- Rencana (perlu izin Rahmad): pindah ke IndexedDB (kapasitas besar, tanpa hapus); aktifkan Google Sheets (perlu login Rahmad).
+
 ## Belum dikerjakan / rencana
 - **Batas penyimpanan tablet** (localStorage ±5 MB per origin di WebView). 8 Des 2026: data 733 rb karakter (≈1,4 MB; menu+foto 508 rb, transaksi ±813 karakter/trx, ±36 trx/hari) → perkiraan penuh dalam ±4–6 bulan. Sudah: `save()` tetap sinkron ke cloud walau simpan lokal gagal + toast peringatan, ukuran tampil di judul Pengaturan (`storeKB`). **Perlu**: arsip otomatis transaksi >3 bulan (simpan ke `kasir/arsip`, dikecualikan dari diff sinkron supaya tidak terhapus di cloud), atau pindah ke IndexedDB.
 - Opsional: batas pergantian hari bisnis (misal jam 04:00).

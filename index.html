@@ -256,8 +256,15 @@ else if(S.dataV!==DATA_V){const n=sample(),img={};S.menu.forEach(m=>{if(m.img)im
   S.menu=n.menu.map(m=>img[m.name.toLowerCase()]?{...m,img:img[m.name.toLowerCase()]}:m);S.stock=n.stock;if(!S.settings.stations||!S.settings.stations.length)S.settings.stations=n.settings.stations;
   S.dataV=DATA_V;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.__upgraded=true}
 const famOfName=k=>famKey(k)||k;
-let saveFailAt=0;const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false;if(Date.now()-saveFailAt>6e4){saveFailAt=Date.now();try{toast('⚠ Penyimpanan tablet PENUH! Data tetap dikirim ke cloud. Kabari Rahmad.')}catch(_){}}}if(window.__syReady)syOnSave();return ok};
-const storeKB=()=>{try{return Math.round((localStorage.getItem(KEY)||'').length*2/1024)}catch(e){return 0}};
+let saveFailAt=0,saveFail=false,storeLen=0;const STORE_MAX=5e6;
+const save=()=>{let ok=true;S.rev=(+S.rev||0)+1;try{const j=JSON.stringify(S);storeLen=j.length;localStorage.setItem(KEY,j);if(saveFail){saveFail=false;storeBar()}}catch(e){ok=false;saveFail=true;try{storeBar()}catch(_){}if(Date.now()-saveFailAt>6e4){saveFailAt=Date.now();try{toast('⚠ Penyimpanan tablet PENUH! Data tetap dikirim ke cloud. Kabari Rahmad.')}catch(_){}}}if(window.__syReady)syOnSave();try{storeBar()}catch(_){}return ok};
+const storeKB=()=>{try{return Math.round((localStorage.getItem(KEY)||'').length/1024)}catch(e){return 0}};
+/* peringatan laci localStorage (±5 juta karakter per situs di WebView; Rahmad 15 Des: ±100-145 trx/hari -> penuh ±pertengahan Jan) */
+function storeBar(){if(!storeLen){try{storeLen=(localStorage.getItem(KEY)||'').length}catch(e){}}const pc=Math.round(storeLen/STORE_MAX*100);let el=document.getElementById('storeW');
+  const lvl=saveFail?2:pc>=90?2:pc>=70?1:0;if(!lvl){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='storeW';document.body.appendChild(el)}
+  el.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;'+(lvl===2?'background:#c62828;color:#fff':'background:#fde68a;color:#5b4200');
+  el.textContent=saveFail?'⚠ Penyimpanan tablet PENUH — jangan tutup aplikasi, kabari Rahmad':'⚠ Penyimpanan tablet '+pc+'% terisi — kabari Rahmad'}
 if((S.imgV||0)<9){const fams={};S.stock.forEach(x=>{const m=String(x.name).match(/^(ayam|taliwang)\s+(paha|dada)$/i);if(m){const f=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();(fams[f]=fams[f]||[]).push(x)}});
   for(const f in fams){const L=fams[f],keep=L[0],map={},NM=L.map(x=>x.name);L.forEach(x=>map[x.id]=keep.id);keep.qty=L.reduce((a,x)=>a+(+x.qty||0),0);keep.min=L.reduce((a,x)=>a+(+x.min||0),0);keep.name=f;S.stock=S.stock.filter(x=>x===keep||!L.includes(x));
     const remap=u=>{if(!u)return u;const o={};for(const k in u){const t=map[k]||k;o[t]=(o[t]||0)+u[k]}return o};
@@ -939,7 +946,7 @@ function vRekap(){const r=rk();return `<section class="band" style="padding-top:
   <div><h3>Per kasir</h3>${r.ks.length?`<table class="tbl"><thead><tr><th>Kasir</th><th class="r">Transaksi</th><th class="r">Rp</th></tr></thead><tbody>${r.ks.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.n}</td><td class="r">${num(o.r)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div></div>
   ${(()=>{const L=closeOf(rekapDate);return `<h3>Selisih hitung sisa (tutup toko)</h3>${L?closeTable(L):'<p class="mut">Belum diisi. Isi lewat tombol <b>Sisa hari ini</b> di tab Stok waktu tutup.</p>'}`})()}
   <h3>Daftar transaksi</h3>${r.T.length?`<table class="tbl stack"><thead><tr><th>No</th><th>Jam</th><th>Kasir</th><th>Jenis</th><th>Bayar</th><th class="r">Total (Rp)</th><th>Aksi</th></tr></thead><tbody>${r.T.map(t=>`<tr class="${t.void?'void':''}"><td>${t.no}</td><td>${hm(t.time).slice(6)}</td><td>${esc(t.kasir)}</td><td>${esc(tl(t.type))}</td><td>${esc(t.pay)}</td><td class="r">${num(t.total)}${t.void?' (batal)':''}</td><td class="acts"><button class="btn ghost" data-act="view" data-v="${t.id}">Lihat</button>${t.void?'':`<button class="btn ${voidAsk===t.id?'red':'ghost'}" data-act="void" data-v="${t.id}">${voidAsk===t.id?'Yakin batalkan?':'Batalkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada transaksi di tanggal ini.</p>'}</section>`}
-function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''} · data di perangkat ${(storeKB()/1024).toFixed(1).replace('.',',')} MB</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
+function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''} · data di perangkat ${(storeKB()/1024).toFixed(1).replace('.',',')} MB dari ±5 MB (${Math.round(storeKB()*1024/STORE_MAX*100)}%)</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
   <div class="form"><label>Nama warung<input class="in" data-f="set" data-k="name" value="${esc(st.name)}"></label>
   <label>Alamat di struk<textarea class="in" rows="3" data-f="set" data-k="addr">${esc(st.addr)}</textarea></label>
   <label>Pesan bawah struk<input class="in" data-f="set" data-k="footer" value="${esc(st.footer)}"></label>
@@ -1301,8 +1308,8 @@ document.addEventListener('pointerup',swEnd);document.addEventListener('pointerc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261212-1703';
+setTimeout(()=>{try{storeBar()}catch(e){}},1500);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const APP_V='20261215-0042';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1340,6 +1347,8 @@ async function syBoot(){syStop();fbDb=firebase.database();GS.on=false;setTimeout
   const ci=fbDb.ref('.info/connected');ci.on('value',s=>{syConn=!!s.val();syStatus()});syRefs.push(ci);
   try{if(SY.role==='utama'){syStatus('cek data cloud…');const snap=await R('data').once('value'),rf=syTreeFlat(snap.val()),has=!!rf['k/menu'];
       if(has&&!SY.init){const m=(await R('meta').once('value')).val()||{};syAsk={rf,by:m.by||'perangkat lain',at:m.at||0,ntx:Object.keys(rf).filter(p=>p.startsWith('c/tx/')&&!p.endsWith('/_')).length};syState='ask';syStatus('pilih data');tab='set';render();return}
+      /* pengaman (Rahmad 15 Des): kalau simpan lokal pernah gagal (penyimpanan penuh), data tablet tertinggal dari cloud -> ambil cloud, JANGAN timpa cloud dengan data lama */
+      if(has&&SY.init){let cr=0;try{cr=+JSON.parse(rf['k/rev']||'0')||0}catch(e){}if(cr>(+S.rev||0)){const R0=syUnflat(rf);S={...S,...R0};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saveFail=true}setTimeout(()=>{try{toast('☁ Data tablet tertinggal dari cloud — data cloud dipakai, tidak ada yang hilang');render();storeBar()}catch(_){}},300)}}
       syLast=has?rf:{};SY.init=true;sySave();syGoMaster()}
     else{syState='on';syRemote={};syGotData=false;['k','c/tx','c/pre','c/costs','m/prod'].forEach(p=>{const r=R('data/'+p),pre=p+'/';const on=sn=>{syRemote[pre+sn.key]=sn.val();syGotData=true;syRebuildSoon()};r.on('child_added',on);r.on('child_changed',on);r.on('child_removed',sn=>{delete syRemote[pre+sn.key];syRebuildSoon()});syRefs.push(r)});
       const ib=R('inbox');ib.on('child_removed',sn=>{if(syPend[sn.key]){delete syPend[sn.key];syRebuildSoon()}});syRefs.push(ib);
@@ -1370,7 +1379,7 @@ function syDiff(rA,lA){const R=new Map((rA||[]).map(x=>[x.id,x])),L=new Map((lA|
   for(const [id,l] of L){const r=R.get(id);if(!r){ops.push({id,nw:l});continue}const set={},del=[];for(const k in l)if(J(l[k])!==J(r[k]))set[k]=l[k];for(const k in r)if(!(k in l))del.push(k);if(Object.keys(set).length||del.length)ops.push({id,set,del})}
   for(const id of R.keys())if(!L.has(id))ops.push({id,rm:true});return ops}
 const SY_GSKIP=new Set(['pre','prod','dataV','lastSave','imgV']);
-const syBaseOf=s=>JSON.stringify(SY.edit?Object.fromEntries(Object.entries(s).filter(([k])=>!['dataV','lastSave'].includes(k))):{pre:s.pre||[],prod:s.prod||{}});
+const syBaseOf=s=>JSON.stringify(SY.edit?Object.fromEntries(Object.entries(s).filter(([k])=>!['dataV','lastSave','rev'].includes(k))):{pre:s.pre||[],prod:s.prod||{}});
 function syDiffK(rA,lA,kf){const R=new Map((rA||[]).map(x=>[x[kf],x])),L=new Map((lA||[]).map(x=>[x[kf],x])),ops=[],J=JSON.stringify,li=[...L.keys()];
   for(const [id,l] of L){const r=R.get(id);if(!r){ops.push({id,nw:l,front:li.indexOf(id)===0&&L.size>1});continue}const set={},del=[];for(const k in l)if(J(l[k])!==J(r[k]))set[k]=l[k];for(const k in r)if(!(k in l))del.push(k);if(Object.keys(set).length||del.length)ops.push({id,set,del,_r:r})}
   for(const id of R.keys())if(!L.has(id))ops.push({id,rm:true});return ops}

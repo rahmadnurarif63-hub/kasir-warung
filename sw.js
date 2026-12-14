@@ -26,6 +26,8 @@ self.addEventListener('fetch', e => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }
+        // server error (GitHub bermasalah) -> pakai salinan di tablet kalau ada
+        if (res.status >= 500) return caches.match(req).then(r => r || res);
         return res;
       })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
