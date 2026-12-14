@@ -189,6 +189,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .pre .btn:not(.red),.pcard .btn:not(.red),.cekr .btn:not(.red){background:#f2ede6;color:#1d1916;border-color:#d9d0c4}.pre .btn.dpb{background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800}
 .pre .btn.pdelc{background:#b91c1c!important;color:#fff!important;border-color:#b91c1c!important}.pre .btn.red{background:#d23a26;color:#fff;border-color:#d23a26}
 @media(max-width:1000px){.pya{grid-template-columns:1fr 1fr}.pya .pay{grid-column:1/-1}}
+.pfpay{margin-top:10px;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="top">
@@ -204,7 +205,7 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 </header>
 <div id="alert"></div>
 <main id="view"></main>
-<p class="sample">Menu, harga, dan stok di sini masih contoh. Ganti di tab Pengaturan dan Stok. Data tersimpan di perangkat ini saja (versi prototipe).</p>
+
 <div id="dlg" class="dlg" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script>
@@ -720,6 +721,23 @@ function cekQueue(SC){const X=SC._new,A=Object.values(SC).sort((a,b)=>a.st-b.st)
 function cekDetail(r){return `<details class="cekd"><summary>Lihat hitungan per jam</summary>${cekTable(r)}<p class="mut small">"Matang" = stok matang sekarang + kloter yang belum matang sesuai jamnya. "Perkiraan jualan biasa" = ±${r.s.rate}/jam dari sekarang sampai jam itu. Waktu siap dihitung ±30 menit per 50 porsi, +20 menit kalau jam makan siang.</p></details>`}
 function cekHTML(k,q,time){const r=cekSanggup(k,q,time);
   return `<div class="cekr ${r.ok?'ok':'no'}"><b class="cekh">${r.ok?`&#10003; SANGGUP: ${q} porsi ${esc(k)} jam ${esc(time)}`:`&#9888; BELUM SANGGUP: ${q} porsi ${esc(k)} jam ${esc(time)}`}</b>${cekStory(k,q,time,r)}${cekDetail(r)}</div>`}
+let pfK='none',pfM='Tunai';
+const pfCan=()=>!syMon()||!!SY.edit;
+function pfCartTotal(){const sub=C.lines.reduce((a,l)=>a+l.price*l.qty,0);return sub+(S.settings.taxOn?Math.round(sub*(+S.settings.tax||0)/100):0)}
+function pfPayHTML(E){if(E){const st=preState(E);return `<div class="pfpay"><b>Pembayaran:</b> ${esc(st.t)} <span class="mut small">&middot; tambah DP / pelunasan lewat tombol <b>DP / Bayar</b> di kartu pre-order</span></div>`}
+  if(!pfCan())return `<div class="pfpay mut small">Pembayaran pre-order dicatat dari tablet kasir (tombol <b>DP / Bayar</b>).</div>`;
+  pfK='none';pfM='Tunai';const tt=pfCartTotal();
+  return `<div class="pfpay"><h3 style="margin:0 0 6px">Pembayaran <span class="mut small">(total ${rp(tt)})</span></h3>
+  <div class="seg" id="pfK">${[['none','Belum bayar'],['dp','DP'],['lunas','Lunas']].map(([k,t])=>`<button class="${k==='none'?'on':''}" data-act="pfk" data-v="${k}">${t}</button>`).join('')}</div>
+  <div id="pfX" hidden style="margin-top:8px"><div class="form"><label id="pfAL">Nominal DP (Rp)<input class="in" id="pfA" inputmode="numeric" placeholder="misal: 500000"></label><label>Keterangan (rekening / no. ref, opsional)<input class="in" id="pfR" placeholder="misal: BRI a.n. Rahmad"></label></div>
+  <div class="seg pays" id="pfMs" style="margin-top:8px">${PAYS.map(x=>`<button class="${x==='Tunai'?'on':''}" data-act="pfm" data-v="${x}">${x}</button>`).join('')}</div>
+  <p class="mut small" id="pfH"></p></div></div>`}
+function pfUpd(){const x=$('#pfX');if(!x)return;document.querySelectorAll('#pfK button').forEach(b=>b.classList.toggle('on',b.dataset.v===pfK));document.querySelectorAll('#pfMs button').forEach(b=>b.classList.toggle('on',b.dataset.v===pfM));
+  x.hidden=pfK==='none';const al=$('#pfAL');if(al)al.hidden=pfK!=='dp';
+  $('#pfH').innerHTML=(pfK==='lunas'?'Lunas '+rp(pfCartTotal())+'. ':'')+(pfM==='Tunai'?'DP/bayar tunai <b>disimpan terpisah</b> dan baru masuk hitungan kas di hari pesanan diambil.':'Transfer/QRIS/e-wallet masuk hitungan uang masuk <b>hari ini</b> (hari uangnya diterima).')}
+function pfRead(){if(!$('#pfX')||pfK==='none')return {ok:true,pay:null};const tt=pfCartTotal();let a=pfK==='lunas'?tt:(+digits($('#pfA').value)||0);
+  if(pfK==='dp'){if(!a){toast('Isi nominal DP');return {ok:false}}if(a>tt){toast('Nominal DP melebihi total '+rp(tt));return {ok:false}}}
+  return {ok:true,pay:{id:'pp'+uid(),at:new Date().toISOString(),amount:a,method:pfM||'Tunai',ref:String($('#pfR').value).trim(),kind:a>=tt?'Lunas':'DP',by:S.settings.kasir[kasirIx]||'Kasir'}}}
 function showPreForm(){if(!C.lines.length){toast('Masukkan menu pesanannya dulu');return}const E=C.preEditId&&(S.pre||[]).find(x=>x.id===C.preEditId),d=E?E.date:dkey(Date.now()+864e5);
   $('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:520px"><div class="bh"><h2>${E?'Ubah pre-order':'Simpan sebagai pre-order'}</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div>
   <p class="mut">${C.lines.reduce((a,l)=>a+l.qty,0)} porsi: ${C.lines.map(l=>l.qty+'x '+esc(l.name)).join(', ')}</p>
@@ -727,12 +745,14 @@ function showPreForm(){if(!C.lines.length){toast('Masukkan menu pesanannya dulu'
   <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="pA" ${E&&E.antar?'checked':''}> &#128757; Diantar &middot; lama perjalanan <input class="in xs r" id="pAm" inputmode="numeric" value="${E&&E.antar?E.antar:30}" style="width:70px;display:inline-block"> menit <span class="mut small">(dapur harus selesai sebelum berangkat)</span></label>
   <label>Nama pemesan<input class="in" id="pC" value="${esc(E?E.cust:C.cust)}" placeholder="misal: Bu Ani kantor camat"></label><label>No. WA<input class="in" id="pW" inputmode="tel" placeholder="08xx" value="${esc(E?E.wa||'':'')}"></label>
   <label>Catatan<input class="in" id="pN" placeholder="misal: dibungkus kotak, sambal dipisah" value="${esc(E?E.note||'':'')}"></label></div>
+  ${pfPayHTML(E)}
   <div style="margin-top:8px"><button class="btn ghost" data-act="pcek">Cek sanggup pesanan ini</button><div id="pCek"></div></div>
   <div class="acts rva" style="margin-top:12px"><button class="btn ghost" data-act="close">Batal</button><button class="btn red" data-act="psave">${E?'Simpan perubahan':'Simpan pre-order'}</button></div></div>`;$('#dlg').hidden=false}
 function savePre(){const c=String($('#pC').value).trim(),d=$('#pD').value,t=$('#pT').value;if(!c){toast('Isi nama pemesan');return}if(!d||!t){toast('Isi tanggal dan jam ambil');return}
   S.pre=S.pre||[];const E=C.preEditId&&S.pre.find(x=>x.id===C.preEditId);if(E){const ch=E.time!==t||E.date!==d;const an=$('#pA')&&$('#pA').checked?Math.max(5,+digits($('#pAm').value)||40):0;if((E.antar||0)!==an)E.printed=false;Object.assign(E,{antar:an,date:d,time:t,cust:c,wa:String($('#pW').value).trim(),note:String($('#pN').value).trim(),type:C.type==='Makan di sini'?'Bungkus':C.type,lines:JSON.parse(JSON.stringify(C.lines.map(l=>({...l,done:0})))),edited:new Date().toISOString()});if(ch){E.printed=false;E.warned=false}C=newCart();save();$('#dlg').hidden=true;preDate=d===dkey()?null:d;tab='pre';render();toast('Pre-order '+c+' diperbarui'+(E.printed?'. Tiket lama sudah di dapur, tekan Cetak ulang kalau perlu':''));return}
-  S.pre.push({id:'po'+Date.now().toString(36)+uid(),antar:$('#pA')&&$('#pA').checked?Math.max(5,+digits($('#pAm').value)||40):0,date:d,time:t,cust:c,wa:String($('#pW').value).trim(),note:String($('#pN').value).trim(),type:C.type==='Makan di sini'?'Bungkus':C.type,lines:JSON.parse(JSON.stringify(C.lines.map(l=>({...l,done:0})))),status:'baru',created:new Date().toISOString()});
-  C=newCart();save();$('#dlg').hidden=true;preDate=d;tab='pre';render();toast('Pre-order '+c+' tersimpan untuk '+d+' jam '+t)}
+  const PF=pfRead();if(!PF.ok)return;
+  S.pre.push({...(PF.pay?{pays:[PF.pay]}:{}),id:'po'+Date.now().toString(36)+uid(),antar:$('#pA')&&$('#pA').checked?Math.max(5,+digits($('#pAm').value)||40):0,date:d,time:t,cust:c,wa:String($('#pW').value).trim(),note:String($('#pN').value).trim(),type:C.type==='Makan di sini'?'Bungkus':C.type,lines:JSON.parse(JSON.stringify(C.lines.map(l=>({...l,done:0})))),status:'baru',created:new Date().toISOString()});
+  C=newCart();save();$('#dlg').hidden=true;preDate=d;tab='pre';render();toast('Pre-order '+c+' tersimpan untuk '+d+' jam '+t+(PF.pay?' · '+PF.pay.kind+' '+PF.pay.method+' '+rp(PF.pay.amount)+' dicatat':''));if(PF.pay)showPrePay(S.pre[S.pre.length-1].id)}
 function payPre(id){const p=(S.pre||[]).find(x=>x.id===id);if(!p)return;if(C.lines.length||C.billId){toast('Selesaikan atau kosongkan pesanan di kasir dulu');return}
   C={...newCart(),pre:p.id,cust:p.cust+(p.time?' (PO '+p.time+')':''),type:p.type||'Bungkus',lines:JSON.parse(JSON.stringify(p.lines)).map(l=>({...l,done:p.printed?l.qty:0}))};tab='kasir';render();toast('Pre-order dimuat di kasir. Tekan Bayar.')}
 
@@ -1166,6 +1186,8 @@ function clickAct(a,v){
   case 'preform':if(!C.lines.length&&!C.preEditId){C.preMode=!C.preMode;render();if(C.preMode)toast('Mode pre-order: pilih menunya, stok habis tetap bisa dipilih');break}showPreForm();break;
   case 'premodeoff':C.preMode=false;C.lines=[];render();break;
   case 'psave':savePre();break;
+  case 'pfk':pfK=v;pfUpd();if(v==='dp'&&$('#pfA'))$('#pfA').focus();break;
+  case 'pfm':pfM=v;pfUpd();break;
   case 'pretoday':preDate=null;cekRes=null;render();break;
   case 'kfin':{S.kfin=S.kfin||{};const d=dkey(),o=S.kfin[d]=S.kfin[d]||{};o[v]=!o[v];for(const k in S.kfin)if(k<dkey(new Date(Date.now()-7*864e5)))delete S.kfin[k];save();render();toast(o[v]?'Masak '+v+' hari ini ditandai selesai':'Tanda selesai masak '+v+' dibatalkan');break}
   case 'badd':{const q=+digits($('#bQ').value),t=$('#bT').value;if(!q||!t){toast('Isi jam dan jumlah kloter');return}{const fk=famOf($('#bG').value),kd=(S.kfin||{})[dkey()];if(kd&&kd[fk])delete kd[fk]}prodToday(dkey()).push({id:'k'+uid(),time:t,grp:$('#bG').value,qty:q,done:false,...($('#bP').value?{po:$('#bP').value}:{})});save();render();break}
@@ -1323,7 +1345,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261215-0120';
+const APP_V='20261215-0410';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
