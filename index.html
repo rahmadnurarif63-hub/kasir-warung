@@ -216,7 +216,7 @@ const TRAIN_AT='';
  const show=()=>{const b=document.createElement('div');b.className='trainbar';b.innerHTML='&#127891; MODE LATIHAN &middot; jam dimulai '+TRAIN_AT+' &middot; data di sini bukan data warung <button onclick="__trainReset()">Ulang ke '+TRAIN_AT+'</button><button data-act="trOnlMenu">&#128718; Coba pesanan online</button>';document.body.prepend(b)};
  if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();
 </script>
-<script>
+<script type="text/x-kasir" id="mainjs">
 {
 const Date=window.__TrainDate||window.Date;
 const $=s=>document.querySelector(s);
@@ -251,17 +251,28 @@ function sample(){return{
     {id:'m43',st:'st3',name:'Air Hangat',hpp:500,cat:'Minuman',price:1000,uses:{}}],
   tx:[],seq:{d:'',n:0},dataV:DATA_V}}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+/* IndexedDB lebih baru (laci localStorage penuh) -> pakai salinan IndexedDB */
+try{const I=window.__IDB;if(I&&I.j&&(+I.rev||0)>((S&&+S.rev)||0)){const T=JSON.parse(I.j);if(T&&Array.isArray(T.menu)&&Array.isArray(T.stock)){S=T;window.__fromIDB=true}}}catch(e){}
 if(!S||!Array.isArray(S.menu)||!Array.isArray(S.stock))S=sample();
 else if(S.dataV!==DATA_V){const n=sample(),img={};S.menu.forEach(m=>{if(m.img)img[m.name.toLowerCase()]=m.img});
   S.menu=n.menu.map(m=>img[m.name.toLowerCase()]?{...m,img:img[m.name.toLowerCase()]}:m);S.stock=n.stock;if(!S.settings.stations||!S.settings.stations.length)S.settings.stations=n.settings.stations;
   S.dataV=DATA_V;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.__upgraded=true}
 const famOfName=k=>famKey(k)||k;
 let saveFailAt=0,saveFail=false,storeLen=0;const STORE_MAX=5e6;
-const save=()=>{let ok=true;S.rev=(+S.rev||0)+1;try{const j=JSON.stringify(S);storeLen=j.length;localStorage.setItem(KEY,j);if(saveFail){saveFail=false;storeBar()}}catch(e){ok=false;saveFail=true;try{storeBar()}catch(_){}if(Date.now()-saveFailAt>6e4){saveFailAt=Date.now();try{toast('⚠ Penyimpanan tablet PENUH! Data tetap dikirim ke cloud. Kabari Rahmad.')}catch(_){}}}if(window.__syReady)syOnSave();try{storeBar()}catch(_){}return ok};
+/* simpan juga ke IndexedDB (lemari besar), antre 1-1 supaya yang terakhir yang tersimpan */
+const IDBS={ok:null,at:0,err:'',errAt:0,len:0,busy:false,next:null};
+function idbSave(j,rev){if(!window.__IDBDB){if(!IDBS.err)IDBS.err=window.__IDBERR||'IndexedDB tidak tersedia';IDBS.ok=false;return}IDBS.next={j,rev};if(IDBS.busy)return;idbFlush()}
+function idbFlush(){const x=IDBS.next;if(!x)return;IDBS.next=null;IDBS.busy=true;const fin=(ok,e)=>{IDBS.busy=false;if(ok){IDBS.ok=true;IDBS.at=Date.now();IDBS.len=x.j.length;IDBS.err=''}else{IDBS.ok=false;IDBS.err=e||'gagal tulis';IDBS.errAt=Date.now()}try{storeBar();storeRep()}catch(_){}if(IDBS.next)idbFlush()};
+  try{const tr=window.__IDBDB.transaction('kv','readwrite');tr.objectStore('kv').put({rev:x.rev,j:x.j,at:Date.now()},KEY);tr.oncomplete=()=>fin(true);tr.onerror=()=>fin(false,'tulis: '+((tr.error&&tr.error.name)||'error'));tr.onabort=()=>fin(false,'tulis dibatalkan: '+((tr.error&&tr.error.name)||''))}catch(e){fin(false,'tulis: '+e.name)}}
+const idbGood=()=>IDBS.ok===true&&Date.now()-IDBS.at<36e5;
+const save=()=>{let ok=true;S.rev=(+S.rev||0)+1;let j='';try{j=JSON.stringify(S)}catch(e){}if(j)idbSave(j,S.rev);try{storeLen=j.length;localStorage.setItem(KEY,j);if(saveFail){saveFail=false;storeBar()}}catch(e){ok=false;saveFail=true;try{storeBar()}catch(_){}if(Date.now()-saveFailAt>6e4&&!idbGood()){saveFailAt=Date.now();try{toast('⚠ Penyimpanan tablet PENUH! Data tetap dikirim ke cloud. Kabari Rahmad.')}catch(_){}}}if(window.__syReady)syOnSave();try{storeBar()}catch(_){}return ok};
 const storeKB=()=>{try{return Math.round((localStorage.getItem(KEY)||'').length/1024)}catch(e){return 0}};
 /* peringatan laci localStorage (±5 juta karakter per situs di WebView; Rahmad 15 Des: ±100-145 trx/hari -> penuh ±pertengahan Jan) */
+/* info penyimpanan ke cloud (kasir/store/<perangkat>) supaya bisa dicek dari laptop; hanya membaca & melapor */
+let storeRepAt=0,storeRepK='';function storeRep(force){try{if(!window.__syReady||!fbDb||!SY||!SY.dev)return;const o={name:SY.name||'',role:SY.role||'',ls:storeLen,lsPct:Math.round(storeLen/STORE_MAX*100),lsFail:saveFail,idb:IDBS.ok,idbLen:IDBS.len,idbAt:IDBS.at,idbErr:IDBS.err||'',rev:+S.rev||0,fromIDB:!!window.__fromIDB,v:APP_V};
+  const k=[o.lsFail,o.idb,o.idbErr,o.lsPct].join('|');if(!force&&k===storeRepK&&Date.now()-storeRepAt<6e5)return;storeRepK=k;storeRepAt=Date.now();o.at=Date.now();fbDb.ref(SYROOT+'/store').update({[SY.dev]:o}).catch(()=>{})}catch(e){}}
 function storeBar(){if(!storeLen){try{storeLen=(localStorage.getItem(KEY)||'').length}catch(e){}}const pc=Math.round(storeLen/STORE_MAX*100);let el=document.getElementById('storeW');
-  const lvl=saveFail?2:pc>=90?2:pc>=70?1:0;if(!lvl){if(el)el.remove();return}
+  const lvl=idbGood()?0:saveFail?2:pc>=90?2:pc>=70?1:0;if(!lvl){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='storeW';document.body.appendChild(el)}
   el.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;'+(lvl===2?'background:#c62828;color:#fff':'background:#fde68a;color:#5b4200');
   el.textContent=saveFail?'⚠ Penyimpanan tablet PENUH — jangan tutup aplikasi, kabari Rahmad':'⚠ Penyimpanan tablet '+pc+'% terisi — kabari Rahmad'}
@@ -946,7 +957,7 @@ function vRekap(){const r=rk();return `<section class="band" style="padding-top:
   <div><h3>Per kasir</h3>${r.ks.length?`<table class="tbl"><thead><tr><th>Kasir</th><th class="r">Transaksi</th><th class="r">Rp</th></tr></thead><tbody>${r.ks.map(([n,o])=>`<tr><td>${esc(n)}</td><td class="r">${o.n}</td><td class="r">${num(o.r)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada penjualan.</p>'}</div></div>
   ${(()=>{const L=closeOf(rekapDate);return `<h3>Selisih hitung sisa (tutup toko)</h3>${L?closeTable(L):'<p class="mut">Belum diisi. Isi lewat tombol <b>Sisa hari ini</b> di tab Stok waktu tutup.</p>'}`})()}
   <h3>Daftar transaksi</h3>${r.T.length?`<table class="tbl stack"><thead><tr><th>No</th><th>Jam</th><th>Kasir</th><th>Jenis</th><th>Bayar</th><th class="r">Total (Rp)</th><th>Aksi</th></tr></thead><tbody>${r.T.map(t=>`<tr class="${t.void?'void':''}"><td>${t.no}</td><td>${hm(t.time).slice(6)}</td><td>${esc(t.kasir)}</td><td>${esc(tl(t.type))}</td><td>${esc(t.pay)}</td><td class="r">${num(t.total)}${t.void?' (batal)':''}</td><td class="acts"><button class="btn ghost" data-act="view" data-v="${t.id}">Lihat</button>${t.void?'':`<button class="btn ${voidAsk===t.id?'red':'ghost'}" data-act="void" data-v="${t.id}">${voidAsk===t.id?'Yakin batalkan?':'Batalkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Belum ada transaksi di tanggal ini.</p>'}</section>`}
-function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''} · data di perangkat ${(storeKB()/1024).toFixed(1).replace('.',',')} MB dari ±5 MB (${Math.round(storeKB()*1024/STORE_MAX*100)}%)</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
+function vSet(){const st=S.settings;return `<section class="band"><h2>Pengaturan <small class="mut small">versi ${typeof APP_V!=='undefined'?APP_V:''} · ${saveFail&&idbGood()?`data ${(storeLen/1048576).toFixed(1).replace('.',',')} MB di IndexedDB ✓ (laci lama ±5 MB penuh, tidak masalah)`:`data di perangkat ${(storeKB()/1024).toFixed(1).replace('.',',')} MB dari ±5 MB (${Math.round(storeKB()*1024/STORE_MAX*100)}%) · ${IDBS.ok?'cadangan IndexedDB ✓':IDBS.ok===false?'IndexedDB ✗':'IndexedDB …'}`}</small></h2>${window.__syReady?syHTML()+onlHTML()+gsHTML():''}
   <div class="form"><label>Nama warung<input class="in" data-f="set" data-k="name" value="${esc(st.name)}"></label>
   <label>Alamat di struk<textarea class="in" rows="3" data-f="set" data-k="addr">${esc(st.addr)}</textarea></label>
   <label>Pesan bawah struk<input class="in" data-f="set" data-k="footer" value="${esc(st.footer)}"></label>
@@ -1308,8 +1319,11 @@ document.addEventListener('pointerup',swEnd);document.addEventListener('pointerc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})+' · '+p2(d.getHours())+':'+p2(d.getMinutes())};
 tick();const clk=setInterval(tick,30000);
-setTimeout(()=>{try{storeBar()}catch(e){}},1500);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261215-0042';
+setTimeout(()=>{try{storeBar()}catch(e){}},1500);
+/* salinan awal ke IndexedDB kalau belum ada / lebih lama */
+setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
+setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const APP_V='20261215-0120';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1348,7 +1362,7 @@ async function syBoot(){syStop();fbDb=firebase.database();GS.on=false;setTimeout
   try{if(SY.role==='utama'){syStatus('cek data cloud…');const snap=await R('data').once('value'),rf=syTreeFlat(snap.val()),has=!!rf['k/menu'];
       if(has&&!SY.init){const m=(await R('meta').once('value')).val()||{};syAsk={rf,by:m.by||'perangkat lain',at:m.at||0,ntx:Object.keys(rf).filter(p=>p.startsWith('c/tx/')&&!p.endsWith('/_')).length};syState='ask';syStatus('pilih data');tab='set';render();return}
       /* pengaman (Rahmad 15 Des): kalau simpan lokal pernah gagal (penyimpanan penuh), data tablet tertinggal dari cloud -> ambil cloud, JANGAN timpa cloud dengan data lama */
-      if(has&&SY.init){let cr=0;try{cr=+JSON.parse(rf['k/rev']||'0')||0}catch(e){}if(cr>(+S.rev||0)){const R0=syUnflat(rf);S={...S,...R0};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saveFail=true}setTimeout(()=>{try{toast('☁ Data tablet tertinggal dari cloud — data cloud dipakai, tidak ada yang hilang');render();storeBar()}catch(_){}},300)}}
+      if(has&&SY.init){let cr=0;try{cr=+JSON.parse(rf['k/rev']||'0')||0}catch(e){}if(cr>(+S.rev||0)){const R0=syUnflat(rf);S={...S,...R0};try{idbSave(JSON.stringify(S),+S.rev||0)}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){saveFail=true}setTimeout(()=>{try{toast('☁ Data tablet tertinggal dari cloud — data cloud dipakai, tidak ada yang hilang');render();storeBar()}catch(_){}},300)}}
       syLast=has?rf:{};SY.init=true;sySave();syGoMaster()}
     else{syState='on';syRemote={};syGotData=false;['k','c/tx','c/pre','c/costs','m/prod'].forEach(p=>{const r=R('data/'+p),pre=p+'/';const on=sn=>{syRemote[pre+sn.key]=sn.val();syGotData=true;syRebuildSoon()};r.on('child_added',on);r.on('child_changed',on);r.on('child_removed',sn=>{delete syRemote[pre+sn.key];syRebuildSoon()});syRefs.push(r)});
       const ib=R('inbox');ib.on('child_removed',sn=>{if(syPend[sn.key]){delete syPend[sn.key];syRebuildSoon()}});syRefs.push(ib);
@@ -1357,7 +1371,7 @@ async function syBoot(){syStop();fbDb=firebase.database();GS.on=false;setTimeout
 function syGoMaster(){const R=n=>fbDb.ref(SYROOT+'/'+n);syState='on';R('meta').update({master:SY.dev,masterName:SY.name||'Tablet',at:Date.now(),by:SY.name||'Tablet'});
   const mm=R('meta/master');mm.on('value',s=>{const v=s.val();if(v&&v!==SY.dev&&SY.role==='utama'){SY.role='pantau';sySave();toast('☁ Perangkat lain jadi kasir utama. Perangkat ini sekarang mode pantau.');syBoot()}});syRefs.push(mm);
   const ib=R('inbox');ib.on('child_added',sn=>{let o=null;try{o=JSON.parse(sn.val())}catch(e){}if(!o){sn.ref.remove();return}if(SY.role!=='utama'||!o)return;try{syApplyOp(S,o,true)}catch(e){}save();sn.ref.remove();syInToast(o);syRender()});syRefs.push(ib);
-  syStatus();syPush();onlStart()}
+  syStatus();syPush();onlStart();setTimeout(()=>storeRep(true),3000)}
 let syInT=null,syInN=0,syInFrom='';function syInToast(o){syInN++;syInFrom=o.from||'HP';clearTimeout(syInT);syInT=setTimeout(()=>{toast('☁ '+syInN+' perubahan dari '+syInFrom+' diterapkan');syInN=0},600)}
 function syApplyOp(s,o,master){if(o.t==='pre'){s.pre=s.pre||[];const i=s.pre.findIndex(x=>x.id===o.id);
     if(o.rm){if(i>=0&&!(master&&(s.pre[i].pays||[]).length&&!s.pre[i].hidden))s.pre.splice(i,1)}
@@ -1421,7 +1435,7 @@ async function syAct(a,v){
     catch(err){syBusy=false;SY.role=null;sySave();const c=err.code||'';syMsg=/wrong-password|invalid-credential|user-not-found|invalid-email/.test(c)?'Email atau password salah':/network/.test(c)?'Tidak ada internet':(err.message||c);render();toast(syMsg)}}
   else if(a==='sylogout'){try{await firebase.auth().signOut()}catch(e){}syStop();SY.role=null;SY.init=false;sySave();syLast={};syPend={};syAsk=null;render();toast('Keluar dari sinkron. Data di perangkat ini tetap ada.')}
   else if(a==='syrole'){SY.role=v;if(v==='utama')SY.init=false;sySave();syAsk=null;await syBoot();render()}
-  else if(a==='syuse'){if(!syAsk)return;const A=syAsk;syAsk=null;if(v==='cloud'){const R=syUnflat(A.rf);S={...S,...R};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}syLast=A.rf;SY.init=true;sySave();syGoMaster();render();toast(v==='cloud'?'Data cloud dipakai di perangkat ini':'Data perangkat ini dikirim ke cloud')}}
+  else if(a==='syuse'){if(!syAsk)return;const A=syAsk;syAsk=null;if(v==='cloud'){const R=syUnflat(A.rf);S={...S,...R};try{idbSave(JSON.stringify(S),+S.rev||0)}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}syLast=A.rf;SY.init=true;sySave();syGoMaster();render();toast(v==='cloud'?'Data cloud dipakai di perangkat ini':'Data perangkat ini dikirim ke cloud')}}
 /* ===== PESANAN ONLINE dari web warung (Firebase: pub/ = data publik, online/<id> = pesanan pelanggan, blk/<wa> = nomor diblokir) ===== */
 let onl={},onlOn=false,onlPubLast={},onlBeepT=0;
 const onlSet=()=>{const st=S.settings;if(st.onlOn===undefined)st.onlOn=true;if(!st.onlMin)st.onlMin=150000;return st};
@@ -1600,6 +1614,15 @@ function hemRepair(){const hm=S.menu.find(m=>m.id==='m50'||/hemat/i.test(m.name)
 hemRepair();
 render();if(window.__upgraded)toast('Menu, harga, dan stok diperbarui ke versi terbaru. Transaksi lama tetap aman.');
 }
+</script>
+<script>
+/* Pemuat (15 Des 2026, izin Rahmad): baca dulu salinan di IndexedDB (lemari besar di tablet), lalu jalankan kasir.
+   Kalau IndexedDB tidak ada / error / lambat (>1,5 dtk) kasir tetap jalan pakai localStorage seperti biasa. */
+(function(){const M=document.getElementById('mainjs');if(!M||M.type!=='text/x-kasir')return;let done=false;const run=()=>{if(done)return;done=true;const s=document.createElement('script');s.textContent=document.getElementById('mainjs').textContent;document.body.appendChild(s)};
+ setTimeout(run,1500);
+ try{const rq=indexedDB.open('kasirWarung',1);rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('kv')}catch(e){}};
+  rq.onsuccess=()=>{const db=rq.result;window.__IDBDB=db;try{const g=db.transaction('kv').objectStore('kv').get('kasirWarung.v1');g.onsuccess=()=>{window.__IDB=g.result||null;run()};g.onerror=()=>{window.__IDBERR='baca: '+((g.error&&g.error.name)||'error');run()}}catch(e){window.__IDBERR='baca: '+e.name;run()}};
+  rq.onerror=()=>{window.__IDBERR='buka: '+((rq.error&&rq.error.name)||'error');run()};rq.onblocked=()=>run()}catch(e){window.__IDBERR='tidak didukung: '+e.name;run()}})();
 </script>
 </body>
 </html>
