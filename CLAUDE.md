@@ -165,6 +165,11 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - **Info penyimpanan ke cloud** `kasir/store/<SY.dev>` (`storeRep`, update saat status berubah / tiap 10 mnt / 3 dtk setelah sinkron): {name, role, ls (karakter), lsPct, lsFail, idb, idbLen, idbAt, idbErr, rev, fromIDB, v, at}. Cek dari laptop: `fbDb.ref('kasir/store').once('value')`.
 - Tes: `/tmp/idbt.py` (12 cek: salinan IDB, laci penuh → IDB, data ±9,5 MB, buka ulang dari IDB, tanpa IndexedDB), `/tmp/full.py` (6 cek: cloud tidak tertimpa, info penyimpanan terkirim).
 
+## Pindah ke Firebase Hosting (mulai 21 Des 2026, tahap 1 dari 4)
+- Rencana disetujui Rahmad: (1) Firebase Hosting jalan barengan GitHub Pages → (2) laptop & link IG pindah ke `kasir-mas-tarjo.web.app` → (3) tablet pasang APK baru (perlu uninstall apk-1; WAJIB cek `rev` cloud = tablet di `kasir/store` + backup file dulu, lalu "Pakai data cloud") → (4) baru repo diprivat (Pages mati kalau tanpa GitHub Pro).
+- Kenapa tablet terakhir: APK apk-1 terkunci ke `server.url` github.io tanpa `allowNavigation` → redirect ke domain lain dibuka di Chrome (printer mati). localStorage/IndexedDB per-origin → di alamat baru data diambil dari cloud.
+- Tahap 1 (sudah): `firebase.json` (public `_site`, no-cache html/txt/js/json, gambar 1 jam), `.firebaserc` (kasir-mas-tarjo), `.github/workflows/hosting.yml`: push ke main → cek sintaks mainjs → salin HANYA index.html, version.txt, sw.js, pesan/ ke `_site` → deploy channel live. Butuh secret `FIREBASE_SERVICE_ACCOUNT` (JSON service account peran Firebase Hosting Admin); kalau kosong job dilewati dengan peringatan. Dites dengan emulator hosting (`--project demo-kasir`) + Playwright.
+
 ## Belum dikerjakan / rencana
 - **Batas penyimpanan tablet** (localStorage ±5 MB per origin di WebView). 8 Des 2026: data 733 rb karakter (≈1,4 MB; menu+foto 508 rb, transaksi ±813 karakter/trx, ±36 trx/hari) → perkiraan penuh dalam ±4–6 bulan. Sudah: `save()` tetap sinkron ke cloud walau simpan lokal gagal + toast peringatan, ukuran tampil di judul Pengaturan (`storeKB`). **Perlu**: arsip otomatis transaksi >3 bulan (simpan ke `kasir/arsip`, dikecualikan dari diff sinkron supaya tidak terhapus di cloud), atau pindah ke IndexedDB.
 - Opsional: batas pergantian hari bisnis (misal jam 04:00).

@@ -1,0 +1,66 @@
+name: Deploy ke Firebase Hosting
+
+# Tiap push ke main (kecuali bagian APK & catatan) → kasir-mas-tarjo.web.app ikut update.
+# GitHub Pages tetap jalan seperti biasa; tablet (APK apk-1) masih pakai link github.io.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'android-app/**'
+      - '.github/workflows/apk.yml'
+      - 'CLAUDE.md'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek kunci Firebase
+        id: cek
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "ada=0" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT belum diisi, deploy Firebase dilewati (GitHub Pages tetap jalan)."
+          else
+            echo "ada=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cek.outputs.ada == '1'
+
+      - name: Cek sintaks script kasir
+        if: steps.cek.outputs.ada == '1'
+        run: |
+          python3 - <<'PY'
+          import re
+          s = open('index.html', encoding='utf-8').read()
+          m = re.search(r'<script type="text/x-kasir" id="mainjs">(.*?)</script>', s, re.S)
+          open('/tmp/main.js', 'w', encoding='utf-8').write(m.group(1) if m else '')
+          PY
+          test -s /tmp/main.js && node --check /tmp/main.js
+
+      - name: Siapkan folder upload (_site, hanya file aplikasi)
+        if: steps.cek.outputs.ada == '1'
+        run: |
+          rm -rf _site && mkdir _site
+          cp index.html version.txt sw.js _site/
+          cp -r pesan _site/
+          ls -R _site | head -50
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.cek.outputs.ada == '1'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: kasir-mas-tarjo
+          channelId: live
