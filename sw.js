@@ -1,7 +1,7 @@
 // Simpan kasir di tablet supaya tetap bisa dibuka saat internet putus.
 // Selalu ambil versi terbaru langsung dari server (lewati cache browser);
 // kalau internet putus, pakai salinan terakhir.
-const CACHE = 'kasir-warung-v2';
+const CACHE = 'kasir-warung-v2'; // nama tetap supaya salinan lama tidak dibuang
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,12 @@ self.addEventListener('activate', e => {
   );
 });
 
+// Kasir (bukan web pesan/) boleh jatuh ke salinan index.html kalau halaman yang diminta belum pernah tersimpan.
+const isKasirPage = req => req.mode === 'navigate' && !new URL(req.url).pathname.includes('/pesan/');
+const fallback = (req, res) => caches.match(req, { ignoreSearch: req.mode === 'navigate' })
+  .then(r => r || (isKasirPage(req) ? caches.match('./index.html') : null))
+  .then(r => r || res || Response.error());
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
@@ -25,11 +31,11 @@ self.addEventListener('fetch', e => {
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
+          return res;
         }
-        // server error (GitHub bermasalah) -> pakai salinan di tablet kalau ada
-        if (res.status >= 500) return caches.match(req).then(r => r || res);
-        return res;
+        // Server menolak / bermasalah (404 situs belum ada, 429 kuota habis, 5xx) -> pakai salinan di tablet kalau ada.
+        return fallback(req, res);
       })
-      .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+      .catch(() => fallback(req, null))
   );
 });
