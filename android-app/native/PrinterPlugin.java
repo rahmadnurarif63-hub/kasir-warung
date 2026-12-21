@@ -1,6 +1,11 @@
 package id.warung.kasir;
 
 import android.Manifest;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
@@ -17,7 +22,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Method;
 import java.util.UUID;
 
@@ -26,10 +35,15 @@ import java.util.UUID;
  * Dipanggil dari halaman kasir lewat Capacitor.Plugins.Printer:
  *   list()                      -> { devices: [{ name, address }] }  (printer yang sudah di-pair)
  *   print({ address, data })    -> data = byte ESC/POS dalam base64
+ *   saveFile({ name, text })    -> simpan file backup ke folder Download/Kasir Mas Tarjo,
+ *                                  { path, bytes } (bytes dibaca ulang dari file untuk dicek)
  */
 @CapacitorPlugin(
     name = "Printer",
-    permissions = { @Permission(strings = { Manifest.permission.BLUETOOTH_CONNECT }, alias = "bt") }
+    permissions = {
+        @Permission(strings = { Manifest.permission.BLUETOOTH_CONNECT }, alias = "bt"),
+        @Permission(strings = { Manifest.permission.WRITE_EXTERNAL_STORAGE }, alias = "storage")
+    }
 )
 public class PrinterPlugin extends Plugin {
 
@@ -119,6 +133,75 @@ public class PrinterPlugin extends Plugin {
                         try { socket.close(); } catch (Exception ignored) { }
                     }
                 }
+            }
+        }).start();
+    }
+
+    // ===== Backup ke file (21 Des 2026) =====
+    private static final String DIR = "Kasir Mas Tarjo";
+
+    private boolean needStorage() {
+        return Build.VERSION.SDK_INT < 29 && getPermissionState("storage") != PermissionState.GRANTED;
+    }
+
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        if (needStorage()) { requestPermissionForAlias("storage", call, "saveCallback"); return; }
+        doSave(call);
+    }
+
+    @PermissionCallback
+    private void saveCallback(PluginCall call) {
+        if (needStorage()) { call.reject("Izin penyimpanan ditolak. Izinkan di Pengaturan Android > Aplikasi > Kasir Mas Tarjo."); return; }
+        doSave(call);
+    }
+
+    private void doSave(final PluginCall call) {
+        final String name = call.getString("name", "kasir-backup.json").replaceAll("[\\\\/:*?\"<>|]", "_");
+        final String text = call.getString("text");
+        if (text == null || text.isEmpty()) { call.reject("Data backup kosong."); return; }
+        new Thread(() -> {
+            try {
+                byte[] b = text.getBytes(StandardCharsets.UTF_8);
+                long size = 0;
+                String path;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentResolver cr = getContext().getContentResolver();
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + DIR);
+                    Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) throw new Exception("tidak bisa membuat file di folder Download");
+                    try (OutputStream o = cr.openOutputStream(u)) {
+                        if (o == null) throw new Exception("tidak bisa menulis file");
+                        o.write(b);
+                        o.flush();
+                    }
+                    try (InputStream in = cr.openInputStream(u)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while (in != null && (n = in.read(buf)) > 0) size += n;
+                    }
+                    path = Environment.DIRECTORY_DOWNLOADS + "/" + DIR + "/" + name;
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), DIR);
+                    if (!dir.exists() && !dir.mkdirs()) throw new Exception("tidak bisa membuat folder " + dir);
+                    File f = new File(dir, name);
+                    try (FileOutputStream o = new FileOutputStream(f)) {
+                        o.write(b);
+                        o.getFD().sync();
+                    }
+                    size = f.length();
+                    path = Environment.DIRECTORY_DOWNLOADS + "/" + DIR + "/" + name;
+                }
+                JSObject res = new JSObject();
+                res.put("path", path);
+                res.put("bytes", size);
+                call.resolve(res);
+            } catch (Exception e) {
+                String msg = e.getMessage() == null ? e.toString() : e.getMessage();
+                call.reject("Gagal simpan backup: " + msg);
             }
         }).start();
     }
