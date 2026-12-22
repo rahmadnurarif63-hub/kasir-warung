@@ -1347,7 +1347,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261222-0100';
+const APP_V='20261222-0815';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1525,7 +1525,7 @@ const GS_H={'Transaksi':['Tanggal','Jam','No','Jenis','Pelanggan','Kasir','Isi p
  'Per menu':['Tanggal','Menu','Porsi','Omzet'],
  'Pajak bulanan':['Bulan','Jumlah transaksi','Penjualan (DPP)','Pajak dipungut di struk','Pajak terutang','Kurang pungut','Transaksi tanpa pajak','Tarif %'],
  'Selisih stok':['Tanggal','Bahan','Tercatat aplikasi','Hitungan manual','Selisih','Alasan']};
-function gsListen(){if(GS.on||!fbDb||!fbUser)return;GS.on=true;const gr=fbDb.ref(SYROOT+'/gs');syRefs.push(gr);gr.on('value',s=>{const v=s.val()||{};GS.key=v.key||null;GS.cfg=v.url&&v.key?{url:v.url,key:v.key}:null;GS.st=v.status||null;GS.ver=+v.ver||0;GSX.chk=v.check||null;GSX.bk=v.bk||null;if(tab==='set'&&!document.querySelector('#dlg:not([hidden])'))render();gsKick(4000)})}
+function gsListen(){if(GS.on||!fbDb||!fbUser)return;GS.on=true;const gr=fbDb.ref(SYROOT+'/gs');syRefs.push(gr);gr.on('value',s=>{const v=s.val()||{};GS.key=v.key||null;GS.cfg=v.url&&v.key?{url:v.url,key:v.key}:null;GS.st=v.status||null;GS.ver=Math.max(+v.ver||0,GSX.vSeen||0);GSX.chk=v.check||null;GSX.bk=v.bk||null;if(tab==='set'&&!document.querySelector('#dlg:not([hidden])'))render();gsKick(4000)})}
 function gsKick(ms){if(SY.role!=='utama'||!GS.cfg||TRAIN_AT)return;clearTimeout(GS.t);GS.t=setTimeout(gsFlush,ms==null?20000:ms)}
 const gsHm=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function gsDay(d){const keep=rekapDate;rekapDate=d;let r;try{r=rk()}finally{rekapDate=keep}
@@ -1601,7 +1601,7 @@ async function gsAct(a){
 /* ===== Cek kelengkapan Sheets + backup harian ke Google Drive + pulihkan dari file (22 Des 2026, izin Rahmad: "gas, simpan semua selamanya") ===== */
 const GSX={chk:null,busy:false,bk:null,bkBusy:false,pingAt:0};
 const fbClean=o=>JSON.parse(JSON.stringify(o));
-function gsSetVer(v){if(v===GS.ver)return;GS.ver=v;try{if(fbDb&&fbUser)fbDb.ref(SYROOT+'/gs/ver').set(v)}catch(e){}}
+function gsSetVer(v){GSX.vSeen=v;if(v===GS.ver)return;GS.ver=v;if(tab==='set'&&!document.querySelector('#dlg:not([hidden])'))render();try{if(fbDb&&fbUser)fbDb.ref(SYROOT+'/gs/ver').set(v)}catch(e){}}
 function gsLocSum(){const d={};(S.tx||[]).forEach(t=>{if(!t||!t.time)return;const k=dkey(t.time),x=d[k]||(d[k]=[0,0,0]);x[0]++;if(!t.void){x[1]++;x[2]+=+t.total||0}});return d}
 async function gsCheck(auto){if(!GS.cfg||GSX.busy)return null;GSX.busy=true;if(!auto)render();let res;
   try{if(SY.role==='utama')await gsFlush();
