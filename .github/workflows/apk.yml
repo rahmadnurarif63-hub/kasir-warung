@@ -72,6 +72,8 @@ jobs:
           sed -i 's/applicationId "id.warung.kasir"/applicationId "id.warung.kasir2"/' android/app/build.gradle
           grep -n "applicationId" android/app/build.gradle | grep -q 'id.warung.kasir2'
           npx cap sync android
+          python3 -m pip install --quiet pillow
+          python3 ikon.py android/app/src/main/res logo-ikon.png
           grep -n "BLUETOOTH\|WRITE_EXTERNAL" android/app/src/main/AndroidManifest.xml
           grep -n "versionCode" android/app/build.gradle
 
