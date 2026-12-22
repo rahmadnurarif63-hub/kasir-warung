@@ -1135,6 +1135,7 @@ function clickAct(a,v){
   case 'trOnlMenu':trOnlMenu();break;
   case 'trOnl':trOnl(v);break;
   case 'gsinit':case 'gscopy':case 'gsurl':case 'gstest':case 'gsnow':case 'gsall':gsAct(a);break;
+  case 'gschk':gsCheck();break;case 'gsre':gsResend();break;case 'bknow':bkDrive(true);break;case 'rsok':rsDo();break;
   case 'onlopen':case 'onlcek':case 'onlok':case 'onlno':case 'onlno2':onlAct(a,v);break;
   case 'nxt':nxOpen=!nxOpen;refBar();break;
   case 'onlmasak':{const p=preOf(v);if(p){onlSt(p,'masak');save();toast('Pelanggan '+p.cust+' dikabari: sedang dimasak');render()}break}
@@ -1302,7 +1303,7 @@ document.addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(el.id=
   else if(f==='stname'){stations()[el.dataset.i].name=el.value;save();fixSt()}
   else if(f==='mf'){const m=menuOf(el.dataset.v),k=el.dataset.k;m[k]=k==='price'||k==='hpp'?(+digits(el.value)||0):el.value;save()}
   else if(f==='mu'){const m=menuOf(el.dataset.v),n=dec(el.value);if(n>0)m.uses[el.dataset.k]=n;else delete m.uses[el.dataset.k];save()}});
-document.addEventListener('change',e=>{const el=e.target,f=el.dataset.f;
+document.addEventListener('change',e=>{const el=e.target,f=el.dataset.f;if(el.id==='rsF'){rsPick(el);return}
   if(el.id==='kasirSel'){kasirIx=+el.value;return}
   if(f==='onlOn'){onlSet().onlOn=el.checked;save();toast(el.checked?'Pesanan online dibuka':'Pesanan online ditutup sementara');return}
   if(f==='onlFrom'||f==='onlTo'){if(/^\d\d:\d\d$/.test(el.value)){onlSet()[f]=el.value;save()}return}
@@ -1346,7 +1347,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261221-0600';
+const APP_V='20261222-0100';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1476,11 +1477,12 @@ function mvHTML(){const on=!!(fbUser&&syOn());let h=`<h3>Pindahan tablet &amp; b
         return `<li><b>${esc(x.name||x.id)}</b> · ${x.role==='utama'?'kasir utama':esc(x.role||'-')} · rev ${x.rev||0}${x.role==='utama'?' · '+sent:''} · ${age<1?'barusan':age+' mnt lalu'} · versi ${esc(x.v||'-')}${x.lsFail?' · <b style="color:#c62828">laci penuh</b>':''}</li>`}).join('')+`</ul>`}
       h+=`<p class="mut small">Cloud terakhir diisi oleh <b>${esc(MV.meta.by||'-')}</b> ${mvT(MV.meta.at)} · kasir utama sekarang: <b>${esc(MV.meta.masterName||'-')}</b>${MV.meta.master===SY.dev?' (perangkat ini)':''}</p>`}}
   else h+=`<p class="mut">Cek data vs cloud muncul setelah login sinkron.</p>`;
-  h+=`<div style="margin-top:12px"><button class="btn" data-act="mvbak" ${MVB&&MVB.busy?'disabled':''}>💾 Backup ke file</button> <span class="mut small">Semua data perangkat ini disimpan jadi 1 file (folder Download).</span></div>`;
+  h+=`<div style="margin-top:12px"><button class="btn" data-act="mvbak" ${MVB&&MVB.busy?'disabled':''}>💾 Backup ke file</button> <span class="mut small">Semua data perangkat ini disimpan jadi 1 file (folder Download).</span></div>
+  <div style="margin-top:10px"><label class="btn ghost" style="cursor:pointer">📂 Pulihkan dari file<input type="file" id="rsF" accept=".json,.gz,application/json,application/gzip,application/octet-stream" style="display:none"></label> <span class="mut small">Pilih file backup (.json dari "Backup ke file", atau .json.gz dari Google Drive). Isinya ditampilkan dulu sebelum dipakai.</span></div>`;
   if(MVB&&!MVB.busy)h+=MVB.ok?`<p style="color:#15803d;font-weight:700">✓ Backup tersimpan: ${esc(MVB.where)} (${(MVB.size/1048576).toFixed(2).replace('.',',')} MB, ${MVB.tx} transaksi) · ${mvT(MVB.at)}</p>`:`<p class="warnbox">✗ ${esc(MVB.err)}</p>`;
   return h}
 async function mvBackup(){const d=new Date(),nm='kasir-backup-'+dkey().replace(/-/g,'')+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json';
-  const j=JSON.stringify({app:'kasir-warung',kind:'backup',v:APP_V,at:Date.now(),dev:SY.name||'',role:SY.role||'',rev:+S.rev||0,sum:mvSum(S),data:S});
+  const j=bkJson();
   const size=new TextEncoder().encode(j).length,tx=(S.tx||[]).length;MVB={busy:true};render();
   const C=window.Capacitor,nat=!!(C&&C.isNativePlatform&&C.isNativePlatform()),P=NP();
   try{if(nat){if(!P||typeof P.saveFile!=='function')throw new Error('Aplikasi (APK) ini belum bisa simpan file. Pakai APK baru "Kasir Mas Tarjo", atau backup dari laptop.');
@@ -1523,21 +1525,21 @@ const GS_H={'Transaksi':['Tanggal','Jam','No','Jenis','Pelanggan','Kasir','Isi p
  'Per menu':['Tanggal','Menu','Porsi','Omzet'],
  'Pajak bulanan':['Bulan','Jumlah transaksi','Penjualan (DPP)','Pajak dipungut di struk','Pajak terutang','Kurang pungut','Transaksi tanpa pajak','Tarif %'],
  'Selisih stok':['Tanggal','Bahan','Tercatat aplikasi','Hitungan manual','Selisih','Alasan']};
-function gsListen(){if(GS.on||!fbDb||!fbUser)return;GS.on=true;const gr=fbDb.ref(SYROOT+'/gs');syRefs.push(gr);gr.on('value',s=>{const v=s.val()||{};GS.key=v.key||null;GS.cfg=v.url&&v.key?{url:v.url,key:v.key}:null;GS.st=v.status||null;if(tab==='set'&&!document.querySelector('#dlg:not([hidden])'))render();gsKick(4000)})}
+function gsListen(){if(GS.on||!fbDb||!fbUser)return;GS.on=true;const gr=fbDb.ref(SYROOT+'/gs');syRefs.push(gr);gr.on('value',s=>{const v=s.val()||{};GS.key=v.key||null;GS.cfg=v.url&&v.key?{url:v.url,key:v.key}:null;GS.st=v.status||null;GS.ver=+v.ver||0;GSX.chk=v.check||null;GSX.bk=v.bk||null;if(tab==='set'&&!document.querySelector('#dlg:not([hidden])'))render();gsKick(4000)})}
 function gsKick(ms){if(SY.role!=='utama'||!GS.cfg||TRAIN_AT)return;clearTimeout(GS.t);GS.t=setTimeout(gsFlush,ms==null?20000:ms)}
 const gsHm=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function gsDay(d){const keep=rekapDate;rekapDate=d;let r;try{r=rk()}finally{rekapDate=keep}
   let tu=0,qr=0,tf=0,ln=0;Object.entries(r.by||{}).forEach(([k,v])=>{if(/qris/i.test(k))qr+=v;else if(/transfer/i.test(k))tf+=v;else if(/tunai|cash/i.test(k))tu+=v;else ln+=v});
   const L=closeOf(d),sel=L?Object.entries(L.items).filter(([k,v])=>v.diff).map(([k,v])=>k+' '+(v.diff>0?'+':'')+v.diff+(v.diff<0&&whyTxt(v,1)?' ('+whyTxt(v,1)+')':'')).join('; ')||'cocok':'';
   return{row:[d,r.ok.length,r.total,r.disc,r.tax,tu,qr,tf,ln,Math.round(r.hpp||0),Math.round(r.laba||0),(r.costs||[]).reduce((a,c)=>a+(+c.amount||0),0),sel],menu:r.it.map(([n,o])=>[d,n,o.q,o.r]),L}}
-function gsBuild(){const since=dkey(Date.now()-62*864e5),ops=[],rate=+S.settings.tax||10;
-  const T=S.tx.filter(t=>dkey(t.time)>=since).sort((a,b)=>a.time<b.time?-1:1),days=new Set(T.map(t=>dkey(t.time)));(S.closeLog||[]).forEach(L=>{if(L.d>=since)days.add(L.d)});
+function gsBuild(only){const since=dkey(Date.now()-62*864e5),ops=[],rate=+S.settings.tax||10,inc=d=>only?only.has(d):d>=since;
+  const T=S.tx.filter(t=>inc(dkey(t.time))).sort((a,b)=>a.time<b.time?-1:1),days=new Set(T.map(t=>dkey(t.time)));(S.closeLog||[]).forEach(L=>{if(inc(L.d))days.add(L.d)});
   T.forEach(t=>ops.push({s:'Transaksi',k:14,id:t.id,rows:[[dkey(t.time),gsHm(t.time),t.no||'',tl(t.type||''),t.cust||'',t.kasir||'',t.lines.map(l=>l.qty+'x '+label(l)).join(', '),t.sub||0,t.disc||0,t.tax||0,t.total||0,t.pay||'',t.void?'Dibatalkan':'OK',t.id]]}));
   [...days].sort().forEach(d=>{const x=gsDay(d);ops.push({s:'Harian',k:1,id:d,rows:[x.row]});ops.push({s:'Per menu',g:d,id:d,rows:x.menu});if(x.L)ops.push({s:'Selisih stok',g:d,id:d,rows:Object.entries(x.L.items).map(([k,v])=>[d,k,v.app,v.hit,v.diff,v.diff<0?whyTxt(v,1):''])})});
   new Set([...days].map(d=>d.slice(0,7))).forEach(m=>{const M=S.tx.filter(t=>!t.void&&dkey(t.time).slice(0,7)===m),dpp=M.reduce((a,t)=>a+(t.sub||0)-(t.disc||0),0),tax=M.reduce((a,t)=>a+(t.tax||0),0),due=Math.round(dpp*rate/100);ops.push({s:'Pajak bulanan',k:1,id:m,rows:[[m,M.length,dpp,tax,due,due-tax,M.filter(t=>!t.tax).length,rate]]})});
   return ops}
-async function gsFlush(force){if(GS.busy||SY.role!=='utama'||!GS.cfg||TRAIN_AT)return;GS.busy=true;const loc=gsLoc();if(force)loc.sent={};let sentN=0,err=null,pend=0;
-  try{const all=gsBuild().map(o=>({...o,hs:JSON.stringify(o.rows)})).filter(o=>loc.sent[o.s+'|'+o.id]!==o.hs);pend=all.length;
+async function gsFlush(force,only){if(GS.busy||(SY.role!=='utama'&&!only)||!GS.cfg||TRAIN_AT)return;GS.busy=true;const loc=gsLoc();if(force)loc.sent={};let sentN=0,err=null,pend=0;
+  try{const all=gsBuild(only).map(o=>({...o,hs:JSON.stringify(o.rows)})).filter(o=>only||loc.sent[o.s+'|'+o.id]!==o.hs);pend=all.length;
     for(let i=0;i<all.length;){const part=[];let n=0;while(i<all.length&&(n<250||!part.length)){part.push(all[i]);n+=all[i].rows.length+1;i++}
       const ops=[];part.forEach(o=>{if(o.g!=null)ops.push({s:o.s,h:GS_H[o.s],g:o.g,rows:o.rows});else{let m=ops.find(x=>x.s===o.s&&x.k===o.k&&x.g==null);if(!m)ops.push(m={s:o.s,h:GS_H[o.s],k:o.k,rows:[]});m.rows.push(...o.rows)}});
       const r=await fetch(GS.cfg.url,{method:'POST',body:JSON.stringify({key:GS.cfg.key,ops})});let j=null;try{j=await r.json()}catch(e){throw new Error('Jawaban Google tidak terbaca')}if(!j||!j.ok)throw new Error(j&&j.err||'gagal');
@@ -1547,12 +1549,24 @@ async function gsFlush(force){if(GS.busy||SY.role!=='utama'||!GS.cfg||TRAIN_AT)r
   try{if(sentN||err||force)await fbDb.ref(SYROOT+'/gs/status').set({at:Date.now(),n:sentN,pend,err,ok:err?(GS.st&&GS.st.ok)||null:Date.now(),by:SY.name||'Tablet'})}catch(e){}
   if(err)gsKick(120000);else if(pend>0)gsKick(5000)}
 function gsScript(key){return `// Kasir Mas Tarjo -> Google Sheets (laporan otomatis). Jangan ubah KEY.
-const KEY='${key}';
-function doGet(){return out({ok:true,app:'Kasir Mas Tarjo'})}
+// Versi 2 (22 Des 2026): + ringkasan untuk cek kelengkapan, + backup harian ke Google Drive.
+const KEY='${key}',VER=2,FOLDER='Backup Kasir Mas Tarjo';
+function doGet(e){const p=(e&&e.parameter)||{};
+  if(p.sum){if(p.key!==KEY)return out({ok:false,err:'kode rahasia salah'});return out({ok:true,v:VER,days:summary()})}
+  return out({ok:true,app:'Kasir Mas Tarjo',v:VER})}
 function doPost(e){const lock=LockService.getScriptLock();lock.waitLock(30000);
   try{const b=JSON.parse(e.postData.contents);if(b.key!==KEY)return out({ok:false,err:'kode rahasia salah'});
-    const ss=SpreadsheetApp.getActiveSpreadsheet();(b.ops||[]).forEach(op=>apply(ss,op));return out({ok:true})}
+    if(b.bk)return out(backup(b.bk));
+    const ss=SpreadsheetApp.getActiveSpreadsheet();(b.ops||[]).forEach(op=>apply(ss,op));return out({ok:true,v:VER})}
   catch(err){return out({ok:false,err:String(err)})}finally{lock.releaseLock()}}
+function summary(){const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Transaksi'),d={};if(!sh||sh.getLastRow()<2)return d;
+  const n=sh.getLastRow()-1,a=sh.getRange(2,1,n,1).getDisplayValues(),t=sh.getRange(2,11,n,1).getValues(),s=sh.getRange(2,13,n,1).getDisplayValues();
+  for(let i=0;i<n;i++){const k=a[i][0];if(!k)continue;const x=d[k]||(d[k]=[0,0,0]);x[0]++;if(s[i][0]!=='Dibatalkan'){x[1]++;x[2]+=Number(t[i][0])||0}}return d}
+function backup(k){const it=DriveApp.getFoldersByName(FOLDER),f=it.hasNext()?it.next():DriveApp.createFolder(FOLDER);
+  const old=f.getFilesByName(k.name);while(old.hasNext())old.next().setTrashed(true);
+  const file=f.createFile(Utilities.newBlob(Utilities.base64Decode(k.b64),'application/gzip',k.name));let n=0;const all=f.getFiles();while(all.hasNext()){all.next();n++}
+  return{ok:true,v:VER,id:file.getId(),size:file.getSize(),url:f.getUrl(),files:n,used:DriveApp.getStorageUsed(),limit:DriveApp.getStorageLimit()}}
+function izinkan(){DriveApp.getRootFolder();SpreadsheetApp.getActiveSpreadsheet();Logger.log('Izin OK. Lanjut: Terapkan > Kelola deployment > Versi baru.')}
 function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
 function sheetOf(ss,name,head){let sh=ss.getSheetByName(name);if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,head.length).setValues([head]).setFontWeight('bold').setBackground('#fde68a');sh.setFrozenRows(1);sh.getRange('A:A').setNumberFormat('@');sh.getRange(1,head.length,sh.getMaxRows(),1).setNumberFormat('@');
     ['Sheet1','Lembar1','Sheet 1'].forEach(n=>{const d=ss.getSheetByName(n);if(d&&d.getLastRow()===0&&ss.getSheets().length>1)ss.deleteSheet(d)})}return sh}
@@ -1566,7 +1580,7 @@ function apply(ss,op){const sh=sheetOf(ss,op.s,op.h),W=op.h.length,last=sh.getLa
 function gsHTML(){if(TRAIN_AT)return '';if(!fbUser)return `<div class="card gsbox"><h3>&#128202; Laporan otomatis ke Google Sheets</h3><p class="mut">Untuk memasang, <b>login sinkron dulu</b> di kotak "Sinkron tablet · laptop · HP" di atas (pilih <b>Pantau</b> kalau ini laptop/HP), pakai email &amp; password akun kasir warung. Setelah tersambung, kotak ini berisi langkah pasang.</p></div>`;const st=GS.st,u=SY.role==='utama',ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'barusan':m<60?m+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu'};
   const stat=!GS.cfg?'':st&&st.err?`<p class="neg">&#9888;&#65039; Gagal kirim terakhir (${esc(ago(st.at))}): ${esc(st.err)}. Dicoba lagi otomatis.</p>`:st&&st.ok?`<p class="okc">&#10003; Tersambung. Terakhir kirim ${esc(ago(st.ok))}${st.pend?`, masih antre ${st.pend}`:''}.</p>`:'<p class="mut">Menunggu kiriman pertama dari tablet kasir utama…</p>';
   return `<div class="card gsbox"><h3>&#128202; Laporan otomatis ke Google Sheets</h3>
-  <p class="mut small">Setiap transaksi otomatis tercatat di Google Sheets warung: sheet <b>Transaksi</b>, <b>Harian</b>, <b>Per menu</b>, <b>Pajak bulanan</b>, <b>Selisih stok</b>. Dikirim dari tablet kasir utama; kalau internet putus, diantre &amp; dikirim lagi otomatis.</p>${stat}
+  <p class="mut small">Setiap transaksi otomatis tercatat di Google Sheets warung: sheet <b>Transaksi</b>, <b>Harian</b>, <b>Per menu</b>, <b>Pajak bulanan</b>, <b>Selisih stok</b>. Dikirim dari tablet kasir utama; kalau internet putus, diantre &amp; dikirim lagi otomatis.</p>${stat}${GS.cfg?gsxHTML():''}
   ${!GS.key?`<button class="btn red" data-act="gsinit">Mulai pasang</button>`:`<details ${GS.cfg?'':'open'}><summary><b>${GS.cfg?'Cara pasang / pasang ulang':'Cara pasang (sekali saja, di laptop)'}</b></summary><ol class="small gsol">
     <li>Buka <b>sheets.new</b> pakai akun Google warung &rarr; beri nama, misal <i>Laporan Kasir Mas Tarjo</i>.</li>
     <li>Menu <b>Ekstensi &rarr; Apps Script</b>. Hapus semua isi, lalu tempel kode: <button class="btn ghost" data-act="gscopy">Salin kode</button></li>
@@ -1580,9 +1594,94 @@ async function gsAct(a){
   if(a==='gsinit'){const k=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');await fbDb.ref(SYROOT+'/gs').update({key:k});toast('Kode dibuat. Ikuti langkah pasang.');return}
   if(a==='gscopy'){const t=gsScript(GS.key);try{await navigator.clipboard.writeText(t);toast('Kode tersalin. Tempel di Apps Script.')}catch(e){const x=$('#gsCode');if(x){x.select();document.execCommand('copy');toast('Kode tersalin')}}return}
   if(a==='gsurl'){const u=($('#gsUrl')||{}).value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){toast('URL harus dari script.google.com dan berakhiran /exec');return}await fbDb.ref(SYROOT+'/gs').update({url:u});toast('URL disimpan. Mengetes…');gsAct('gstest');return}
-  if(a==='gstest'){if(!GS.cfg&&!($('#gsUrl')||{}).value)return;const url=(GS.cfg&&GS.cfg.url)||$('#gsUrl').value.trim();try{const r=await fetch(url);const j=await r.json();toast(j&&j.ok?'✓ Sambungan ke Google Sheets OK':'Sambungan gagal')}catch(e){toast('Tidak bisa menghubungi Google Sheets. Cek URL & pengaturan "Siapa saja".')}return}
+  if(a==='gstest'){if(!GS.cfg&&!($('#gsUrl')||{}).value)return;const url=(GS.cfg&&GS.cfg.url)||$('#gsUrl').value.trim();try{const r=await fetch(url);const j=await r.json();if(j&&j.ok){gsSetVer(+j.v||1)}toast(j&&j.ok?'✓ Sambungan ke Google Sheets OK'+(+j.v>=2?' (kode versi terbaru)':' — kode Apps Script masih versi lama'):'Sambungan gagal')}catch(e){toast('Tidak bisa menghubungi Google Sheets. Cek URL & pengaturan "Siapa saja".')}return}
   if(a==='gsnow'){toast('Mengirim…');await gsFlush();toast(GS.st&&GS.st.err?'Gagal: '+GS.st.err:'✓ Terkirim');return}
   if(a==='gsall'){toast('Mengirim ulang semua data 62 hari…');await gsFlush(true);toast('Selesai');return}}
+
+/* ===== Cek kelengkapan Sheets + backup harian ke Google Drive + pulihkan dari file (22 Des 2026, izin Rahmad: "gas, simpan semua selamanya") ===== */
+const GSX={chk:null,busy:false,bk:null,bkBusy:false,pingAt:0};
+const fbClean=o=>JSON.parse(JSON.stringify(o));
+function gsSetVer(v){if(v===GS.ver)return;GS.ver=v;try{if(fbDb&&fbUser)fbDb.ref(SYROOT+'/gs/ver').set(v)}catch(e){}}
+function gsLocSum(){const d={};(S.tx||[]).forEach(t=>{if(!t||!t.time)return;const k=dkey(t.time),x=d[k]||(d[k]=[0,0,0]);x[0]++;if(!t.void){x[1]++;x[2]+=+t.total||0}});return d}
+async function gsCheck(auto){if(!GS.cfg||GSX.busy)return null;GSX.busy=true;if(!auto)render();let res;
+  try{if(SY.role==='utama')await gsFlush();
+    const r=await fetch(GS.cfg.url+'?sum=1&key='+encodeURIComponent(GS.cfg.key));let j=null;try{j=await r.json()}catch(e){throw new Error('Jawaban Google tidak terbaca')}
+    if(!j||!j.ok)throw new Error(j&&j.err||'gagal');
+    if(!j.days){res={at:Date.now(),old:true,by:SY.name||''};gsSetVer(1)}
+    else{gsSetVer(+j.v||2);const L=gsLocSum(),R=j.days,ks=[...new Set([...Object.keys(L),...Object.keys(R)])].sort(),bad=[];
+      ks.forEach(k=>{const a=L[k]||[0,0,0],b=R[k]||[0,0,0];if(a[0]!==b[0]||a[1]!==b[1]||Math.round(a[2])!==Math.round(b[2]))bad.push([k,a[0],b[0],Math.round(a[2]),Math.round(b[2])])});
+      const lk=Object.keys(L).sort();res={at:Date.now(),days:lk.length,first:lk[0]||'',tx:(S.tx||[]).length,sheet:Object.values(R).reduce((x,v)=>x+v[0],0),nbad:bad.length,bad:bad.slice(-60),by:SY.name||''}}}
+  catch(e){res={at:Date.now(),err:String(e&&e.message||e).slice(0,160),by:SY.name||''}}
+  GSX.busy=false;GSX.chk=res;try{await fbDb.ref(SYROOT+'/gs/check').set(fbClean(res))}catch(e){}if(!auto){render();toast(res.err?'Cek gagal: '+res.err:res.old?'Kode Apps Script masih versi lama':res.nbad?'⚠ '+res.nbad+' tanggal belum cocok':'✓ Laporan lengkap')}return res}
+async function gsResend(){const c=GSX.chk;if(!c||!c.bad||!c.bad.length)return;const days=new Set(c.bad.map(x=>x[0]));toast('Mengirim ulang '+days.size+' tanggal…');
+  await gsFlush(false,days);await gsCheck(true);render();toast(GSX.chk&&GSX.chk.nbad?'Masih ada '+GSX.chk.nbad+' tanggal beda':'✓ Laporan lengkap')}
+/* backup: JSON yang sama dengan "Backup ke file", dikompres gzip, disimpan Apps Script ke folder Drive akun warung. Semua file disimpan selamanya (keputusan Rahmad 22 Des). */
+const bkJson=()=>JSON.stringify({app:'kasir-warung',kind:'backup',v:APP_V,at:Date.now(),dev:SY.name||'',role:SY.role||'',rev:+S.rev||0,sum:mvSum(S),data:S});
+async function bkGz(str){const b=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();return new Uint8Array(b)}
+function u8b64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+async function bkDrive(manual){if(GSX.bkBusy)return null;if(!GS.cfg){if(manual)toast('Pasang Google Sheets dulu');return null}if(TRAIN_AT){if(manual)toast('Mode latihan: backup dimatikan');return null}
+  GSX.bkBusy=true;if(manual)render();const d=new Date(),nm='kasir-backup-'+dkey()+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json.gz';let res;
+  try{if(typeof CompressionStream==='undefined')throw new Error('Aplikasi/browser ini belum bisa mengompres file (perlu Chrome/WebView versi baru)');
+    const j=bkJson(),gz=await bkGz(j);const r=await fetch(GS.cfg.url,{method:'POST',body:JSON.stringify({key:GS.cfg.key,bk:{name:nm,b64:u8b64(gz)}})});
+    let x=null;try{x=await r.json()}catch(e){throw new Error('Jawaban Google tidak terbaca')}
+    if(!x||!x.ok)throw new Error(x&&x.err||'gagal');if(!x.id){gsSetVer(1);throw new Error('Kode Apps Script masih versi lama — perbarui dulu (lihat langkah di atas)')}
+    gsSetVer(+x.v||2);if(+x.size!==gz.length)throw new Error('Ukuran file di Drive beda ('+x.size+' dari '+gz.length+' byte), dicoba lagi nanti');
+    res={at:Date.now(),ok:Date.now(),name:nm,size:gz.length,raw:j.length,tx:(S.tx||[]).length,files:+x.files||0,used:+x.used||0,limit:+x.limit||0,url:x.url||'',by:SY.name||''};const loc=gsLoc();loc.bkAt=Date.now();gsSaveLoc(loc)}
+  catch(e){res={...(GSX.bk||{}),at:Date.now(),err:String(e&&e.message||e).slice(0,180),by:SY.name||''}}
+  if(!res.err)delete res.err;GSX.bkBusy=false;GSX.bk=res;try{await fbDb.ref(SYROOT+'/gs/bk').set(fbClean(res))}catch(e){}
+  if(manual){render();toast(res.err?'Backup Drive gagal: '+res.err:'✓ Backup tersimpan di Google Drive')}return res}
+/* otomatis (tablet utama): cek kode versi, cek kelengkapan sehari sekali (+kirim ulang yang beda), backup Drive sekitar jam tutup / kalau terlewat */
+async function gsAuto(){if(SY.role!=='utama'||!GS.cfg||TRAIN_AT||!window.__syReady||!syOn())return;const loc=gsLoc(),T=dkey();
+  if(!(GS.ver>=2)){if(Date.now()-GSX.pingAt<30*6e4)return;GSX.pingAt=Date.now();try{const j=await (await fetch(GS.cfg.url)).json();if(j&&j.ok)gsSetVer(+j.v||1)}catch(e){}if(!(GS.ver>=2))return}
+  if(loc.chk!==T&&Date.now()-(loc.chkTry||0)>60*6e4){loc.chkTry=Date.now();gsSaveLoc(loc);let r=await gsCheck(true);
+    if(r&&r.nbad&&r.bad){await gsFlush(false,new Set(r.bad.map(x=>x[0])));r=await gsCheck(true)}if(r&&!r.err){const l2=gsLoc();l2.chk=T;gsSaveLoc(l2)}}
+  const l3=gsLoc(),age=Date.now()-(l3.bkAt||0),h=new Date().getHours(),closed=(S.closeLog||[]).some(L=>L&&L.d===T);
+  if(age<20*36e5)return;if(h>=20||closed||age>30*36e5){if(Date.now()-(l3.bkTry||0)<10*6e4)return;l3.bkTry=Date.now();gsSaveLoc(l3);await bkDrive()}}
+const mb=n=>((+n||0)/1048576).toFixed(2).replace('.',','),gb=n=>((+n||0)/1073741824).toFixed(1).replace('.',',');
+function gsxHTML(){const v2=GS.ver>=2,c=GSX.chk,b=GSX.bk;let h='';
+  h+=v2?`<p class="okc small">&#10003; Kode Apps Script versi terbaru (cek kelengkapan &amp; backup Drive aktif).</p>`:`<div class="warnbox"><b>&#9888;&#65039; Kode Apps Script perlu diperbarui (sekali saja, di laptop)</b> supaya bisa cek kelengkapan laporan &amp; backup harian ke Google Drive. Laporan yang sekarang tetap jalan.
+    <ol class="small gsol"><li>Buka spreadsheet laporan warung (akun Google warung) &rarr; menu <b>Ekstensi &rarr; Apps Script</b>.</li><li>Hapus semua isi, tempel kode baru: <button class="btn ghost" data-act="gscopy">Salin kode</button> lalu klik ikon <b>Simpan</b> (disket).</li>
+    <li>Di atas, pilih fungsi <b>izinkan</b> &rarr; klik <b>Jalankan</b> &rarr; <b>Tinjau izin</b> &rarr; pilih akun warung &rarr; <b>Lanjutan</b> &rarr; <b>Buka (tidak aman)</b> &rarr; <b>Izinkan</b>. (Itu kode punya warung sendiri, aman.)</li>
+    <li><b>Terapkan &rarr; Kelola deployment</b> &rarr; ikon <b>pensil</b> &rarr; Versi: <b>Versi baru</b> &rarr; <b>Terapkan</b>. Alamat (URL) tidak berubah.</li><li>Tekan <b>Tes sambungan</b> di bawah &rarr; harus muncul "kode versi terbaru".</li></ol></div>`;
+  h+=`<div style="margin-top:10px"><b>&#128270; Kelengkapan laporan</b> <span class="mut small">(semua tanggal sejak hari pertama: jumlah transaksi &amp; total di kasir vs di Sheets; dicek otomatis tiap hari)</span><br><button class="btn ghost" data-act="gschk" ${GSX.busy?'disabled':''} style="margin-top:6px">${GSX.busy?'Mengecek…':'Cek kelengkapan sekarang'}</button>`;
+  if(c&&!GSX.busy){if(c.err)h+=`<p class="warnbox">Gagal cek (${esc(mvT(c.at))}): ${esc(c.err)}</p>`;else if(c.old)h+=`<p class="warnbox">Kode Apps Script masih versi lama, perbarui dulu.</p>`;
+    else if(!c.nbad)h+=`<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:#dcfce7;color:#14532d;font-weight:700">&#10003; LENGKAP — ${c.days} hari (sejak ${esc(c.first)}), ${c.tx} transaksi, semua cocok dengan Sheets. <span style="font-weight:400">Dicek ${esc(mvT(c.at))} oleh ${esc(c.by||'-')}</span></div>`;
+    else{const T=dkey();h+=`<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-weight:700">&#10007; ${c.nbad} tanggal belum cocok (dicek ${esc(mvT(c.at))})</div><div style="overflow-x:auto"><table class="tbl small" style="width:100%;margin-top:6px"><tr><th>Tanggal</th><th>Trx kasir</th><th>Trx Sheets</th><th>Total kasir</th><th>Total Sheets</th></tr>${c.bad.slice().reverse().map(x=>`<tr><td>${esc(x[0])}${x[0]===T?' <span class="mut">(hari ini, mungkin masih antre)</span>':''}</td><td>${x[1]}</td><td>${x[2]}</td><td>${rp(x[3])}</td><td>${rp(x[4])}</td></tr>`).join('')}</table></div>
+      <button class="btn red" data-act="gsre" style="margin-top:6px">Kirim ulang tanggal yang beda (${c.bad.length})</button> <span class="mut small">Baris di Sheets ditimpa/ditambah, tidak ada yang dihapus.</span>`}}
+  h+=`</div><div style="margin-top:12px"><b>&#9729;&#65039; Backup harian ke Google Drive</b> <span class="mut small">(otomatis tiap hari sekitar jam tutup dari tablet kasir utama; kalau terlewat, dikirim saat aplikasi dibuka. Semua file disimpan selamanya di folder <b>Backup Kasir Mas Tarjo</b> Google Drive akun warung.)</span>`;
+  if(b){if(b.ok)h+=`<p class="okc small" style="margin:6px 0">&#10003; Terakhir: ${esc(mvT(b.ok))} · ${esc(b.name||'')} · ${mb(b.size)} MB (asli ${mb(b.raw)} MB, ${b.tx||0} transaksi) · ${b.files||0} file di folder${b.limit?` · Drive terpakai ${gb(b.used)} dari ${gb(b.limit)} GB`:''}${b.url?` · <a href="${esc(b.url)}" target="_blank" rel="noopener">buka folder</a>`:''}</p>`;
+    if(b.limit&&b.used/b.limit>.85)h+=`<p class="warnbox">&#9888;&#65039; Google Drive akun warung hampir penuh (${Math.round(b.used/b.limit*100)}%). Kabari Claude untuk merapikan.</p>`;
+    if(b.err)h+=`<p class="warnbox">&#10007; Gagal terakhir (${esc(mvT(b.at))}): ${esc(b.err)}</p>`}
+  else h+=`<p class="mut small" style="margin:6px 0">Belum ada backup ke Drive.</p>`;
+  h+=`<button class="btn ghost" data-act="bknow" ${GSX.bkBusy||!v2?'disabled':''}>${GSX.bkBusy?'Mengirim backup…':'Backup ke Drive sekarang'}</button></div>`;return h}
+/* ===== Pulihkan dari file ===== */
+let RS=null;
+async function rsPick(el){const f=el.files&&el.files[0];el.value='';if(!f)return;
+  try{const buf=new Uint8Array(await f.arrayBuffer());let txt;
+    if(buf[0]===0x1f&&buf[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('Aplikasi ini belum bisa membuka file .gz — buka dari laptop (Chrome)');txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+    else txt=new TextDecoder().decode(buf);
+    let o;try{o=JSON.parse(txt)}catch(e){throw new Error('Isi file bukan backup kasir (tidak terbaca)')}
+    if(!o||o.app!=='kasir-warung'||o.kind!=='backup'||!o.data||!Array.isArray(o.data.tx)||!Array.isArray(o.data.menu))throw new Error('File ini bukan backup Kasir Mas Tarjo');
+    RS={o,name:f.name,size:buf.length};rsDlg()}catch(e){toast(e.message||String(e))}}
+function rsDlg(){if(!RS)return;const F=mvSum(RS.o.data),L=mvSum(S),pan=SY.role==='pantau',older=F.last<L.last;
+  const rows=[['Jumlah transaksi',L.tx,F.tx],['Transaksi terakhir',mvT(L.last),mvT(F.last)],['Penjualan bulan ini',rp(L.month),rp(F.month)],['Pre-order aktif / semua',L.preA+' / '+L.pre,F.preA+' / '+F.pre],['Pesanan tersimpan',L.bills,F.bills],['Menu',L.menu,F.menu],['Biaya tercatat',L.costs,F.costs],['Stok',L.stock,F.stock]];
+  $('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:620px"><div class="bh"><h2>Pulihkan dari file?</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div>
+  <p class="small">File: <b>${esc(RS.name)}</b> (${mb(RS.size)} MB) · dibuat <b>${esc(mvT(RS.o.at))}</b> dari ${esc(RS.o.dev||'-')}${RS.o.role?' ('+esc(RS.o.role)+')':''} · versi aplikasi ${esc(RS.o.v||'-')}</p>
+  <div style="overflow-x:auto"><table class="tbl small" style="width:100%"><tr><th></th><th>Data sekarang</th><th>Isi file</th></tr>${rows.map(([k,a,b])=>`<tr><td>${k}</td><td>${esc(String(a))}</td><td style="${String(a)!==String(b)?'font-weight:700':''}">${esc(String(b))}</td></tr>`).join('')}</table></div>
+  ${pan?`<p class="warnbox">Perangkat ini mode <b>pantau</b>. Pulihkan hanya bisa dari tablet kasir utama (atau perangkat yang tidak login sinkron), supaya data cloud tidak tertimpa dari laptop/HP.</p><div class="acts"><button class="btn ghost" data-act="close">Tutup</button></div>`:
+  `${older?`<p class="warnbox"><b>&#9888;&#65039; File ini LEBIH LAMA dari data sekarang.</b> Transaksi setelah ${esc(mvT(F.last))} akan hilang dari perangkat ini${syOn()?' <b>dan dari cloud</b>':''}.</p>`:''}
+  <p class="small">Yang terjadi kalau dilanjutkan:<br>1. Data sekarang <b>otomatis di-backup ke file dulu</b> (bisa dikembalikan kalau salah pilih).<br>2. Semua data diganti isi file ini${syOn()&&SY.role==='utama'?', lalu dikirim ke cloud (laptop/HP ikut berubah)':''}.<br>3. Aplikasi dimuat ulang.</p>
+  <label class="small">Ketik <b>PULIHKAN</b> untuk melanjutkan<input class="in" id="rsT" autocomplete="off" placeholder="PULIHKAN"></label>
+  <div class="acts rva" style="margin-top:12px"><button class="btn ghost" data-act="close">Batal</button><button class="btn red" data-act="rsok">Pulihkan sekarang</button></div>`}</div>`;$('#dlg').hidden=false}
+async function rsDo(){if(!RS)return;if(SY.role==='pantau'){toast('Mode pantau tidak bisa memulihkan');return}
+  if(String(($('#rsT')||{}).value||'').trim().toUpperCase()!=='PULIHKAN'){toast('Ketik PULIHKAN dulu');return}
+  toast('Membackup data sekarang dulu…');await mvBackup();if(!MVB||!MVB.ok){toast('Backup data sekarang GAGAL — pemulihan dibatalkan, tidak ada yang diubah');rsDlg();return}
+  const D=RS.o.data;D.rev=Math.max(+S.rev||0,syPushedRev(),+D.rev||0)+1;const j=JSON.stringify(D);S=D;let ok=true;try{localStorage.setItem(KEY,j)}catch(e){ok=false}idbSave(j,D.rev);
+  for(let i=0;i<40&&(IDBS.busy||IDBS.next);i++)await new Promise(r=>setTimeout(r,100));
+  if(!ok&&!idbGood()){toast('Gagal menyimpan data pulihan di perangkat ini');return}
+  try{sessionStorage.setItem('kasirRestored',RS.name)}catch(e){}RS=null;$('#dlg').hidden=true;
+  if(window.__syReady&&syOn()&&SY.role==='utama'){try{await syPush()}catch(e){}}setTimeout(()=>location.reload(),400)}
+setTimeout(()=>{try{const n=sessionStorage.getItem('kasirRestored');if(n){sessionStorage.removeItem('kasirRestored');toast('✓ Data dipulihkan dari '+n)}}catch(e){}},1500);
 
 function onlHTML(){if(!SY.role||SY.role!=='utama'||!fbUser)return '';const st=onlSet();return `<h3>Pesanan online (web warung)</h3><div class="form"><label class="row" style="gap:8px"><input type="checkbox" data-f="onlOn" ${st.onlOn?'checked':''}> Terima pesanan online dari web</label><div class="row" style="gap:8px"><label>Pesan online mulai jam<input class="in" type="time" data-f="onlFrom" value="${esc(st.onlFrom||'08:30')}"></label><label>sampai jam<input class="in" type="time" data-f="onlTo" value="${esc(st.onlTo||'18:30')}"></label></div><label>Wajib bayar QRIS di depan mulai dari (Rp)<input class="in r" inputmode="numeric" data-f="onlMin" value="${num(st.onlMin)}"></label></div><p class="mut small">Menu &amp; stok yang tersedia di web ikut otomatis dari kasir ini. Pesanan masuk muncul sebagai tombol merah di kiri bawah.</p>`}
 function onlItems(o){try{return JSON.parse(o.items||'[]')}catch(e){return[]}}
@@ -1665,7 +1764,7 @@ async function onlAct(a,v){const o=onl[v];if(a==='onlopen'){onlShow();return}if(
 
 window.__kasir={get S(){return S},get SY(){return SY},get pend(){return syPend},save:()=>save(),ev:c=>eval(c)};window.__syReady=true;if(SY.role)syStart();
 
-chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setInterval(()=>{try{if(window.__syReady&&syOn()&&SY.role==='utama'&&onlPending().length)beep()}catch(e){}},4000);setInterval(()=>gsKick(0),5*60000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
+chkUpd();setInterval(chkUpd,120000);setInterval(preTick,60000);setInterval(()=>{try{if(window.__syReady&&syOn()&&SY.role==='utama'&&onlPending().length)beep()}catch(e){}},4000);setInterval(()=>gsKick(0),5*60000);setInterval(()=>{gsAuto().catch(()=>{})},10*60000);setTimeout(()=>{gsAuto().catch(()=>{})},90000);setTimeout(preTick,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 /* 9 Des 2026: bahan "Ayam Hemat" terhapus tidak sengaja di tab Stok -> pulihkan otomatis (sisa = angka terakhir di riwayat − yang terjual sesudahnya) */
 function hemRepair(){const hm=S.menu.find(m=>m.id==='m50'||/hemat/i.test(m.name));if(hm&&!S.stock.some(x=>famKey(x.name)==='Ayam Hemat')){const last=(S.slog||[]).filter(x=>x.name==='Ayam Hemat').sort((a,b)=>a.t<b.t?1:-1)[0],T=last?last.t:'';
   const sold=T?(S.tx||[]).filter(t=>!t.void&&(t.time||'')>T).reduce((a,t)=>a+(t.lines||[]).filter(l=>l.id===hm.id).reduce((b,l)=>b+(+l.qty||0),0),0)+(S.bills||[]).filter(b=>(b.updated||b.created||'')>T).reduce((a,b)=>a+b.lines.filter(l=>l.id===hm.id).reduce((c,l)=>c+(l.done||0),0),0):0;
