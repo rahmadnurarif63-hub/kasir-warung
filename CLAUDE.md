@@ -30,6 +30,10 @@ Catatan konteks proyek. Baca ini dulu sebelum mengubah apa pun.
 - Pembayaran: layar ala Kasir Pintar dengan keypad (`pay()`, `payParts()`, `dueAmt()`); tombol uang pas/nominal menambah.
 - Layout kasir: menu kiri & panel pesanan kanan scroll sendiri, total+tombol terkunci di bawah (`layoutFix`). Latar **selalu putih** (`color-scheme:light`).
 
+## Pengaturan per kategori (24 Des 2026, Rahmad: tampilan amburadul)
+- `vSet` hanya menampilkan judul bab (tombol `.seth`, aksi `setsec`, state `setOpen` Set, tidak disimpan); isi dibuat saat dibuka (`setSec(k,ikon,judul,ringkasan,()=>isi)`, `setNoH3` membuang h3 pertama fragmen lama). Kelompok: **Jualan** (warung/kasir/pajak/antrian `warung`, Daftar menu harga & resep bahan `menu`, Pesanan online `onl`), **Printer** (`printer`: printer dapur, Bluetooth, struk), **Laporan** (`lh`, `gs` Google Sheets & backup Drive), **Data & perangkat** (`sy` Sinkron, `data` backup/pindahan/pulihkan/reset). `syAsk` otomatis membuka `sy`. Isi tiap bagian TIDAK diubah.
+- "Menu dan pemakaian bahan" BUKAN dobel dengan tab Stok: tab Stok = jumlah bahan (berapa ayam tersedia, kloter); Pengaturan = resep menu (harga, HPP, foto, pilihan, berapa bahan terpotong per porsi, printer dapur). Diganti nama "Daftar menu, harga & resep bahan".
+
 ## Struk & printer
 - 4 printer/stasiun: Kasir (struk pelanggan), Bakaran, Ala Carte, Minuman.
 - **Bakaran dan Ala Carte isinya sama**: semua makanan + tambahan. Minuman dicetak di printer Ala Carte, di bawah garis `- - - sobek di sini - - -`, dengan jam & no antrian lagi.
