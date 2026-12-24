@@ -299,7 +299,7 @@ function sample(){return{
     {id:'m39',st:'st3',name:'Kopi',hpp:3000,cat:'Minuman',price:5000,uses:{}},
     {id:'m40',st:'st3',name:'Kopi Susu',hpp:4000,cat:'Minuman',price:6000,uses:{}},
     {id:'m41',st:'st3',name:'Air Mineral',hpp:3000,cat:'Minuman',price:5000,uses:{}},
-    {id:'m42',st:'st3',name:'Aqua Gelas',hpp:500,cat:'Minuman',price:1000,uses:{}},
+    {id:'m42',st:'st3',name:'Air Mineral Gelas',hpp:500,cat:'Minuman',price:1000,uses:{}},
     {id:'m43',st:'st3',name:'Air Hangat',hpp:500,cat:'Minuman',price:1000,uses:{}}],
   tx:[],seq:{d:'',n:0},dataV:DATA_V}}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -370,7 +370,7 @@ function stockShort(u){const fam=new Set(Object.values(typeof GRP==='function'?G
 function removeLine(i){const l=C.lines.splice(+i,1)[0];if(l&&l.done>0)C.removed.push(l)}
 function availUses(us){const u=usage(C.lines);let a=Infinity;for(const k in us){const s=stockOf(k),per=+us[k];if(!s||!(per>0))continue;a=Math.min(a,Math.floor((s.qty-(u[k]||0))/per))}return a}
 function avail(m){let a=availUses(m.uses||{});parseOpts(m.opts).forEach(g=>{if(g.choices.some(c=>Object.keys(c.su).length)){a=Math.min(a,g.choices.reduce((s,c)=>{const v=availUses(c.su);return v===Infinity?Infinity:s+Math.max(0,v)},0))}});return a}
-const od=o=>String(o||'').split(',').map(z=>z.trim()).filter(z=>z&&!/^campur$/i.test(z)).join(', ');
+const od=o=>String(o||'').split(',').map(z=>z.trim()).filter(z=>z&&!/^campur$/i.test(z)).join(', ').replace(/, \+ /g,' + ');
 const mergeUses=(...L)=>{const o={};L.forEach(us=>{for(const k in us)o[k]=(o[k]||0)+(+us[k]||0)});return o};
 function calc(){const sub=C.lines.reduce((t,l)=>t+l.price*l.qty,0);const v=Math.max(0,+C.discV||0);const disc=C.discT==='pct'?Math.round(sub*Math.min(v,100)/100):Math.min(v,sub);const dpp=sub-disc;const pct=+S.settings.tax||0;const tax=C.taxOn?Math.round(dpp*pct/100):0;return{sub,disc,dpp,tax,pct,total:dpp+tax}}
 const PAYS=['Tunai','QRIS','Transfer','Debit','GoPay','OVO','Dana'];
@@ -398,9 +398,10 @@ let editStock=null,delStock=false;
 function slog(s,from,why){S.slog=[{t:new Date().toISOString(),name:s.name,from,to:s.qty,why,by:S.settings.kasir[kasirIx]||'Kasir'},...(S.slog||[])].filter(x=>Date.now()-new Date(x.t).getTime()<62*864e5).slice(0,3000)}
 /* pilihan menu, format: "Bagian: Paha, Dada | Nasi: Pakai nasi, Tanpa nasi -4000" */
 function parseOpts(s){return String(s||'').split(/\||\n/).map(g=>{const i=g.indexOf(':');if(i<0)return null;const name=g.slice(0,i).trim();
-  const choices=g.slice(i+1).split(',').map(c=>{c=c.trim();if(!c)return null;let su={};c=c.replace(/\{\s*([^}]*?)\s*(\d+(?:[.,]\d+)?)?\s*\}/g,(_,nm,q)=>{const s=S.stock.find(x=>x.name.toLowerCase()===nm.trim().toLowerCase()||x.id===nm.trim());if(s)su[s.id]=(su[s.id]||0)+(q?+q.replace(',','.'):1);return ''}).trim();let to='';c=c.replace(/\[\s*([^\]]*?)\s*\]/g,(_,n)=>{to=n.trim();return ''}).trim();let hd=null;const hx=c.match(/\(\s*hpp\s*([+-])?\s*(\d[\d.]*)\s*\)/i);if(hx){hd=(hx[1]==='-'?-1:1)*(+hx[2].replace(/\./g,''));c=c.replace(hx[0],'').trim()}const x=c.match(/^(.*?)\s*([+-])\s*(\d[\d.]*)\s*$/);const o=x&&x[1].trim()?{name:x[1].trim(),d:(x[2]==='-'?-1:1)*(+x[3].replace(/\./g,''))}:{name:c,d:0};o.hd=hd??o.d;o.su=su;o.to=to;return o}).filter(Boolean);
+  const choices=g.slice(i+1).split(',').map(c=>{c=c.trim();if(!c)return null;let su={};c=c.replace(/\{\s*([^}]*?)\s*(\d+(?:[.,]\d+)?)?\s*\}/g,(_,nm,q)=>{const s=S.stock.find(x=>x.name.toLowerCase()===nm.trim().toLowerCase()||x.id===nm.trim());if(s)su[s.id]=(su[s.id]||0)+(q?+q.replace(',','.'):1);return ''}).trim();let to='';c=c.replace(/\[\s*([^\]]*?)\s*\]/g,(_,n)=>{to=n.trim();return ''}).trim();let hd=null;const hx=c.match(/\(\s*hpp\s*([+-])?\s*(\d[\d.]*)\s*\)/i);if(hx){hd=(hx[1]==='-'?-1:1)*(+hx[2].replace(/\./g,''));c=c.replace(hx[0],'').trim()}let hide=false;if(/^~/.test(c)){hide=true;c=c.replace(/^~\s*/,'')}const x=c.match(/^(.*?)\s*([+-])\s*(\d[\d.]*)\s*$/);const o=x&&x[1].trim()&&!/^\+\s*$/.test(x[1].trim())?{name:x[1].trim(),d:(x[2]==='-'?-1:1)*(+x[3].replace(/\./g,''))}:{name:c,d:0};o.hd=hd??o.d;o.su=su;o.to=to;if(hide)o.hide=true;
+    if(!x&&/^\+\s+\S/.test(o.name)){const mm=S.menu.find(z=>z.name.trim().toLowerCase()===o.name.replace(/^\+\s+/,'').trim().toLowerCase());if(mm){o.d=+mm.price||0;o.hd=hd??(+mm.hpp||0);o.su=Object.assign({},mm.uses||{},su)}}return o}).filter(Boolean);
   return name&&choices.length?{name,choices}:null}).filter(Boolean)}
-const label=l=>l.name+(l.opts?' ('+l.opts+')':'');
+const label=l=>l.name+(l.opts?' ('+String(l.opts).replace(/, \+ /g,' + ')+')':'');
 let pick=null;
 const twoWay=()=>!!(C.billId&&C.type==='Makan di sini');
 const twoBtns=(act,id,price)=>`<div class="tw"><button class="pay twd" data-act="${act}" data-v="${id}di">Tambahan makan di sini<small>${rp(price)}</small></button><button class="pay twb" data-act="${act}" data-v="${id}bk">Tambahan bungkus<small>${rp(price)}</small></button></div>`;
@@ -450,9 +451,9 @@ const lst=(l,ss)=>ss.some(x=>x.id===l.st)?l.st:ss[0].id;
 const sideOf=(l,s)=>(l.xs||[]).filter(x=>String(x.to).trim().toLowerCase()===String(s.name).trim().toLowerCase());
 const isMinum=s=>/minum/i.test(String(s&&s.name||''));
 const linesFor=(t,s,ss)=>{if(isMinum(s))return t.lines.filter(l=>lst(l,ss)===s.id);return t.lines.filter(l=>!isMinum(ss.find(x=>x.id===lst(l,ss))))};
-const nasiTag=o=>{const p=String(o||'').split(',').map(z=>z.trim()).filter(Boolean);let tag='',rest=[];p.forEach(z=>{if(/tanpa\s+nasi/i.test(z)){tag='tanpa nasi';const r=z.replace(/tanpa\s+nasi/i,'').trim();if(r)rest.push(r)}else if(/\bnasi\b/i.test(z)){tag='pakai nasi';const r=z.replace(/\bnasi\b/i,'').trim();if(r)rest.push(r)}else rest.push(z)});return{tag,rest:rest.map(z=>z.replace(/^\+\s*/,'pakai ')).join(', ')}};
+const nasiTag=o=>{const p=String(o||'').split(',').map(z=>z.trim()).filter(Boolean);let tag='',rest=[];p.forEach(z=>{if(/tanpa\s+nasi/i.test(z)){tag='tanpa nasi';const r=z.replace(/tanpa\s+nasi/i,'').trim();if(r)rest.push(r)}else if(/\bnasi\b/i.test(z)){tag='pakai nasi';const r=z.replace(/\bnasi\b/i,'').trim().replace(/^\+\s*/,'pakai ');if(r)rest.push(r)}else rest.push(z)});return{tag,rest:rest.join(', ')}};
 function dapur(t,sid){setW();const ss=stations(),s=ss.find(x=>x.id===sid)||ss[0],ls=linesFor(t,s,ss);const L=[center('*** '+s.name.toUpperCase()+' ***'),...(/TAMBAHAN/.test(t.type||'')?[BIG+center('>> TAMBAHAN <<')]:[]),...(/DIBATALKAN/.test(t.type||'')?[BIG+center('>> BATAL <<')]:[]),...(/KOREKSI/.test(t.type||'')?[BIG+center('>> KOREKSI <<')]:[]),...(/PESANAN \d/.test(t.type||'')?[BIG+center('>> PRE-ORDER '+(String(t.type).match(/PESANAN ([\d:]+)/)||[])[1]+' <<')]:[]),pad(t.no==null?'Open bill':'No. '+t.no,hm(t.time)),...wrap(t.type),...(t.web?['#'.repeat(W),BIG+center('PESANAN WEB'),'#'.repeat(W),BIG+('A/N '+t.web.nama.toUpperCase()).slice(0,W),...(t.web.hp?[BIG+'HP '+t.web.hp]:[]),BIG+'AMBIL JAM '+t.web.jam,center(t.web.bayar)]:t.cust?[BIG+t.cust.slice(0,W)]:[]),HR];
-  const one=l=>{const n=nasiTag(l.opts),ex=n.rest.split(',').map(z=>z.trim()).filter(z=>z&&!/tempe/i.test(z)&&!/^campur$/i.test(z)).join(' '),bt=/^BATAL /.test(l.name),base=l.name.replace(/^BATAL /,'');wrap(l.qty+'x '+(bt?'BATAL ':'')+(n.tag==='pakai nasi'?'Nasi ':'')+base+(ex?' '+ex:'')+(/tanpa\s+tempe/i.test(n.rest)?' (tanpa\u00a0tempe)':'')).forEach(x=>L.push(BIG+x.replace(/\u00a0/g,' ')));if(!n.tag&&od(l.opts))wrap('   '+od(l.opts)).forEach(x=>L.push(BIG+x));if(l.note)L.push(BIG+'  > '+l.note)};const din=/Makan di sini/.test(t.type||''),nb=ls.filter(l=>!(din&&l.bk)),bb=ls.filter(l=>din&&l.bk);if(nb.length&&bb.length)L.push(BIG+center('** MAKAN DI SINI **'));nb.forEach(one);if(bb.length){if(nb.length)L.push('');L.push(BIG+center('** BUNGKUS **'));bb.forEach(one)}
+  const one=l=>{const n=nasiTag(l.opts),pl=n.rest.split(',').map(z=>z.trim()).filter(z=>/^\+\s/.test(z)),ex=n.rest.split(',').map(z=>z.trim()).filter(z=>z&&!/^\+\s/.test(z)&&!/tempe/i.test(z)&&!/^campur$/i.test(z)).join(' '),bt=/^BATAL /.test(l.name),base=l.name.replace(/^BATAL /,'');wrap(l.qty+'x '+(bt?'BATAL ':'')+(n.tag==='pakai nasi'?'Nasi ':'')+base+(ex?' '+ex:'')+(/tanpa\s+tempe/i.test(n.rest)?' (tanpa\u00a0tempe)':'')).forEach(x=>L.push(BIG+x.replace(/\u00a0/g,' ')));if(!n.tag&&od(l.opts.split(',').filter(z=>!/^\s*\+\s/.test(z)).join(',')))wrap('   '+od(l.opts.split(',').filter(z=>!/^\s*\+\s/.test(z)).join(','))).forEach(x=>L.push(BIG+x));pl.forEach(z=>wrap('   '+z).forEach(x=>L.push(BIG+x)));if(l.note)L.push(BIG+'  > '+l.note)};const din=/Makan di sini/.test(t.type||''),nb=ls.filter(l=>!(din&&l.bk)),bb=ls.filter(l=>din&&l.bk);if(nb.length&&bb.length)L.push(BIG+center('** MAKAN DI SINI **'));nb.forEach(one);if(bb.length){if(nb.length)L.push('');L.push(BIG+center('** BUNGKUS **'));bb.forEach(one)}
   L.push(HR);if(t.web){L.push('#'.repeat(W),BIG+center('WEB: '+t.web.nama.toUpperCase().slice(0,W-5)),...(t.web.hp?[center('HP '+t.web.hp)]:[]),'#'.repeat(W))}if(t.void)L.push(center('*** DIBATALKAN ***'));return L}
 const tickets=t=>{const ss=stations();return ss.map(s=>({s,L:linesFor(t,s,ss).length?dapur(t,s.id):null})).filter(x=>x.L)};
 const toText=L=>L.filter(s=>s!==LOGO).map(s=>s.replace(BIG,'')).join('\n');
@@ -1240,7 +1241,7 @@ function clickAct(a,v){
   case 'qadd':{const [id,md]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)];const m=menuOf(id);if(!m)return;addMode=md;addLine(m,'',m.price,+m.hpp||0);addMode='';$('#dlg').hidden=true;scrollNew=true;render();break}
   case 'psel':{const [i,j]=v.split(':').map(Number);pick.sel[i]=j;drawPick();break}
   case 'padd':{addMode=v||'';const m=menuOf(pick.id);if(!m)return;const g=parseOpts(m.opts),us=mergeUses(m.uses||{},...g.map((x,i)=>x.choices[pick.sel[i]].su));if(availUses(us)<=0&&!noStk()){toast('Stok pilihan itu habis');return}
-    addLine(m,g.map((x,i)=>x.choices[pick.sel[i]].name).join(', '),m.price+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].d,0),+m.hpp?Math.max(0,+m.hpp+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].hd,0)):0,us,g.map((x,i)=>x.choices[pick.sel[i]]).filter(c=>c.to).map(c=>({to:c.to,n:c.name})));addMode='';pick=null;$('#dlg').hidden=true;scrollNew=true;render();warnFree();break}
+    addLine(m,g.map((x,i)=>x.choices[pick.sel[i]]).filter(c=>!c.hide).map(c=>c.name).join(', '),m.price+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].d,0),+m.hpp?Math.max(0,+m.hpp+g.reduce((a,x,i)=>a+x.choices[pick.sel[i]].hd,0)):0,us,g.map((x,i)=>x.choices[pick.sel[i]]).filter(c=>c.to).map(c=>({to:c.to,n:c.name})));addMode='';pick=null;$('#dlg').hidden=true;scrollNew=true;render();warnFree();break}
   case 'inc':{const l=C.lines[v];if(C.billId&&l&&l.done){if(!oldOpen)return;if(availUses(luses(l))<=0){toast('Stok tidak cukup');return}corr(v,1);render();break}if(availUses(luses(l))<=0&&!noStk()){toast('Stok tidak cukup');return}l.qty++;render();break}
   case 'dec':{const l=C.lines[v];if(C.billId&&l&&l.done){if(!oldOpen)return;corr(v,-1);render();break}l.qty--;if(l.qty<=0){l.qty=1;removeLine(v)}render();break}
   case 'del':{const l=C.lines[v];if(C.billId&&l&&l.done){if(!oldOpen)return;corr(v,-l.qty);render();break}removeLine(v);render();break}
@@ -1445,7 +1446,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-0203';
+const APP_V='20261225-0220';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1461,6 +1462,8 @@ if(SY.role!=='pantau'&&!S.settings.renAG){let ch=0;const NEW='Air Mineral Gelas'
   if(Array.isArray(S.settings.lhItems))S.settings.lhItems.forEach(it=>{if(/^aqua\s*gelas$/i.test(it.n)){(S.lh||[]).forEach(r=>{if(r&&r.stk&&r.stk[it.n]&&!r.stk['Air Mineral gelas']){r.stk['Air Mineral gelas']=r.stk[it.n];delete r.stk[it.n]}});it.n='Air Mineral gelas'}if(Array.isArray(it.m)&&it.m.some(x=>/^aqua\s*gelas$/i.test(x))&&!it.m.includes(NEW)){it.m.push(NEW)}});
   else (S.lh||[]).forEach(r=>{if(r&&r.stk&&r.stk['Aqua gelas']&&!r.stk['Air Mineral gelas']){r.stk['Air Mineral gelas']=r.stk['Aqua gelas'];delete r.stk['Aqua gelas']}});
   S.settings.renAG=1;save()}
+/* 25 Des 2026 (Rahmad): pilihan tambahan satu paket di menu bakar — buah pisang +1.000 (stok tidak dicatat) & Air Mineral Gelas (harga ikut menu Air Mineral Gelas) */
+if(SY.role!=='pantau'&&!S.settings.addBM){S.menu.forEach(m=>{if(!/(^|\|)\s*Paket\s*:/i.test(m.opts||''))return;if(!/Buah\s*:/i.test(m.opts))m.opts+=' | Buah: ~Tanpa buah, + Buah pisang +1000 (hpp 0)';if(!/Minum\s*:/i.test(m.opts))m.opts+=' | Minum: ~Tanpa minum, + Air Mineral Gelas'});S.settings.addBM=1;save()}
 const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};sySave();
 let syHooked=false,fbDb=null,fbUser=null,syState='off',syConn=false,syLast={},syRemote={},syPend={},syBase=null,syT1=null,syT2=null,syT3=null,syAsk=null,syMsg='',syBusy=false,syRefs=[],syDefer=false,syGotData=false;
 const syOn=()=>syState==='on'&&!!fbDb;
@@ -1613,7 +1616,7 @@ function onlBar(){const n=onlPending().length;let b=document.getElementById('onl
 function onlMenu(){const fams=Object.keys(GRP()),famOfId=id=>{const s=stockOf(id);const f=s&&famOf(s.name);return fams.includes(f)?f:null};
   const fr={};fams.forEach(f=>fr[f]=Math.max(0,freeNow(f)));
   const okU=us=>{if(availUses(us)<=0)return false;for(const id in us){const f=famOfId(id);if(f&&fr[f]<=0)return false}return true};
-  return S.menu.filter(m=>!m.hide&&!m.off).map(m=>{const g=parseOpts(m.opts);const gs=g.map(x=>({n:x.name,ch:x.choices.map(c=>({n:/^campur$/i.test(c.name)?'Ayam (paha/dada bebas)':c.name,v:c.name,d:c.d||0,ok:okU(mergeUses(m.uses||{},c.su))}))}));
+  return S.menu.filter(m=>!m.hide&&!m.off).map(m=>{const g=parseOpts(m.opts);const gs=g.map(x=>({n:x.name,ch:x.choices.map(c=>({n:/^campur$/i.test(c.name)?'Ayam (paha/dada bebas)':c.name,v:c.name,d:c.d||0,...(c.hide?{h:1}:{}),ok:okU(mergeUses(m.uses||{},c.su))}))}));
     const ok=g.length?gs.every(x=>x.ch.some(c=>c.ok)):okU(m.uses||{});return{id:m.id,n:m.name,c:m.cat||'Lainnya',p:+m.price||0,g:gs,ok}})}
 function onlPublish(force){if(!syOn()||SY.role!=='utama')return;const st=onlSet(),menu=JSON.stringify(onlMenu()),info=JSON.stringify({acc:!!st.onlOn,min:+st.onlMin||150000,buka:st.onlBuka||'08:00',tutup:st.onlTutup||'20:00',ob:st.onlFrom||'08:30',ot:st.onlTo||'18:30',qm:(()=>{try{return kqOn()?Math.ceil(kBusy().min/5)*5:0}catch(e){return 0}})(),nama:st.name,wa:'6281368535553',upd:Date.now()});
   const u={};if(force||onlPubLast.menu!==menu)u['pub/menu']=menu;if(force||onlPubLast.info!==info||Date.now()-(onlPubLast.at||0)>5*60e3)u['pub/info']=info;
@@ -1897,7 +1900,7 @@ function lhPoHTML(x,ro){const R=x.R,M=R.pom||[];
   if(x.poNew.length)h+=` <button class="btn ghost" data-act="lhpfill" ${ro?'disabled':''}>Isi dari pre-order yang diambil hari ini (${x.poNew.length})</button>`;
   return h+'</p>'}
 /* nama pesanan ala dapur: "20 Nasi Ayam Bakar Paha" */
-function lhDesc(l){const base=String(l.name||'').replace(/^BATAL /,''),op=String(l.opts||''),nasi=lhNasi(l)&&!/^nasi/i.test(base),bg=(op.match(/\b(Paha|Dada)\b/)||[])[1];return l.qty+' '+(nasi?'Nasi ':'')+base+(bg?' '+bg:'')+(/tanpa\s+tempe/i.test(op)?' (tanpa tempe)':'')}
+function lhDesc(l){const base=String(l.name||'').replace(/^BATAL /,''),op=String(l.opts||''),nasi=lhNasi(l)&&!/^nasi/i.test(base),bg=(op.match(/\b(Paha|Dada)\b/)||[])[1];return l.qty+' '+(nasi?'Nasi ':'')+base+(bg?' '+bg:'')+(/tanpa\s+tempe/i.test(op)?' (tanpa tempe)':'')+op.split(',').map(z=>z.trim()).filter(z=>/^\+\s/.test(z)).map(z=>' '+z).join('')}
 function lhPoOpts(d){const a=addDays(d,-14),b=addDays(d,14);return (S.pre||[]).filter(p=>p&&p.date>=a&&p.date<=b&&!p.cancel).sort((x,y)=>x.date<y.date?1:-1).map(p=>(p.lines||[]).map(lhDesc).join(', ')+' · '+(p.cust||'-')).filter((v,i,A)=>A.indexOf(v)===i).slice(0,60)}
 
 const LH_GRP={COGS:'Bahan baku (COGS)',OPEX:'Biaya operasional (OPEX)',OWNER:'Keperluan pemilik',KASBON:'Kasbon pegawai'},LH_GK=['COGS','OPEX','OWNER','KASBON'];
@@ -1917,7 +1920,7 @@ let lhDate=null,lhT=null,lhDel=null;
 const lhKey=id=>{const s=stockOf(id);return s?(famKey(s.name)||s.name):null};
 const lhNasi=l=>{const n=String(l.name||'').replace(/^BATAL /,'').trim();return /^nasi\b/i.test(n)||/(^|,\s*)(pakai )?nasi\b/i.test(l.opts||'')};
 function lhManSold(it,lines){const M=Array.isArray(it.m)?it.m.map(x=>String(x).trim().toLowerCase()):[];let q=0;
-  lines.forEach(([l,n])=>{if(it.m==='@nasi'?lhNasi(l):M.includes(String(l.name||'').trim().toLowerCase()))q+=n});return q}
+  lines.forEach(([l,n])=>{if(it.m==='@nasi'?lhNasi(l):M.includes(String(l.name||'').trim().toLowerCase()))q+=n;else if(it.m!=='@nasi')String(l.opts||'').split(',').forEach(z=>{z=z.trim();if(/^\+\s/.test(z)&&M.includes(z.replace(/^\+\s+/,'').toLowerCase()))q+=n})});return q}
 const lhLinked=it=>it.m==='@nasi'||(Array.isArray(it.m)&&it.m.length>0);
 function lhCalc(d){const R=lhOf(d)||{},T=S.tx.filter(t=>dkey(t.time)===d),ok=T.filter(t=>!t.void),Lt=closeOf(d),Ly=closeOf(addDays(d,-1)),cut=Lt&&Lt.t?new Date(Lt.t).getTime():Infinity;
   const ci=cashIn(d,ok),by=ci.by,sm=f=>ok.reduce((a,t)=>a+(+f(t)||0),0);
@@ -1987,7 +1990,7 @@ function lhRefresh(){const d=lhDate||dkey(),x=lhCalc(d),o=lhVals(x);document.que
 /* input laporan: data-lh="cash.siang" / "nt.QRIS" / "out.0.amt" / "stk.Nasi.sisa" / "kasir" / "note" */
 /* tebakan nama menu saat mengetik kolom pesanan (Rahmad 25 Des: daftar riwayat pre-order menutupi layar) — "20 nasi a" → Nasi Ayam Bakar, Nasi Ayam Bakar Taliwang… */
 function lhSugList(v){v=String(v);const k=Math.max(v.lastIndexOf(','),v.lastIndexOf('+'),v.lastIndexOf('\n')),head=v.slice(0,k+1),last=v.slice(k+1),m=last.match(/^\s*(\d+\s*x?\s*)?(nasi\s+)?(.*)$/i);if(!m)return[];const q=(m[3]||'').trim().toLowerCase();if(!q)return[];
-  const nasi=!!m[2],ms=S.menu.filter(x=>x.name&&(!nasi||/makanan/i.test(x.cat||'')));const sc=x=>{const n=x.name.toLowerCase();return n.startsWith(q)?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:9};
+  const nasi=!!m[2],xs=[];if(!nasi)S.menu.forEach(z=>parseOpts(z.opts).forEach(g=>g.choices.forEach(c=>{const n=c.name.replace(/^\+\s+/,'');if(/^\+\s/.test(c.name)&&!S.menu.some(y=>y.name.toLowerCase()===n.toLowerCase())&&!xs.some(y=>y.name===n))xs.push({name:n})})));const ms=S.menu.filter(x=>x.name&&(!nasi||/makanan/i.test(x.cat||''))).concat(xs);const sc=x=>{const n=x.name.toLowerCase();return n.startsWith(q)?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:9};
   return ms.map(x=>({x,s:sc(x)})).filter(o=>o.s<9).sort((a,b)=>a.s-b.s||a.x.name.length-b.x.name.length).slice(0,5).map(o=>{const nm=(nasi&&!/^nasi/i.test(o.x.name)?'Nasi ':'')+o.x.name;return{t:(head?head.replace(/\s*$/,'')+(/\n\s*$/.test(head)?'\n':' '):'')+(m[1]?m[1].trim()+' ':'')+nm,nm}})}
 let lhSugEl=null;
 function lhSug(el){lhSugHide();const L=lhSugList(el.value);if(!L.length||document.activeElement!==el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='lhsug';d.style.left=(r.left+scrollX)+'px';d.style.top=(r.bottom+scrollY+2)+'px';d.style.minWidth=r.width+'px';
@@ -2154,7 +2157,7 @@ function onlHTML(){if(!SY.role||SY.role!=='utama'||!fbUser)return '';const st=on
 function onlItems(o){try{return JSON.parse(o.items||'[]')}catch(e){return[]}}
 function onlLines(o){const out=[],miss=[];onlItems(o).forEach(it=>{const m=menuOf(it.id);if(!m){miss.push(it.n||it.id);return}const g=parseOpts(m.opts),names=String(it.o||'').split(',').map(z=>z.trim()).filter(Boolean),ch=g.map((x,i)=>x.choices.find(c=>c.name===names[i])||x.choices[0]);
   const price=m.price+ch.reduce((a,c)=>a+(c.d||0),0),cost=+m.hpp?Math.max(0,+m.hpp+ch.reduce((a,c)=>a+(c.hd||0),0)):0;
-  out.push({id:m.id,name:m.name,opts:ch.map(c=>c.name).join(', '),price,cost,uses:mergeUses(m.uses||{},...ch.map(c=>c.su)),qty:Math.max(1,Math.min(99,+it.q||1)),note:'',xs:ch.filter(c=>c.to).map(c=>({to:c.to,n:c.name})),bk:false,done:0})});return{lines:out,miss}}
+  out.push({id:m.id,name:m.name,opts:ch.filter(c=>!c.hide).map(c=>c.name).join(', '),price,cost,uses:mergeUses(m.uses||{},...ch.map(c=>c.su)),qty:Math.max(1,Math.min(99,+it.q||1)),note:'',xs:ch.filter(c=>c.to).map(c=>({to:c.to,n:c.name})),bk:false,done:0})});return{lines:out,miss}}
 function onlShow(){Object.keys(onlV).forEach(k=>delete onlV[k]);const L=onlPending(),R=Object.entries(onl).filter(([k,o])=>o&&o.st!=='baru'&&Date.now()-(o.at||0)<864e5).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,10);
   $('#dlg').innerHTML=`<div class="box" role="dialog" aria-modal="true" style="max-width:620px"><div class="bh"><h2>&#128718; Pesanan online</h2><button class="x" data-act="close" aria-label="Tutup">&times;</button></div>
   ${L.length?L.map(([id,o])=>{const {lines,miss}=onlLines(o),tot=lines.reduce((a,l)=>a+l.price*l.qty,0),q=o.bayar==='qris';return `<div class="onlcard"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:17px">${esc(o.nama)}</b><a class="btn ghost" href="https://wa.me/${esc(o.wa)}" target="_blank" rel="noopener">WA ${esc(o.wa)}</a></div>

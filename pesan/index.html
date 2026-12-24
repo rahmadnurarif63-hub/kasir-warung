@@ -199,7 +199,7 @@ function waLink(n,j,c){const t=cart.reduce((a,x)=>a+x.q*x.p,0);return 'https://w
 function watch(id){close();open('<div class="stat"><div class="spin"></div><b>Memuat status pesanan…</b></div>');const r=db.ref('online/'+id);watching=r;
   r.on('value',s=>{const o=s.val();if(!o){$('#sh').innerHTML='<div class="stat"><div class="ic">&#10067;</div><b>Pesanan tidak ditemukan.</b><button class="sec" data-a="close">Tutup</button></div>';return}
     const M=mine();const k=M.find(x=>x.id===id);if(k&&k.st!==o.st){k.st=o.st;setMine(M);renderMine()}
-    let items=[];try{items=JSON.parse(o.items)}catch(e){}const list=`<div style="text-align:left;margin-top:6px">${items.map(x=>`<div class="ln"><span>${x.q}x ${esc(x.n)}${x.o?` <small>(${esc(String(x.o).split(',').filter(z=>!/^\s*campur\s*$/i.test(z)).join(',').trim())})</small>`:''}</span></div>`).join('')}<div class="tot"><span>Total</span><span>${rp(o.total)}</span></div></div>`;
+    let items=[];try{items=JSON.parse(o.items)}catch(e){}const list=`<div style="text-align:left;margin-top:6px">${items.map(x=>`<div class="ln"><span>${x.q}x ${esc(x.n)}${x.o?` <small>(${esc(String(x.o).split(',').filter(z=>!/^\s*(campur|tanpa buah|tanpa minum)\s*$/i.test(z)).join(',').replace(/,\s*\+ /g,' + ').trim())})</small>`:''}</span></div>`).join('')}<div class="tot"><span>Total</span><span>${rp(o.total)}</span></div></div>`;
     const wa=`<a class="sec" style="display:block;text-decoration:none" href="https://wa.me/${WA}?text=${encodeURIComponent('Halo, saya '+o.nama+' tanya pesanan online jam '+o.jam)}" target="_blank" rel="noopener">&#128172; Chat warung</a>`;
     $('#sh').innerHTML=o.st==='baru'?`<div class="stat"><div class="spin"></div><h3 style="justify-content:center">Menunggu konfirmasi kasir</h3><p>Pesanan atas nama <b>${esc(o.nama)}</b>, ambil jam <b>${esc(o.jam)}</b>.<br>Halaman ini otomatis berubah kalau sudah dicek. Jangan ditutup ya.</p>${list}${wa}<button class="sec" data-a="close">Tutup</button></div>`
       :STEP[o.st]?stepView(o,list,wa)
@@ -234,7 +234,7 @@ document.addEventListener('click',e=>{const dl=e.target.closest('#qrisDl');if(dl
   else if(a==='add'){const m=MENU.find(x=>x.id===v);if(!m||!m.ok)return;pick={id:v,q:1,sel:(m.g||[]).map(g=>Math.max(0,g.ch.findIndex(c=>c.ok)))};showPick()}
   else if(a==='sel'){const[i,j]=v.split(':').map(Number);pick.sel[i]=j;showPick()}
   else if(a==='pq'){pick.q=Math.max(1,Math.min(50,pick.q+(+v)));showPick()}
-  else if(a==='padd'){const m=MENU.find(x=>x.id===pick.id),ch=(m.g||[]).map((g,i)=>g.ch[pick.sel[i]]),ov=ch.map(c=>c.v).join(', '),ol=ch.map(c=>c.n).filter(x=>!/paha\/dada bebas/.test(x)).join(', '),p=m.p+ch.reduce((a,c)=>a+(c.d||0),0);
+  else if(a==='padd'){const m=MENU.find(x=>x.id===pick.id),ch=(m.g||[]).map((g,i)=>g.ch[pick.sel[i]]),ov=ch.map(c=>c.v).join(', '),ol=ch.filter(c=>!c.h).map(c=>c.n).filter(x=>!/paha\/dada bebas/.test(x)).join(', ').replace(/, \+ /g,' + '),p=m.p+ch.reduce((a,c)=>a+(c.d||0),0);
     const ex=cart.find(x=>x.id===m.id&&x.ov===ov);if(ex)ex.q+=pick.q;else cart.push({id:m.id,n:m.n,ov,ol,p,q:pick.q});saveCart();close();cbar();menu()}
   else if(a==='cart')showCart();
   else if(a==='cq'){const[i,d]=v.split(':').map(Number);cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);saveCart();cbar();menu();showCart()}
