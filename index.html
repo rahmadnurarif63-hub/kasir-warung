@@ -206,6 +206,8 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .lhw .lhpom input[data-lh$=".nama"]{min-width:280px}
 .lhw .lhsub2{margin:12px 0 2px;font-weight:800;color:var(--pc)}.lhw .lhsub2 small{font-weight:500;color:#64748b}
 .lhw .lhpart .lhres+.lhsub2{margin-top:18px}
+.lhsug{position:absolute;z-index:30;background:#fff;border:1.5px solid #c4b5fd;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;max-width:92vw}
+.lhsug button{border:0;background:none;text-align:left;padding:10px 14px;font:inherit;font-size:16px;cursor:pointer;border-bottom:1px solid #eee}.lhsug button:last-child{border-bottom:0}.lhsug button:active,.lhsug button:hover{background:#f5f3ff}
 .lhw .lhreal{margin:22px 0 0;font-weight:800;font-size:15px;color:#15803d;border-top:2px dashed #cbd5e1;padding-top:12px}.lhw .lhreal small{font-weight:500;color:#64748b}
 
 .lhw .lhh4{margin:14px 0 6px;color:#15803d}.lhw .lhmet td,.lhw .lhmet th{font-size:15px}
@@ -1442,7 +1444,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-0118';
+const APP_V='20261225-0135';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1876,16 +1878,15 @@ const LH_KIND=['DP','Pelunasan','Lunas'];
 const lhTgl=iso=>{const t=new Date(iso);return isNaN(t)?'':t.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+p2(t.getHours())+':'+p2(t.getMinutes())};
 const lhTg=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';
 function lhPoHTML(x,ro){const R=x.R,M=R.pom||[];
-  let h=`<p class="mut small" style="margin:2px 0 6px">1 baris = 1 pembayaran. Kolom pesanan bisa diketik atau dipilih dari daftar pre-order. Yang <b>tunai</b> ikut dihitung ke uang real.</p>`;
+  let h=`<p class="mut small" style="margin:2px 0 6px">1 baris = 1 pembayaran. Ketik jumlah + nama menu (misal <b>20 nasi a</b>), nanti muncul tebakan nama menu. Yang <b>tunai</b> ikut dihitung ke uang real.</p>`;
   if(M.length)h+=`<div class="scroll"><table class="tbl lht lhpom"><thead><tr><th>Pesanan</th><th>Bayar</th><th>Metode</th><th>Tanggal bayar</th><th class="r">Jumlah</th><th></th></tr></thead><tbody>${M.map((o,i)=>`<tr>
-    <td><input class="in" list="lhpoL" data-lh="pom.${i}.nama" value="${esc(o.nama||'')}" placeholder="ketik / pilih pesanan" ${ro?'disabled':''}></td>
+    <td><input class="in" autocomplete="off" data-lh="pom.${i}.nama" value="${esc(o.nama||'')}" placeholder="misal: 20 nasi ayam bakar" ${ro?'disabled':''}></td>
     <td><select class="in" data-lh="pom.${i}.kind" ${ro?'disabled':''}>${LH_KIND.map(k=>`<option ${o.kind===k?'selected':''}>${k}</option>`).join('')}</select></td>
     <td><select class="in" data-lh="pom.${i}.m" ${ro?'disabled':''}>${PAYS.map(k=>`<option ${o.m===k?'selected':''}>${k}</option>`).join('')}</select></td>
     <td><input type="date" class="in" data-lh="pom.${i}.tgl" value="${esc(o.tgl||x.d)}" ${ro?'disabled':''}></td>
     <td class="r"><input class="in r lhin" inputmode="numeric" data-lh="pom.${i}.amt" value="${esc(lhV(o.amt))}" placeholder="0" ${ro?'disabled':''}></td>
     <td><button class="btn ${lhDel==='p'+i?'red':'ghost'}" data-act="lhpdel" data-v="${i}" ${ro?'disabled':''}>${lhDel==='p'+i?'Yakin?':'Hapus'}</button></td></tr>`).join('')}
 </tbody></table></div>`;
-  h+=`<datalist id="lhpoL">${lhPoOpts(x.d).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
   h+=`<p style="margin:6px 0 10px"><button class="btn ghost" data-act="lhpadd" ${ro?'disabled':''}>+ Tambah baris pembayaran</button>`;
   if(x.poNew.length)h+=` <button class="btn ghost" data-act="lhpfill" ${ro?'disabled':''}>Isi dari pre-order yang diambil hari ini (${x.poNew.length})</button>`;
   return h+'</p>'}
@@ -1978,7 +1979,16 @@ function lhVals(x){const st=lhSt(x.selT),o={};
   return o}
 function lhRefresh(){const d=lhDate||dkey(),x=lhCalc(d),o=lhVals(x);document.querySelectorAll('[data-lhv]').forEach(e=>{const k=e.dataset.lhv;if(k in o&&e.innerHTML!==o[k])e.innerHTML=o[k]});document.querySelectorAll('[data-lhph]').forEach(e=>{const k=e.dataset.lhph;if(k in o)e.placeholder=o[k]?String(o[k]).replace(/<[^>]*>/g,''):'0'})}
 /* input laporan: data-lh="cash.siang" / "nt.QRIS" / "out.0.amt" / "stk.Nasi.sisa" / "kasir" / "note" */
-function lhInput(el){if(lhRO())return;if(el.classList.contains('lhin'))lhFmt(el);const d=lhDate||dkey(),R=lhGet(d),p=el.dataset.lh.split('.'),v=el.type==='checkbox'?el.checked:el.value;
+/* tebakan nama menu saat mengetik kolom pesanan (Rahmad 25 Des: daftar riwayat pre-order menutupi layar) — "20 nasi a" → Nasi Ayam Bakar, Nasi Ayam Bakar Taliwang… */
+function lhSugList(v){const segs=String(v).split(','),last=segs[segs.length-1],m=last.match(/^\s*(\d+\s*x?\s*)?(nasi\s+)?(.*)$/i);if(!m)return[];const q=(m[3]||'').trim().toLowerCase();if(!q)return[];
+  const nasi=!!m[2],ms=S.menu.filter(x=>x.name&&(!nasi||/makanan/i.test(x.cat||'')));const sc=x=>{const n=x.name.toLowerCase();return n.startsWith(q)?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:9};
+  return ms.map(x=>({x,s:sc(x)})).filter(o=>o.s<9).sort((a,b)=>a.s-b.s||a.x.name.length-b.x.name.length).slice(0,5).map(o=>{const nm=(nasi&&!/^nasi/i.test(o.x.name)?'Nasi ':'')+o.x.name;return{t:segs.slice(0,-1).concat([' '.repeat(segs.length>1?1:0)+(m[1]?m[1].trim()+' ':'')+nm]).join(',').replace(/^\s+/,''),nm}})}
+let lhSugEl=null;
+function lhSug(el){lhSugHide();const L=lhSugList(el.value);if(!L.length||document.activeElement!==el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='lhsug';d.style.left=(r.left+scrollX)+'px';d.style.top=(r.bottom+scrollY+2)+'px';d.style.minWidth=r.width+'px';
+  L.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.nm;b.addEventListener('pointerdown',e=>{e.preventDefault();el.value=o.t;el._noSug=1;lhInput(el);el._noSug=0;lhSugHide();el.focus()});d.appendChild(b)});document.body.appendChild(d);lhSugEl=d}
+function lhSugHide(){if(lhSugEl){lhSugEl.remove();lhSugEl=null}}
+document.addEventListener('focusout',e=>{if(e.target&&e.target.dataset&&/\.nama$/.test(e.target.dataset.lh||''))setTimeout(lhSugHide,150)});
+function lhInput(el){if(lhRO())return;if(el.classList.contains('lhin'))lhFmt(el);if(!el._noSug&&/^pom\.\d+\.nama$/.test(el.dataset.lh))setTimeout(()=>lhSug(el),0);const d=lhDate||dkey(),R=lhGet(d),p=el.dataset.lh.split('.'),v=el.type==='checkbox'?el.checked:el.value;
   if(p[0]==='pom'){const o=(R.pom||[])[+p[1]];if(!o)return;o[p[2]]=v}
   else if(p[0]==='out'){const o=R.out[+p[1]];if(!o)return;o[p[2]]=v;if(p[2]==='jenis'){const g=(LH_OUT.find(x=>x[0]===v)||[])[1];if(g){o.grp=g;const s=document.querySelector(`[data-lh="out.${p[1]}.grp"]`);if(s)s.value=g}}}
   else if(p[0]==='stk'){R.stk=R.stk||{};const it=R.stk[p[1]]||(R.stk[p[1]]={});it[p[2]]=v}
