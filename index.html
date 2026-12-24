@@ -18,13 +18,12 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Archivo',system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 body.pomode .top{background:linear-gradient(90deg,#7f1d1d,#dc2626 35%,#ea580c 70%,#f59e0b)}
-body.pomode::before,body.pomode::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9}
+body.pomode::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9}
 body.pomode::before{box-shadow:inset 0 0 34px 10px rgba(255,80,0,.85),inset 0 0 90px 24px rgba(255,170,0,.45);animation:poFl 1.3s ease-in-out infinite alternate}
-body.pomode .pos{padding-bottom:46px}
-body.pomode::after{top:auto;height:56px;background:radial-gradient(24px 48px at 16px 100%,#ffe066 0 30%,#ff8c00 55%,rgba(255,60,0,.85) 72%,transparent 74%) 0 100%/32px 56px repeat-x,radial-gradient(16px 34px at 9px 100%,#fff3b0 0 25%,#ffb000 55%,rgba(255,80,0,.8) 72%,transparent 74%) 14px 100%/30px 60px repeat-x;transform-origin:bottom;animation:poFb .55s ease-in-out infinite alternate;opacity:.92}
+body.pomode .pos{padding-bottom:128px}
 @keyframes poFl{from{opacity:.65}to{opacity:1}}
-@keyframes poFb{0%{transform:scaleY(.82);background-position:0 100%,14px 100%}100%{transform:scaleY(1.08);background-position:10px 100%,4px 100%}}
-@media(prefers-reduced-motion:reduce){body.pomode::before,body.pomode::after{animation:none}}
+@media(prefers-reduced-motion:reduce){body.pomode::before{animation:none}}
+#poFire{position:fixed;left:0;right:0;bottom:0;width:100%;height:160px;pointer-events:none;z-index:9}
 .pobig{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,#7f1d1d,#dc2626,#ea580c);color:#fff;font-weight:900;font-size:34px;letter-spacing:.06em;text-shadow:0 2px 0 #7f1d1d,0 0 14px rgba(255,200,0,.8);box-shadow:0 0 18px rgba(255,90,0,.55)}
 .pobig small{font-size:16px;font-weight:700;letter-spacing:0;text-shadow:none;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:999px}
 body.pomode .paper{outline:4px solid #ea580c;outline-offset:-4px}
@@ -205,6 +204,8 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .lhw .lhres{display:flex;justify-content:space-between;align-items:center;margin:6px -12px -4px;padding:10px 12px;background:color-mix(in srgb,var(--pc) 15%,#fff);font-weight:800;font-size:16px;color:var(--pc)}
 .lhw .lhres b{font-size:18px}
 .lhw .lhpom input[data-lh$=".nama"]{min-width:280px}
+.lhw .lhsub2{margin:12px 0 2px;font-weight:800;color:var(--pc)}.lhw .lhsub2 small{font-weight:500;color:#64748b}
+.lhw .lhpart .lhres+.lhsub2{margin-top:18px}
 .lhw .lhreal{margin:22px 0 0;font-weight:800;font-size:15px;color:#15803d;border-top:2px dashed #cbd5e1;padding-top:12px}.lhw .lhreal small{font-weight:500;color:#64748b}
 
 .lhw .lhh4{margin:14px 0 6px;color:#15803d}.lhw .lhmet td,.lhw .lhmet th{font-size:15px}
@@ -1074,6 +1075,24 @@ function vSet(){const st=S.settings;if(syAsk)setOpen.add('sy');const SR=window._
   ${setSec('data','&#128190;','Backup, pindahan &amp; data',`backup ke file · pulihkan dari file${on?' · cek data vs cloud':''}`,()=>setNoH3(mvHTML())+`<h3>Data</h3><button class="btn ${resetAsk?'red':'ghost'}" data-act="reset">${resetAsk?'Yakin? Semua transaksi, menu, dan stok kembali ke contoh':'Reset ke data contoh'}</button>`)}
   </section>`}
 /* Pengaturan per kategori (Rahmad 24 Des: tampilan amburadul → hanya judul bab, dipencet baru muncul isinya) */
+/* api di bawah layar saat mode pre-order (Rahmad 25 Des: harus kelihatan api asli) — simulasi api piksel (panas naik & mendingin acak) + bara beterbangan, digambar kecil lalu diperbesar halus */
+let FIRE=null;
+function fireOn(on){if(!on){if(FIRE){cancelAnimationFrame(FIRE.r);FIRE.c.remove();FIRE=null}return}if(FIRE)return;
+  const c=document.createElement('canvas');c.id='poFire';document.body.appendChild(c);const g=c.getContext('2d');let W=0,H=80;
+  const fit=()=>{W=Math.max(200,Math.ceil(innerWidth/2));c.width=W;c.height=H};fit();
+  /* sprite bulatan cahaya (putih-kuning, oranye, merah) untuk partikel api, ditumpuk dengan mode 'lighter' */
+  const spr=cols=>{const k=document.createElement('canvas');k.width=k.height=64;const x=k.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);cols.forEach(([o,cl])=>r.addColorStop(o,cl));x.fillStyle=r;x.fillRect(0,0,64,64);return k};
+  const S1=spr([[0,'rgba(255,225,130,.9)'],[.35,'rgba(255,170,50,.7)'],[1,'rgba(255,120,0,0)']]),S2=spr([[0,'rgba(255,180,50,.95)'],[.5,'rgba(255,100,10,.55)'],[1,'rgba(200,30,0,0)']]),S3=spr([[0,'rgba(220,60,10,.7)'],[.6,'rgba(150,20,0,.3)'],[1,'rgba(80,0,0,0)']]);
+  const P=[],E=[];let last=0;FIRE={c,r:0};addEventListener('resize',fit);
+  const step=ts=>{if(!FIRE)return;FIRE.r=requestAnimationFrame(step);if(ts-last<33)return;last=ts;const T=ts/1000;
+    g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'rgba(20,5,0,0)');bg.addColorStop(.55,'rgba(30,8,0,.15)');bg.addColorStop(.8,'rgba(25,6,0,.8)');bg.addColorStop(1,'rgba(10,2,0,1)');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    const n=Math.round(W/4.5);for(let i=0;i<n;i++){const x=Math.random()*W,f=.55+.45*Math.sin(x*.045+T*1.7)*Math.sin(x*.013-T*.9);if(Math.random()>f)continue;P.push({x,y:H+10-Math.random()*8,vx:(Math.random()-.5)*.5,vy:-(.8+Math.random()*1.2)*(.7+f*.8),r:8+Math.random()*10*(.6+f),t:0,l:18+Math.random()*22*(.5+f),ph:Math.random()*6})}
+    if(Math.random()<.5)E.push({x:Math.random()*W,y:H-15,vx:(Math.random()-.5)*.8,vy:-(1+Math.random()*1.5),l:50+Math.random()*50,a:0});
+    g.globalCompositeOperation='lighter';
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.t++;const k=p.t/p.l;if(k>=1){P.splice(i,1);continue}p.x+=p.vx+Math.sin(T*3+p.ph+p.y*.05)*.45;p.y+=p.vy;p.vy*=.99;const r=p.r*(1-k*.75);g.globalAlpha=(1-k)*(k<.2?.22:.42);g.drawImage(k<.22?S1:k<.55?S2:S3,p.x-r,p.y-r*1.5,r*2,r*3)}
+    for(let i=E.length-1;i>=0;i--){const e=E[i];e.a++;e.x+=e.vx+Math.sin(T*4+i)*.3;e.y+=e.vy;if(e.a>e.l||e.y<0){E.splice(i,1);continue}g.globalAlpha=Math.min(1,(e.l-e.a)/25);g.fillStyle='#ffd27a';g.fillRect(e.x,e.y,1.3,1.3)}
+    g.globalAlpha=1};
+  FIRE.r=requestAnimationFrame(step)}
 let setOpen=new Set();
 function setNoH3(h){return String(h||'').replace(/^\s*(<div class="card gsbox">)?\s*<h3>[\s\S]*?<\/h3>/,'$1')}
 function setSec(k,ic,t,sub,body){const o=setOpen.has(k);return `<div class="setc${o?' open':''}"><button class="seth" data-act="setsec" data-v="${k}" aria-expanded="${o}"><span class="ic">${ic}</span><span class="tt"><b>${t}</b><small>${sub||''}</small></span><span class="ar">${o?'&#9650;':'&#9660;'}</span></button>${o?`<div class="setb">${body()}</div>`:''}</div>`}
@@ -1088,7 +1107,7 @@ function render(){const st=S.settings;if(!C.billId)oldOpen=false;const _ls=docum
   const L=low(),bd=$('#lowBadge');bd.textContent=L.length;bd.hidden=!L.length;
   $('#alert').innerHTML=L.length?`<div class="alert"><span><b>Stok menipis:</b> ${L.map(s=>esc(s.name)+' '+num(s.qty)+' '+esc(s.unit)).join(', ')}</span>${tab==='stok'?'':'<button class="btn" data-act="tab" data-v="stok">Lihat stok</button>'}</div>`:'';
   if(kasirIx>=st.kasir.length)kasirIx=0;$('#kasirSel').innerHTML=st.kasir.map((k,i)=>`<option value="${i}" ${i===kasirIx?'selected':''}>${esc(k)}</option>`).join('');
-  document.body.classList.toggle('pomode',tab==='kasir'&&!!(C.preMode||C.preEditId));$('#view').innerHTML=tab==='pre'?vPre():tab==='kasir'?vKasir():tab==='stok'?vStok():tab==='rekap'?vRekapAll():vSet();if(tab==='rekap')hookCharts();if(tab==='kasir')updTot();layoutFix(_sc)}
+  {const pm=tab==='kasir'&&!!(C.preMode||C.preEditId);document.body.classList.toggle('pomode',pm);fireOn(pm)}$('#view').innerHTML=tab==='pre'?vPre():tab==='kasir'?vKasir():tab==='stok'?vStok():tab==='rekap'?vRekapAll():vSet();if(tab==='rekap')hookCharts();if(tab==='kasir')updTot();layoutFix(_sc)}
 function layoutFix(sc){const B=document.body;if(!B||!B.classList)return;B.classList.toggle('kfix',tab==='kasir');const v=document.getElementById('view');if(v&&v.getBoundingClientRect)document.documentElement.style.setProperty('--vt',Math.round(v.getBoundingClientRect().top+(window.scrollY||0))+'px');
   if(sc){const a=document.querySelector('.pos>section'),b=document.querySelector('.pbody');if(a)a.scrollTop=sc[0];if(b)b.scrollTop=sc[1]}
   if(scrollNew){scrollNew=false;const b=document.querySelector('.pbody');if(b)b.scrollTop=b.scrollHeight}}
@@ -1423,7 +1442,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-0109';
+const APP_V='20261225-0118';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1707,7 +1726,7 @@ function renderLH(ss,d){const x=lhRead(ss,d);let sh=ss.getSheetByName(LHS);if(!s
   kv('Uang pesanan tunai (dihitung)',x.pomT||0,{b:1,bg:LHL.green,top:1});kv('Tunai pesanan menurut aplikasi',x.tunaiP||0);const sp=sel(x.selP);kv('Selisih uang pesanan tunai',x.selP==null?'':x.selP,{b:1,bg:sp.bg,fc:sp.fc,lc:sp.fc,nf:SGF,n:x.selP==null?'':sp.t});
   sub('3. Total uang tunai',LHC.green);kv('Total uang tunai (pemasukan + pengeluaran)',x.fisik,{b:1,bg:LHL.green,top:1});kv('Tunai menurut aplikasi',x.tunai);
   kv('Selisih tunai (uang real − aplikasi)',x.selT==null?'':x.selT,{b:1,bg:s.bg,fc:s.fc,lc:s.fc,nf:SGF,n:s.t});
-  if((x.nonT||[]).some(function(n){return n.a!=null})){sub('4. Cek mutasi Mandiri',LHC.green);x.nonT.forEach(function(n){if(n.a!=null)kv(n.k+' mutasi '+n.a.toLocaleString('id-ID')+' vs aplikasi '+n.v.toLocaleString('id-ID'),n.s,{nf:SGF})})}
+  if((x.nonM||[]).some(function(n){return n.a!=null||n.sp!=null})){sub('4. QRIS & transfer (rekening Mandiri)',LHC.green);x.nonM.forEach(function(n){if(n.a!=null)kv(n.k+' jualan biasa: real '+n.a.toLocaleString('id-ID')+' vs aplikasi '+n.vb.toLocaleString('id-ID'),n.s,{nf:SGF});if(n.sp!=null)kv(n.k+' pesanan: ditulis '+n.pr.toLocaleString('id-ID')+' vs aplikasi '+n.vp.toLocaleString('id-ID'),n.sp,{nf:SGF})})}
   row([]);
   band('B.  STOK  ·  sisa kemarin + masuk ± lain − terjual = seharusnya  →  dibanding hitungan tutup',LHC.blue);
   head(['Bahan','Sisa kemarin','Masuk / dimasak','Lain (sortir, koreksi, PO)','Terjual','Seharusnya','Sisa dihitung','Selisih','Keterangan'],LHC.blue,LHL.blue);
@@ -1913,7 +1932,10 @@ function lhCalc(d){const R=lhOf(d)||{},T=S.tx.filter(t=>dkey(t.time)===d),ok=T.f
   const MET=[...new Set(['Tunai','QRIS','Transfer',...Object.keys(by).filter(k=>by[k]),...Object.keys(biasa)])].filter(k=>k==='Tunai'||k==='QRIS'||k==='Transfer'||by[k]||biasa[k]);
   const tunaiB=biasa.Tunai||0,tunaiP=pes.Tunai||0;
   const selB=siang!=null||malam!=null?fisikB-tunaiB:null,selP=pomAny||tunaiP?pomT-tunaiP:null;
-  const nonT=Object.entries(by).filter(([k,v])=>k!=='Tunai'&&v).map(([k,v])=>{const a=lhN((R.nt||{})[k]);return{k,v,a,s:a==null?null:a-v}});
+  /* QRIS / transfer (Rahmad 25 Des): jualan biasa diisi kasir (cek mutasi / riwayat QRIS) vs aplikasi; pesanan = baris uang pesanan yang dibayar hari ini vs aplikasi */
+  const NM=MET.filter(k=>k!=='Tunai'),pomM={};pom.filter(o=>o.m!=='Tunai'&&(o.tgl||d)===d).forEach(o=>pomM[o.m]=(pomM[o.m]||0)+o.a);
+  const nonM=NM.map(k=>{const vb=biasa[k]||0,vp=pes[k]||0,a=lhN((R.nb||{})[k]),pr=pomM[k]||0;return{k,v:by[k]||0,vb,vp,a,s:a==null?null:a-vb,pr,sp:pr||vp?pr-vp:null}});
+  const nonT=Object.entries(by).filter(([k,v])=>k!=='Tunai'&&v).map(([k,v])=>({k,v}));
   const nonTot=nonT.reduce((a,x)=>a+x.v,0);
   /* pengeluaran per kelompok */
   const G={};LH_GK.forEach(k=>G[k]=0);outs.forEach(o=>{G[LH_GRP[o.grp]?o.grp:'OPEX']+=o.a});
@@ -1937,7 +1959,7 @@ function lhCalc(d){const R=lhOf(d)||{},T=S.tx.filter(t=>dkey(t.time)===d),ok=T.f
     const should=kem!=null&&sold!=null?kem+masuk-sold-rusak-peg:null,diff=should!=null&&sisa!=null?sisa-should:null;
     return{n:it.n,u:it.u||'',it,kem,kemAuto:kemIn==null&&kemA!=null,kg,masuk,sisa,rusak,peg,sold,pakai,should,diff,any}});
   const net=sm(t=>(t.sub||0)-(t.disc||0)),hpp=sm(txHpp),lk=net-hpp;
-  return{d,R,T,ok,by,ci,tunai,biasa,pes,MET,tunaiB,tunaiP,fisikB,selB,selP,poList,poNew,pom,pomT,pomN,poT,hangusT,siang,malam,kemb1,kemb2,kemb,outs,O,filled,fisik,selT,nonT,nonTot,G,stk,man,Lt,openB,
+  return{d,R,T,ok,by,ci,tunai,nonM,pomM,biasa,pes,MET,tunaiB,tunaiP,fisikB,selB,selP,poList,poNew,pom,pomT,pomN,poT,hangusT,siang,malam,kemb1,kemb2,kemb,outs,O,filled,fisik,selT,nonT,nonTot,G,stk,man,Lt,openB,
     omzet:sm(t=>t.total),trx:ok.length,voidN:T.length-ok.length,disc:sm(t=>t.disc),tax:sm(t=>t.tax),net,hpp,lk,lb:lk-G.OPEX,masukTot:Object.values(by).reduce((a,v)=>a+v,0)}}
 const lhSt=s=>s==null?{c:'mut',t:'belum diisi',b:'#e5e7eb',f:'#374151'}:Math.abs(s)<1?{c:'okc',t:'PAS',b:'#dcfce7',f:'#14532d'}:s>0?{c:'warnc',t:'UANG LEBIH',b:'#fef3c7',f:'#78350f'}:{c:'neg',t:'UANG KURANG',b:'#fee2e2',f:'#991b1b'};
 const lhSg=n=>n==null?'-':(n>0?'+':n<0?'−':'')+num(Math.abs(n));
@@ -1948,7 +1970,7 @@ const lhStkTxt=x=>x.stk.filter(r=>r.diff).map(r=>r.k+' '+lhSg(r.diff)).concat(x.
 function lhVals(x){const st=lhSt(x.selT),o={};
   o.selBig=`<div class="lhbig" style="background:${st.b};color:${st.f}"><span>Selisih uang tunai</span><b>${x.selT==null?'—':lhSg(x.selT).replace(/^([+−]?)/,'$1Rp')}</b><small>${x.selT==null?'Isi setoran siang / malam dulu':st.t+(Math.abs(x.selT)>=1?' · uang di tangan '+(x.selT>0?'lebih':'kurang')+' dari catatan kasir':' · uang cocok dengan catatan kasir')}${x.selT!=null&&(x.selB||x.selP)?`<br>jualan biasa ${x.selB==null?'—':lhSg(x.selB)} · uang pesanan ${x.selP==null?'—':lhSg(x.selP)}`:''}</small></div>`;
   o.fisik=rp(x.fisik);o.O=rp(x.O);o.kemb=rp(x.kemb);o.pomT=rp(x.pomT);o.pomT2=rp(x.pomT);o.pomN=rp(x.pomN);o.fisikB=rp(x.fisikB);o.selB=x.selB==null?'<span class="mut">—</span>':`<b class="${lhSt(x.selB).c}">${lhSg(x.selB)}</b>`;o.selP=x.selP==null?'<span class="mut">—</span>':`<b class="${lhSt(x.selP).c}">${lhSg(x.selP)}</b>`;o.tunai=rp(x.tunai);o.selT=`<b class="${st.c}">${x.selT==null?'—':lhSg(x.selT)}</b>`;
-  x.nonT.forEach(n=>o['nt_'+n.k]=n.s==null?'<span class="mut">tidak dicek</span>':`<b class="${lhSt(n.s).c}">${lhSg(n.s)}</b>`);
+  const sg=v=>v==null?'<span class="mut">—</span>':`<b class="${lhSt(v).c}">${lhSg(v)}</b>`;x.nonM.forEach(n=>{o['nb_'+n.k]=sg(n.s);o['np_'+n.k]=sg(n.sp);o['pm_'+n.k]=rp(n.pr)});
   LH_GK.forEach(k=>o['g_'+k]=rp(x.G[k]));o.lb=lhRp(x.lb);
   x.outs.forEach((r,i)=>o['oa_'+i]=r.a?rp(r.a):'');
   x.man.forEach((r,i)=>{o['mm_'+i]=r.masuk?num(r.masuk):'0';o['ms_'+i]=r.sold==null?'<span class="mut">tidak terhubung</span>':num(r.sold);o['mh_'+i]=r.should==null?(r.pakai==null?'-':'terpakai '+num(r.pakai)):num(r.should);
@@ -1989,12 +2011,15 @@ function vLH(){const d=lhDate||dkey(),x=lhCalc(d),R=x.R,o=lhVals(x),V=k=>`<span 
       ${x.MET.map(k=>`<tr><td><b>${esc(k)}</b>${k==='Transfer'?' <small class="mut">(rekening Mandiri, bukan QRIS)</small>':''}</td><td class="r">${rp(x.biasa[k]||0)}</td><td class="r">${rp(x.pes[k]||0)}</td><td class="r">${rp(x.by[k]||0)}</td></tr>`).join('')}
       <tr class="sum"><td>Total</td><td class="r">${rp(Object.values(x.biasa).reduce((a,v)=>a+v,0))}</td><td class="r">${rp(Object.values(x.pes).reduce((a,v)=>a+v,0))}</td><td class="r">${rp(x.tunai+x.nonTot)}</td></tr></tbody></table></div>${x.hangusT?`<p class="mut small">Pesanan tunai termasuk DP hangus ${rp(x.hangusT)}.</p>`:''}`)+
     `<p class="lhreal">Uang real <small>· dihitung kasir</small></p>`+
-    part('#16a34a',1,'Uang tunai jualan biasa','isi setoran siang &amp; malam',`<table class="tbl lht"><tbody>
+    part('#16a34a',1,'Uang jualan biasa','tunai, lalu QRIS &amp; transfer',`<p class="lhsub2">Tunai</p><table class="tbl lht"><tbody>
       ${tr('Setoran siang',lhIn('cash.siang',C.siang))}${tr('Setoran malam / closingan',lhIn('cash.malam',C.malam))}${tr('Pengeluaran dari laci <small class="mut">(bagian C)</small>',V('O'))}
-      ${tr('Total uang tunai jualan biasa',V('fisikB'),'sum')}${tr('Tunai jualan biasa menurut aplikasi',rp(x.tunaiB))}</tbody></table>`,resRow('Selisih jualan biasa','selB',o.selB))+
-    part('#7c3aed',2,'Uang pesanan','DP / pelunasan / lunas — tunai, QRIS, transfer',lhPoHTML(x,ro)+`<table class="tbl lht"><tbody>${tr('Uang pesanan tunai (dihitung)',`<span data-lhv="pomT2">${o.pomT2}</span>`,'sum')}${tr('Uang pesanan QRIS / transfer <small class="mut">(tidak masuk laci)</small>',`<span data-lhv="pomN">${o.pomN}</span>`)}${tr('Tunai pesanan menurut aplikasi',rp(x.tunaiP))}</tbody></table>`,resRow('Selisih uang pesanan tunai','selP',o.selP))+
+      ${tr('Total uang tunai jualan biasa',V('fisikB'),'sum')}${tr('Tunai jualan biasa menurut aplikasi',rp(x.tunaiB))}</tbody></table>`+resRow('Selisih tunai jualan biasa','selB',o.selB)+
+      `<p class="lhsub2">QRIS &amp; transfer <small>(isi dari mutasi Mandiri / riwayat QRIS, boleh dikosongkan)</small></p><table class="tbl lht"><tbody>
+      ${x.nonM.map(n=>tr(`${esc(n.k)} jualan biasa${n.k==='Transfer'?' <small class="mut">(rekening Mandiri, bukan QRIS)</small>':''}<br><small class="mut">menurut aplikasi <b>${rp(n.vb)}</b> · selisih <span data-lhv="nb_${esc(n.k)}">${o['nb_'+n.k]}</span></small>`,lhIn('nb.'+n.k,(R.nb||{})[n.k],'uang masuk'))).join('')}</tbody></table>`)+
+    part('#7c3aed',2,'Uang pesanan','DP / pelunasan / lunas — tunai, QRIS, transfer',lhPoHTML(x,ro)+`<table class="tbl lht"><tbody>${tr('Uang pesanan tunai (dihitung)',`<span data-lhv="pomT2">${o.pomT2}</span>`,'sum')}${tr('Uang pesanan QRIS / transfer <small class="mut">(tidak masuk laci)</small>',`<span data-lhv="pomN">${o.pomN}</span>`)}${tr('Tunai pesanan menurut aplikasi',rp(x.tunaiP))}</tbody></table>`+resRow('Selisih uang pesanan tunai','selP',o.selP)+
+      (x.nonM.some(n=>n.sp!=null)?`<p class="lhsub2">QRIS &amp; transfer pesanan <small>(baris di atas yang dibayar hari ini)</small></p><table class="tbl lht"><tbody>${x.nonM.filter(n=>n.sp!=null).map(n=>tr(`${esc(n.k)} pesanan hari ini: ditulis <span data-lhv="pm_${esc(n.k)}">${o['pm_'+n.k]}</span> · aplikasi ${rp(n.vp)}`,`<span data-lhv="np_${esc(n.k)}">${o['np_'+n.k]}</span>`)).join('')}</tbody></table>`:''))+
     part('#0f172a',3,'Total uang tunai','bagian 1 + bagian 2',`<table class="tbl lht"><tbody>${tr('① Uang tunai jualan biasa + pengeluaran',V('fisikB'))}${tr('② Uang pesanan tunai',`<span data-lhv="pomT">${o.pomT}</span>`)}${tr('Total uang tunai (pemasukan + pengeluaran)',V('fisik'),'sum')}${tr('Tunai menurut aplikasi',rp(x.tunai))}</tbody></table>`,resRow('Selisih tunai (uang real − aplikasi)','selT',o.selT))+
-    (x.nonT.length?part('#0e7490',4,'Cek QRIS / transfer ke mutasi Mandiri','boleh dikosongkan',`<table class="tbl lht"><tbody>${x.nonT.map(n=>`<tr><td>${esc(n.k)} menurut aplikasi <b>${rp(n.v)}</b> <small class="mut">(jualan biasa ${rp(x.biasa[n.k]||0)} + pesanan ${rp(x.pes[n.k]||0)})</small><br><small class="mut">selisih: <span data-lhv="nt_${esc(n.k)}">${o['nt_'+n.k]}</span></small></td><td class="r">${lhIn('nt.'+n.k,(R.nt||{})[n.k],'angka mutasi')}</td></tr>`).join('')}</tbody></table>`):''));
+    '');
   h+=sec('#1d4ed8','B. Stok',`<p class="mut small">Ayam, Taliwang, Ikan, Ayam Hemat, Bakso, Tempe diambil dari aplikasi: <b>sisa kemarin</b> (hitungan tutup kemarin) + <b>masuk / dimasak</b> (kloter matang &amp; stok masuk) ± sortir / koreksi − <b>terjual</b> = <b>seharusnya</b>, lalu dibandingkan dengan <b>Sisa hari ini</b> yang dihitung waktu tutup.</p>
     <div class="scroll"><table class="tbl lht lhstk"><thead><tr><th>Bahan</th><th class="r">Sisa kemarin</th><th class="r">Masuk / dimasak</th><th class="r">Sortir / koreksi</th><th class="r">Terjual</th><th class="r">Seharusnya</th><th class="r">Sisa dihitung</th><th class="r">Selisih</th><th>Keterangan</th></tr></thead><tbody>
     ${x.stk.map(r=>{const ws=r.diff<0?WHY.filter(([k])=>r.w[k]>0).map(([k,n,sh])=>sh+' '+r.w[k]).concat(r.un?['belum jelas '+r.un]:[]).join(', '):'',adj=r.pindah+r.kor+r.lain;
@@ -2035,7 +2060,7 @@ function lhText(d){const x=lhCalc(d),R=x.R,st=lhSt(x.selT),L=[];const a=(k,v)=>L
   L.push('*UANG MASUK (aplikasi)*  jualan biasa | pesanan');x.MET.filter(k=>x.by[k]||x.biasa[k]).forEach(k=>a('- '+k,rp(x.biasa[k]||0)+' | '+rp(x.pes[k]||0)));L.push('');
   L.push('*UANG TUNAI REAL*');if(x.siang!=null)a('Setoran siang',rp(x.siang));if(x.malam!=null)a('Setoran malam',rp(x.malam));a('Pengeluaran laci',rp(x.O));a('Jualan biasa: real '+rp(x.fisikB)+' vs aplikasi '+rp(x.tunaiB),x.selB==null?'belum diisi':'selisih '+lhSg(x.selB));
   if(x.pomT||x.tunaiP)a('Pesanan: real '+rp(x.pomT)+' vs aplikasi '+rp(x.tunaiP),'selisih '+lhSg(x.selP||0));a('Total uang tunai',rp(x.fisik)+' vs aplikasi '+rp(x.tunai));
-  L.push('*Selisih tunai: '+(x.selT==null?'belum diisi':lhSg(x.selT)+' ('+st.t+')')+'*');x.nonT.filter(n=>n.s!=null).forEach(n=>a('Cek mutasi '+n.k,lhSg(n.s)));L.push('');
+  L.push('*Selisih tunai: '+(x.selT==null?'belum diisi':lhSg(x.selT)+' ('+st.t+')')+'*');x.nonM.forEach(n=>{if(n.a!=null)a(n.k+' jualan biasa: real '+rp(n.a)+' vs aplikasi '+rp(n.vb),'selisih '+lhSg(n.s));if(n.sp!=null)a(n.k+' pesanan: ditulis '+rp(n.pr)+' vs aplikasi '+rp(n.vp),'selisih '+lhSg(n.sp))});L.push('');
   if(x.pom.length){L.push('*UANG PESANAN*');x.pom.forEach(o=>L.push('- '+(o.nama||'-')+': '+o.kind+' '+o.m+' '+rp(o.a)+' ('+lhTg(o.tgl)+')'));L.push('')}
   if(x.kemb)L.push('Uang kembalian: awal '+rp(x.kemb1||0)+(x.kemb2?' + susulan '+rp(x.kemb2):''),'');
   if(x.outs.length){L.push('*PENGELUARAN LACI*');x.outs.forEach(o=>L.push('- '+o.jenis+(o.ket?' ('+o.ket+')':'')+': '+rp(o.a)));LH_GK.filter(k=>x.G[k]).forEach(k=>a(LH_GRP[k],rp(x.G[k])));L.push('')}
@@ -2050,7 +2075,7 @@ function lhLines(d){setW();const x=lhCalc(d),R=x.R,st=lhSt(x.selT),L=[center(S.s
   L.push(HR,'UANG MASUK APLIKASI');L.push(pad('','biasa / pesanan'));x.MET.filter(k=>x.by[k]||x.biasa[k]).forEach(k=>P(' '+k,num(x.biasa[k]||0)+' / '+num(x.pes[k]||0)));
   L.push(HR,'TUNAI JUALAN BIASA');if(x.siang!=null)P('Setoran siang',num(x.siang));if(x.malam!=null)P('Setoran malam',num(x.malam));P('Pengeluaran laci',num(x.O));P('Total real',num(x.fisikB));P('Aplikasi',num(x.tunaiB));P('Selisih',x.selB==null?'-':lhSg(x.selB));
   if(x.pomT||x.tunaiP){L.push(HR,'TUNAI PESANAN');P('Real',num(x.pomT));P('Aplikasi',num(x.tunaiP));P('Selisih',lhSg(x.selP||0))}
-  L.push(HR);P('TOTAL TUNAI REAL',num(x.fisik));P('Aplikasi',num(x.tunai));P('SELISIH',x.selT==null?'-':lhSg(x.selT));L.push(center('** '+st.t+' **'));x.nonT.filter(n=>n.s!=null).forEach(n=>P('Cek mutasi '+n.k,lhSg(n.s)));
+  L.push(HR);P('TOTAL TUNAI REAL',num(x.fisik));P('Aplikasi',num(x.tunai));P('SELISIH',x.selT==null?'-':lhSg(x.selT));L.push(center('** '+st.t+' **'));x.nonM.forEach(n=>{if(n.a!=null){P(n.k+' biasa real',num(n.a));P(' aplikasi / selisih',num(n.vb)+' / '+lhSg(n.s))}if(n.sp!=null){P(n.k+' pesanan',num(n.pr));P(' aplikasi / selisih',num(n.vp)+' / '+lhSg(n.sp))}});
   if(x.pom.length){L.push(HR,'UANG PESANAN');x.pom.forEach(o=>{L.push(...wrap(o.nama||'-'));P(' '+o.kind+' '+o.m+' '+lhTg(o.tgl),num(o.a))})}
   if(x.kemb){L.push(HR);P('Kembalian awal',num(x.kemb1||0));if(x.kemb2)P('Kembalian susulan',num(x.kemb2))}
   if(x.outs.length){L.push(HR,'PENGELUARAN LACI');x.outs.forEach(o=>{L.push(...wrap(o.jenis+(o.ket?' - '+o.ket:'')));P('',num(o.a))});LH_GK.filter(k=>x.G[k]).forEach(k=>P(' '+LH_GRP[k].replace(/ \(.*\)/,''),num(x.G[k])))}
@@ -2062,7 +2087,7 @@ function lhLines(d){setW();const x=lhCalc(d),R=x.R,st=lhSt(x.selT),L=[center(S.s
 function lhGsOps(d){const x=lhCalc(d),R=x.R,st=lhSt(x.selT),ops=[];const hari=new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'});
   const nt=k=>x.nonT.filter(n=>k.test(n.k)).reduce((a,n)=>a+n.v,0);
   const json=JSON.stringify({v:1,d,dl:new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),name:S.settings.name,hari,kasir:R.kasir||'',dapur:R.dapur||[],libur:R.libur||[],omzet:x.omzet,trx:x.trx,voidN:x.voidN,sub:x.ok.reduce((a,t)=>a+(t.sub||0),0),disc:x.disc,tax:x.tax,by:x.by,hangus:x.ci.extra.hangus,
-    tunai:x.tunai,biasa:x.biasa,pes:x.pes,MET:x.MET,tunaiB:x.tunaiB,tunaiP:x.tunaiP,fisikB:x.fisikB,selB:x.selB,selP:x.selP,poT:x.poT,hangusT:x.hangusT,siang:x.siang,malam:x.malam,pomT:x.pomT,pomN:x.pomN,kemb1:x.kemb1,kemb2:x.kemb2,O:x.O,fisik:x.fisik,selT:x.selT,st:st.t,nonT:x.nonT,
+    tunai:x.tunai,biasa:x.biasa,pes:x.pes,MET:x.MET,tunaiB:x.tunaiB,tunaiP:x.tunaiP,fisikB:x.fisikB,selB:x.selB,selP:x.selP,poT:x.poT,hangusT:x.hangusT,siang:x.siang,malam:x.malam,pomT:x.pomT,pomN:x.pomN,kemb1:x.kemb1,kemb2:x.kemb2,O:x.O,fisik:x.fisik,selT:x.selT,st:st.t,nonT:x.nonT,nonM:x.nonM,
     outs:x.outs.map(o=>[o.jenis||'',LH_GRP[o.grp]?o.grp:'OPEX',o.ket||'',o.a]),po:x.pom.map(o=>[o.nama||'',o.kind,o.m,o.tgl||'',o.a]),G:x.G,net:x.net,hpp:x.hpp,lk:x.lk,lb:x.lb,
     stk:x.stk.map(r=>[r.k,r.u,r.kemX,r.kemEst?1:0,r.masuk,r.pindah+r.kor+r.lain,r.sold,r.app,r.hit,r.diff,r.diff<0?whyTxt({diff:r.diff,why:r.w},1):'',r.po]),
     man:x.man.filter(r=>r.any).map(r=>[r.n,r.u,r.kem,r.masuk,r.sold,r.rusak,r.peg,r.should,r.sisa,r.diff,r.pakai]),note:R.note||'',upd:R.upd||'',oleh:R.by||'',closeAt:x.Lt&&x.Lt.t||''});
