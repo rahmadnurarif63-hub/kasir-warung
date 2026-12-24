@@ -1445,7 +1445,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-0151';
+const APP_V='20261225-0203';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1456,6 +1456,11 @@ const SY_BLOCK=new Set(['kfin','kqdone','kqbatal','kqbx','kqtog','kqtogok','hema
 const SY_EDIT_BLOCK=new Set(['reset','clearall','ptest','pscan','pall','pone','ptone','pS','pD','pB','pnota','stadd','stdel']);
 const syEd=()=>syMon()&&!!SY.edit;
 let SY=(()=>{try{return JSON.parse(localStorage.getItem(SYK))||{}}catch(e){return{}}})();if(!SY.dev)SY.dev='d'+uid()+uid();
+/* 25 Des 2026 (Rahmad): menu "Aqua Gelas" diganti nama "Air Mineral Gelas"; bahan laporan harian ikut ("Aqua gelas" → "Air Mineral gelas", data lama dipindah), transaksi lama tetap terhitung */
+if(SY.role!=='pantau'&&!S.settings.renAG){let ch=0;const NEW='Air Mineral Gelas';S.menu.forEach(m=>{if(/^aqua\s*gelas$/i.test(String(m.name).trim())){m.name=NEW;ch=1}});
+  if(Array.isArray(S.settings.lhItems))S.settings.lhItems.forEach(it=>{if(/^aqua\s*gelas$/i.test(it.n)){(S.lh||[]).forEach(r=>{if(r&&r.stk&&r.stk[it.n]&&!r.stk['Air Mineral gelas']){r.stk['Air Mineral gelas']=r.stk[it.n];delete r.stk[it.n]}});it.n='Air Mineral gelas'}if(Array.isArray(it.m)&&it.m.some(x=>/^aqua\s*gelas$/i.test(x))&&!it.m.includes(NEW)){it.m.push(NEW)}});
+  else (S.lh||[]).forEach(r=>{if(r&&r.stk&&r.stk['Aqua gelas']&&!r.stk['Air Mineral gelas']){r.stk['Air Mineral gelas']=r.stk['Aqua gelas'];delete r.stk['Aqua gelas']}});
+  S.settings.renAG=1;save()}
 const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};sySave();
 let syHooked=false,fbDb=null,fbUser=null,syState='off',syConn=false,syLast={},syRemote={},syPend={},syBase=null,syT1=null,syT2=null,syT3=null,syAsk=null,syMsg='',syBusy=false,syRefs=[],syDefer=false,syGotData=false;
 const syOn=()=>syState==='on'&&!!fbDb;
@@ -1879,7 +1884,7 @@ const LH_KIND=['DP','Pelunasan','Lunas'];
 const lhTgl=iso=>{const t=new Date(iso);return isNaN(t)?'':t.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+p2(t.getHours())+':'+p2(t.getMinutes())};
 const lhTg=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';
 function lhPoHTML(x,ro){const R=x.R,M=R.pom||[];
-  let h=`<p class="mut small" style="margin:2px 0 6px">1 baris = 1 pembayaran. Ketik jumlah + nama menu (misal <b>20 nasi a</b>), nanti muncul tebakan nama menu. Satu nota banyak menu: pisah pakai koma, tambahan pakai <b>+</b> (misal <i>150 Nasi Ayam Bakar, 10 Nasi Ikan Bakar + Aqua Gelas</i>). Yang <b>tunai</b> ikut dihitung ke uang real.</p>`;
+  let h=`<p class="mut small" style="margin:2px 0 6px">1 baris = 1 pembayaran. Ketik jumlah + nama menu (misal <b>20 nasi a</b>), nanti muncul tebakan nama menu. Satu nota banyak menu: ketik <b>koma</b> → otomatis pindah baris; tambahan di porsi yang sama pakai <b>+</b> (misal <i>10 Nasi Ikan Bakar + Air Mineral Gelas</i>). Yang <b>tunai</b> ikut dihitung ke uang real.</p>`;
   if(M.length)h+=`<div class="scroll"><table class="tbl lht lhpom"><thead><tr><th>Pesanan</th><th>Bayar</th><th>Metode</th><th>Tanggal bayar</th><th class="r">Jumlah</th><th></th></tr></thead><tbody>${M.map((o,i)=>`<tr>
     <td><textarea class="in lhnm" rows="1" autocomplete="off" data-lh="pom.${i}.nama" placeholder="misal: 20 nasi ayam bakar + air mineral" ${ro?'disabled':''}>${esc(o.nama||'')}</textarea></td>
     <td><select class="in" data-lh="pom.${i}.kind" ${ro?'disabled':''}>${LH_KIND.map(k=>`<option ${o.kind===k?'selected':''}>${k}</option>`).join('')}</select></td>
@@ -1896,7 +1901,7 @@ function lhDesc(l){const base=String(l.name||'').replace(/^BATAL /,''),op=String
 function lhPoOpts(d){const a=addDays(d,-14),b=addDays(d,14);return (S.pre||[]).filter(p=>p&&p.date>=a&&p.date<=b&&!p.cancel).sort((x,y)=>x.date<y.date?1:-1).map(p=>(p.lines||[]).map(lhDesc).join(', ')+' · '+(p.cust||'-')).filter((v,i,A)=>A.indexOf(v)===i).slice(0,60)}
 
 const LH_GRP={COGS:'Bahan baku (COGS)',OPEX:'Biaya operasional (OPEX)',OWNER:'Keperluan pemilik',KASBON:'Kasbon pegawai'},LH_GK=['COGS','OPEX','OWNER','KASBON'];
-const LH_ITEMS0=[{n:'Nasi',u:'porsi',kg:7,peg:16,m:'@nasi'},{n:'Le Mineral',u:'botol',m:['Air Mineral']},{n:'Aqua gelas',u:'gelas',m:['Aqua Gelas']},{n:'Gula',u:'porsi',m:['Es Teh','Es Jeruk','Teh Hangat','Jeruk Hangat','Kopi']},{n:'Susu',u:'porsi',m:['Es Susu']}];
+const LH_ITEMS0=[{n:'Nasi',u:'porsi',kg:7,peg:16,m:'@nasi'},{n:'Le Mineral',u:'botol',m:['Air Mineral']},{n:'Air Mineral gelas',u:'gelas',m:['Air Mineral Gelas','Aqua Gelas']},{n:'Gula',u:'porsi',m:['Es Teh','Es Jeruk','Teh Hangat','Jeruk Hangat','Kopi']},{n:'Susu',u:'porsi',m:['Es Susu']}];
 const LH_STAFF0=['Mala','Dewi','Hida','Ica','Cya','Imel','Cia','Siti','Yuyun'];
 const lhItems=()=>Array.isArray(S.settings.lhItems)?S.settings.lhItems:LH_ITEMS0,lhStaff=()=>Array.isArray(S.settings.staff)?S.settings.staff:LH_STAFF0;
 const lhOf=d=>(Array.isArray(S.lh)?S.lh:[]).find(x=>x&&x.id===d)||null;
@@ -1981,16 +1986,18 @@ function lhVals(x){const st=lhSt(x.selT),o={};
 function lhRefresh(){const d=lhDate||dkey(),x=lhCalc(d),o=lhVals(x);document.querySelectorAll('[data-lhv]').forEach(e=>{const k=e.dataset.lhv;if(k in o&&e.innerHTML!==o[k])e.innerHTML=o[k]});document.querySelectorAll('[data-lhph]').forEach(e=>{const k=e.dataset.lhph;if(k in o)e.placeholder=o[k]?String(o[k]).replace(/<[^>]*>/g,''):'0'})}
 /* input laporan: data-lh="cash.siang" / "nt.QRIS" / "out.0.amt" / "stk.Nasi.sisa" / "kasir" / "note" */
 /* tebakan nama menu saat mengetik kolom pesanan (Rahmad 25 Des: daftar riwayat pre-order menutupi layar) — "20 nasi a" → Nasi Ayam Bakar, Nasi Ayam Bakar Taliwang… */
-function lhSugList(v){v=String(v);const k=Math.max(v.lastIndexOf(','),v.lastIndexOf('+')),head=v.slice(0,k+1),last=v.slice(k+1),m=last.match(/^\s*(\d+\s*x?\s*)?(nasi\s+)?(.*)$/i);if(!m)return[];const q=(m[3]||'').trim().toLowerCase();if(!q)return[];
+function lhSugList(v){v=String(v);const k=Math.max(v.lastIndexOf(','),v.lastIndexOf('+'),v.lastIndexOf('\n')),head=v.slice(0,k+1),last=v.slice(k+1),m=last.match(/^\s*(\d+\s*x?\s*)?(nasi\s+)?(.*)$/i);if(!m)return[];const q=(m[3]||'').trim().toLowerCase();if(!q)return[];
   const nasi=!!m[2],ms=S.menu.filter(x=>x.name&&(!nasi||/makanan/i.test(x.cat||'')));const sc=x=>{const n=x.name.toLowerCase();return n.startsWith(q)?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:9};
-  return ms.map(x=>({x,s:sc(x)})).filter(o=>o.s<9).sort((a,b)=>a.s-b.s||a.x.name.length-b.x.name.length).slice(0,5).map(o=>{const nm=(nasi&&!/^nasi/i.test(o.x.name)?'Nasi ':'')+o.x.name;return{t:(head?head.replace(/\s*$/,'')+' ':'')+(m[1]?m[1].trim()+' ':'')+nm,nm}})}
+  return ms.map(x=>({x,s:sc(x)})).filter(o=>o.s<9).sort((a,b)=>a.s-b.s||a.x.name.length-b.x.name.length).slice(0,5).map(o=>{const nm=(nasi&&!/^nasi/i.test(o.x.name)?'Nasi ':'')+o.x.name;return{t:(head?head.replace(/\s*$/,'')+(/\n\s*$/.test(head)?'\n':' '):'')+(m[1]?m[1].trim()+' ':'')+nm,nm}})}
 let lhSugEl=null;
 function lhSug(el){lhSugHide();const L=lhSugList(el.value);if(!L.length||document.activeElement!==el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='lhsug';d.style.left=(r.left+scrollX)+'px';d.style.top=(r.bottom+scrollY+2)+'px';d.style.minWidth=r.width+'px';
   L.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.nm;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.value=o.t;el._noSug=1;lhInput(el);el._noSug=0;lhGrow(el);el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}setTimeout(lhSugHide,0)});d.appendChild(b)});document.body.appendChild(d);lhSugEl=d}
+function lhNl(el){const v=el.value;if(!/,|\n[ \t]/.test(v))return;const re=/[ \t]*,\s*|\n[ \t]+/g,c=el.selectionStart==null?v.length:el.selectionStart,b=v.slice(0,c).replace(re,'\n'),a=v.slice(c).replace(re,'\n');el.value=b+a;try{el.setSelectionRange(b.length,b.length)}catch(_){}}
+const lhNm1=o=>String(o.nama||'-').split(/\s*\n\s*/).filter(Boolean).join(', ')||'-';
 function lhGrow(el){if(el&&el.tagName==='TEXTAREA'){el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}}
 function lhSugHide(){if(lhSugEl){lhSugEl.remove();lhSugEl=null}}
 document.addEventListener('focusout',e=>{if(e.target&&e.target.dataset&&/\.nama$/.test(e.target.dataset.lh||''))setTimeout(lhSugHide,150)});
-function lhInput(el){if(lhRO())return;if(el.classList.contains('lhin'))lhFmt(el);if(/^pom\.\d+\.nama$/.test(el.dataset.lh)){lhGrow(el);if(!el._noSug)setTimeout(()=>lhSug(el),0)}const d=lhDate||dkey(),R=lhGet(d),p=el.dataset.lh.split('.'),v=el.type==='checkbox'?el.checked:el.value;
+function lhInput(el){if(lhRO())return;if(el.classList.contains('lhin'))lhFmt(el);if(/^pom\.\d+\.nama$/.test(el.dataset.lh)){lhNl(el);lhGrow(el);if(!el._noSug)setTimeout(()=>lhSug(el),0)}const d=lhDate||dkey(),R=lhGet(d),p=el.dataset.lh.split('.'),v=el.type==='checkbox'?el.checked:el.value;
   if(p[0]==='pom'){const o=(R.pom||[])[+p[1]];if(!o)return;o[p[2]]=v}
   else if(p[0]==='out'){const o=R.out[+p[1]];if(!o)return;o[p[2]]=v;if(p[2]==='jenis'){const g=(LH_OUT.find(x=>x[0]===v)||[])[1];if(g){o.grp=g;const s=document.querySelector(`[data-lh="out.${p[1]}.grp"]`);if(s)s.value=g}}}
   else if(p[0]==='stk'){R.stk=R.stk||{};const it=R.stk[p[1]]||(R.stk[p[1]]={});it[p[2]]=v}
@@ -2073,7 +2080,7 @@ function lhText(d){const x=lhCalc(d),R=x.R,st=lhSt(x.selT),L=[];const a=(k,v)=>L
   L.push('*UANG TUNAI REAL*');if(x.siang!=null)a('Setoran siang',rp(x.siang));if(x.malam!=null)a('Setoran malam',rp(x.malam));a('Pengeluaran laci',rp(x.O));a('Jualan biasa: real '+rp(x.fisikB)+' vs aplikasi '+rp(x.tunaiB),x.selB==null?'belum diisi':'selisih '+lhSg(x.selB));
   if(x.pomT||x.tunaiP)a('Pesanan: real '+rp(x.pomT)+' vs aplikasi '+rp(x.tunaiP),'selisih '+lhSg(x.selP||0));a('Total uang tunai',rp(x.fisik)+' vs aplikasi '+rp(x.tunai));
   L.push('*Selisih tunai: '+(x.selT==null?'belum diisi':lhSg(x.selT)+' ('+st.t+')')+'*');x.nonM.forEach(n=>{if(n.a!=null)a(n.k+' jualan biasa: real '+rp(n.a)+' vs aplikasi '+rp(n.vb),'selisih '+lhSg(n.s));if(n.sp!=null)a(n.k+' pesanan: ditulis '+rp(n.pr)+' vs aplikasi '+rp(n.vp),'selisih '+lhSg(n.sp))});L.push('');
-  if(x.pom.length){L.push('*UANG PESANAN*');x.pom.forEach(o=>L.push('- '+(o.nama||'-')+': '+o.kind+' '+o.m+' '+rp(o.a)+' ('+lhTg(o.tgl)+')'));L.push('')}
+  if(x.pom.length){L.push('*UANG PESANAN*');x.pom.forEach(o=>L.push('- '+lhNm1(o)+': '+o.kind+' '+o.m+' '+rp(o.a)+' ('+lhTg(o.tgl)+')'));L.push('')}
   if(x.kemb)L.push('Uang kembalian: awal '+rp(x.kemb1||0)+(x.kemb2?' + susulan '+rp(x.kemb2):''),'');
   if(x.outs.length){L.push('*PENGELUARAN LACI*');x.outs.forEach(o=>L.push('- '+o.jenis+(o.ket?' ('+o.ket+')':'')+': '+rp(o.a)));LH_GK.filter(k=>x.G[k]).forEach(k=>a(LH_GRP[k],rp(x.G[k])));L.push('')}
   L.push('*STOK* (kemarin + masuk − terjual = seharusnya → dihitung)');x.stk.forEach(r=>L.push('- '+r.k+': '+(r.kemX==null?'-':(r.kemEst?'≈':'')+r.kemX)+' + '+r.masuk+(r.pindah+r.kor+r.lain?' '+lhSg(r.pindah+r.kor+r.lain):'')+' − '+r.sold+' = '+(r.app??'-')+' → '+(r.hit==null?'belum dihitung':r.hit+(r.diff?' (selisih '+lhSg(r.diff)+(r.diff<0?': '+whyTxt({diff:r.diff,why:r.w},1):'')+')':' ✓'))));
@@ -2088,7 +2095,7 @@ function lhLines(d){setW();const x=lhCalc(d),R=x.R,st=lhSt(x.selT),L=[center(S.s
   L.push(HR,'TUNAI JUALAN BIASA');if(x.siang!=null)P('Setoran siang',num(x.siang));if(x.malam!=null)P('Setoran malam',num(x.malam));P('Pengeluaran laci',num(x.O));P('Total real',num(x.fisikB));P('Aplikasi',num(x.tunaiB));P('Selisih',x.selB==null?'-':lhSg(x.selB));
   if(x.pomT||x.tunaiP){L.push(HR,'TUNAI PESANAN');P('Real',num(x.pomT));P('Aplikasi',num(x.tunaiP));P('Selisih',lhSg(x.selP||0))}
   L.push(HR);P('TOTAL TUNAI REAL',num(x.fisik));P('Aplikasi',num(x.tunai));P('SELISIH',x.selT==null?'-':lhSg(x.selT));L.push(center('** '+st.t+' **'));x.nonM.forEach(n=>{if(n.a!=null){P(n.k+' biasa real',num(n.a));P(' aplikasi / selisih',num(n.vb)+' / '+lhSg(n.s))}if(n.sp!=null){P(n.k+' pesanan',num(n.pr));P(' aplikasi / selisih',num(n.vp)+' / '+lhSg(n.sp))}});
-  if(x.pom.length){L.push(HR,'UANG PESANAN');x.pom.forEach(o=>{L.push(...wrap(o.nama||'-'));P(' '+o.kind+' '+o.m+' '+lhTg(o.tgl),num(o.a))})}
+  if(x.pom.length){L.push(HR,'UANG PESANAN');x.pom.forEach(o=>{String(o.nama||'-').split(/\s*\n\s*/).filter(Boolean).forEach(z=>L.push(...wrap(z)));P(' '+o.kind+' '+o.m+' '+lhTg(o.tgl),num(o.a))})}
   if(x.kemb){L.push(HR);P('Kembalian awal',num(x.kemb1||0));if(x.kemb2)P('Kembalian susulan',num(x.kemb2))}
   if(x.outs.length){L.push(HR,'PENGELUARAN LACI');x.outs.forEach(o=>{L.push(...wrap(o.jenis+(o.ket?' - '+o.ket:'')));P('',num(o.a))});LH_GK.filter(k=>x.G[k]).forEach(k=>P(' '+LH_GRP[k].replace(/ \(.*\)/,''),num(x.G[k])))}
   L.push(HR,'STOK  kmrn+masuk-jual=hrs>hitung');x.stk.forEach(r=>{L.push(r.k);P(' '+(r.kemX??'-')+'+'+r.masuk+(r.pindah+r.kor+r.lain?(r.pindah+r.kor+r.lain>0?'+':'')+(r.pindah+r.kor+r.lain):'')+'-'+r.sold+'='+(r.app??'-'),r.hit==null?'blm':r.hit+(r.diff?' ('+lhSg(r.diff).replace('−','-')+')':' ok'))});
@@ -2100,11 +2107,11 @@ function lhGsOps(d){const x=lhCalc(d),R=x.R,st=lhSt(x.selT),ops=[];const hari=ne
   const nt=k=>x.nonT.filter(n=>k.test(n.k)).reduce((a,n)=>a+n.v,0);
   const json=JSON.stringify({v:1,d,dl:new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),name:S.settings.name,hari,kasir:R.kasir||'',dapur:R.dapur||[],libur:R.libur||[],omzet:x.omzet,trx:x.trx,voidN:x.voidN,sub:x.ok.reduce((a,t)=>a+(t.sub||0),0),disc:x.disc,tax:x.tax,by:x.by,hangus:x.ci.extra.hangus,
     tunai:x.tunai,biasa:x.biasa,pes:x.pes,MET:x.MET,tunaiB:x.tunaiB,tunaiP:x.tunaiP,fisikB:x.fisikB,selB:x.selB,selP:x.selP,poT:x.poT,hangusT:x.hangusT,siang:x.siang,malam:x.malam,pomT:x.pomT,pomN:x.pomN,kemb1:x.kemb1,kemb2:x.kemb2,O:x.O,fisik:x.fisik,selT:x.selT,st:st.t,nonT:x.nonT,nonM:x.nonM,
-    outs:x.outs.map(o=>[o.jenis||'',LH_GRP[o.grp]?o.grp:'OPEX',o.ket||'',o.a]),po:x.pom.map(o=>[o.nama||'',o.kind,o.m,o.tgl||'',o.a]),G:x.G,net:x.net,hpp:x.hpp,lk:x.lk,lb:x.lb,
+    outs:x.outs.map(o=>[o.jenis||'',LH_GRP[o.grp]?o.grp:'OPEX',o.ket||'',o.a]),po:x.pom.map(o=>[lhNm1(o),o.kind,o.m,o.tgl||'',o.a]),G:x.G,net:x.net,hpp:x.hpp,lk:x.lk,lb:x.lb,
     stk:x.stk.map(r=>[r.k,r.u,r.kemX,r.kemEst?1:0,r.masuk,r.pindah+r.kor+r.lain,r.sold,r.app,r.hit,r.diff,r.diff<0?whyTxt({diff:r.diff,why:r.w},1):'',r.po]),
     man:x.man.filter(r=>r.any).map(r=>[r.n,r.u,r.kem,r.masuk,r.sold,r.rusak,r.peg,r.should,r.sisa,r.diff,r.pakai]),note:R.note||'',upd:R.upd||'',oleh:R.by||'',closeAt:x.Lt&&x.Lt.t||''});
   ops.push({s:'LH Harian',k:1,id:d,rows:[[d,hari,R.kasir||'',(R.dapur||[]).join(', '),(R.libur||[]).join(', '),x.trx,x.omzet,x.tunai,nt(/qris/i),nt(/transfer/i),x.nonTot-nt(/qris/i)-nt(/transfer/i),x.siang??'',x.malam??'',x.pomT,x.O,x.fisik,x.selT??'',x.selT==null?'belum diisi':st.t,x.G.COGS,x.G.OPEX,x.G.OWNER,x.G.KASBON,x.tax,Math.round(x.lk),Math.round(x.lb),lhStkTxt(x)||(x.Lt?'cocok':''),R.note||'',json]]});
-  ops.push({s:'LH Pesanan',g:d,id:d,rows:x.pom.map(o=>[d,o.nama||'',o.kind,o.m,o.tgl||'',o.a,o.m==='Tunai'?'masuk uang real tunai':'transfer / QRIS'])});
+  ops.push({s:'LH Pesanan',g:d,id:d,rows:x.pom.map(o=>[d,lhNm1(o),o.kind,o.m,o.tgl||'',o.a,o.m==='Tunai'?'masuk uang real tunai':'transfer / QRIS'])});
   ops.push({s:'LH Pengeluaran',g:d,id:d,rows:x.outs.map(o=>[d,o.jenis||'',LH_GRP[LH_GRP[o.grp]?o.grp:'OPEX'],o.ket||'',o.a])});
   ops.push({s:'LH Stok',g:d,id:d,rows:x.stk.map(r=>[d,r.k,r.kemX??'',r.masuk,r.pindah+r.kor+r.lain,r.sold,r.app??'',r.hit??'',r.diff??'',r.diff<0?whyTxt({diff:r.diff,why:r.w},1):'']).concat(x.man.filter(r=>r.any).map(r=>[d,r.n,r.kem??'',r.masuk,-(r.rusak+r.peg),r.sold??'',r.should??'',r.sisa??'',r.diff??'',r.sold==null?'tidak terhubung ke menu'+(r.pakai!=null?', terpakai '+r.pakai:''):'']))});
   return ops}
