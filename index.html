@@ -1446,7 +1446,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-0220';
+const APP_V='20261225-0251';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1463,6 +1463,8 @@ if(SY.role!=='pantau'&&!S.settings.renAG){let ch=0;const NEW='Air Mineral Gelas'
   else (S.lh||[]).forEach(r=>{if(r&&r.stk&&r.stk['Aqua gelas']&&!r.stk['Air Mineral gelas']){r.stk['Air Mineral gelas']=r.stk['Aqua gelas'];delete r.stk['Aqua gelas']}});
   S.settings.renAG=1;save()}
 /* 25 Des 2026 (Rahmad): pilihan tambahan satu paket di menu bakar — buah pisang +1.000 (stok tidak dicatat) & Air Mineral Gelas (harga ikut menu Air Mineral Gelas) */
+/* 25 Des 2026 (Rahmad): Susu di laporan harian = Es Susu + Es Teh Susu + Kopi Susu (manisnya pakai susu, bukan gula) */
+if(SY.role!=='pantau'&&!S.settings.susuM){if(Array.isArray(S.settings.lhItems))S.settings.lhItems.forEach(it=>{if(/^susu$/i.test(String(it.n).trim())&&Array.isArray(it.m))['Es Teh Susu','Kopi Susu'].forEach(n=>{if(!it.m.some(x=>x.toLowerCase()===n.toLowerCase()))it.m.push(n)})});S.settings.susuM=1;save()}
 if(SY.role!=='pantau'&&!S.settings.addBM){S.menu.forEach(m=>{if(!/(^|\|)\s*Paket\s*:/i.test(m.opts||''))return;if(!/Buah\s*:/i.test(m.opts))m.opts+=' | Buah: ~Tanpa buah, + Buah pisang +1000 (hpp 0)';if(!/Minum\s*:/i.test(m.opts))m.opts+=' | Minum: ~Tanpa minum, + Air Mineral Gelas'});S.settings.addBM=1;save()}
 const sySave=()=>{try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}};sySave();
 let syHooked=false,fbDb=null,fbUser=null,syState='off',syConn=false,syLast={},syRemote={},syPend={},syBase=null,syT1=null,syT2=null,syT3=null,syAsk=null,syMsg='',syBusy=false,syRefs=[],syDefer=false,syGotData=false;
@@ -1904,7 +1906,7 @@ function lhDesc(l){const base=String(l.name||'').replace(/^BATAL /,''),op=String
 function lhPoOpts(d){const a=addDays(d,-14),b=addDays(d,14);return (S.pre||[]).filter(p=>p&&p.date>=a&&p.date<=b&&!p.cancel).sort((x,y)=>x.date<y.date?1:-1).map(p=>(p.lines||[]).map(lhDesc).join(', ')+' · '+(p.cust||'-')).filter((v,i,A)=>A.indexOf(v)===i).slice(0,60)}
 
 const LH_GRP={COGS:'Bahan baku (COGS)',OPEX:'Biaya operasional (OPEX)',OWNER:'Keperluan pemilik',KASBON:'Kasbon pegawai'},LH_GK=['COGS','OPEX','OWNER','KASBON'];
-const LH_ITEMS0=[{n:'Nasi',u:'porsi',kg:7,peg:16,m:'@nasi'},{n:'Le Mineral',u:'botol',m:['Air Mineral']},{n:'Air Mineral gelas',u:'gelas',m:['Air Mineral Gelas','Aqua Gelas']},{n:'Gula',u:'porsi',m:['Es Teh','Es Jeruk','Teh Hangat','Jeruk Hangat','Kopi']},{n:'Susu',u:'porsi',m:['Es Susu']}];
+const LH_ITEMS0=[{n:'Nasi',u:'porsi',kg:7,peg:16,m:'@nasi'},{n:'Le Mineral',u:'botol',m:['Air Mineral']},{n:'Air Mineral gelas',u:'gelas',m:['Air Mineral Gelas','Aqua Gelas']},{n:'Gula',u:'porsi',m:['Es Teh','Es Jeruk','Teh Hangat','Jeruk Hangat','Kopi']},{n:'Susu',u:'porsi',m:['Es Susu','Es Teh Susu','Kopi Susu']}];
 const LH_STAFF0=['Mala','Dewi','Hida','Ica','Cya','Imel','Cia','Siti','Yuyun'];
 const lhItems=()=>Array.isArray(S.settings.lhItems)?S.settings.lhItems:LH_ITEMS0,lhStaff=()=>Array.isArray(S.settings.staff)?S.settings.staff:LH_STAFF0;
 const lhOf=d=>(Array.isArray(S.lh)?S.lh:[]).find(x=>x&&x.id===d)||null;
