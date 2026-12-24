@@ -17,12 +17,20 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Archivo',system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
-body.pomode{background:#f5f0ff}body.pomode .top{background:#6d28d9}
-body.pomode .pos>section{background:#ede4ff;border-radius:14px;padding-left:10px;padding-top:6px}
-body.pomode .paper{background:#faf7ff;outline:4px solid #7c3aed;outline-offset:-4px}
-body.pomode .paper .pay{background:#7c3aed}
-.billtag.pomtag{background:#7c3aed;color:#fff;border-color:#5b21b6;font-size:15px}.billtag.pomtag .link{color:#fde68a;font-weight:700}
-.btn.poadd{background:#7c3aed;color:#fff;font-size:18px;padding:12px 22px}
+body.pomode .top{background:linear-gradient(90deg,#7f1d1d,#dc2626 35%,#ea580c 70%,#f59e0b)}
+body.pomode::before,body.pomode::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9}
+body.pomode::before{box-shadow:inset 0 0 34px 10px rgba(255,80,0,.85),inset 0 0 90px 24px rgba(255,170,0,.45);animation:poFl 1.3s ease-in-out infinite alternate}
+body.pomode .pos{padding-bottom:46px}
+body.pomode::after{top:auto;height:56px;background:radial-gradient(24px 48px at 16px 100%,#ffe066 0 30%,#ff8c00 55%,rgba(255,60,0,.85) 72%,transparent 74%) 0 100%/32px 56px repeat-x,radial-gradient(16px 34px at 9px 100%,#fff3b0 0 25%,#ffb000 55%,rgba(255,80,0,.8) 72%,transparent 74%) 14px 100%/30px 60px repeat-x;transform-origin:bottom;animation:poFb .55s ease-in-out infinite alternate;opacity:.92}
+@keyframes poFl{from{opacity:.65}to{opacity:1}}
+@keyframes poFb{0%{transform:scaleY(.82);background-position:0 100%,14px 100%}100%{transform:scaleY(1.08);background-position:10px 100%,4px 100%}}
+@media(prefers-reduced-motion:reduce){body.pomode::before,body.pomode::after{animation:none}}
+.pobig{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,#7f1d1d,#dc2626,#ea580c);color:#fff;font-weight:900;font-size:34px;letter-spacing:.06em;text-shadow:0 2px 0 #7f1d1d,0 0 14px rgba(255,200,0,.8);box-shadow:0 0 18px rgba(255,90,0,.55)}
+.pobig small{font-size:16px;font-weight:700;letter-spacing:0;text-shadow:none;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:999px}
+body.pomode .paper{outline:4px solid #ea580c;outline-offset:-4px}
+body.pomode .paper .pay{background:linear-gradient(90deg,#dc2626,#ea580c)}
+.billtag.pomtag{background:#fff7ed;color:#7c2d12;border:2px solid #ea580c;font-size:15px}.billtag.pomtag .link{color:#b91c1c;font-weight:700}
+.btn.poadd{background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;font-size:18px;padding:12px 22px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:10px max(3vw,14px);background:var(--red);color:#fff}
 .rlogo{display:block;width:120px;margin:0 auto 6px;filter:grayscale(1) contrast(1.2)}.logo{width:46px;height:56px;object-fit:contain;margin-right:10px;flex:none;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px rgba(0,0,0,.35))}.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}.brand b{font-weight:800;font-size:20px}.brand span{font-size:13px;opacity:.85}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
@@ -880,7 +888,7 @@ function linesHTML(){const ix=C.lines.map((l,i)=>i);if(!C.billId)return ix.map(i
 function vKasir(){const cats=['Semua',...new Set(S.menu.map(m=>m.cat))],q=qMenu.trim().toLowerCase();const ms=S.menu.filter(m=>q?m.name.toLowerCase().includes(q):(cat==='Semua'||m.cat===cat));const st=S.settings;
   const item=m=>{const a=avail(m),out=a<=0&&!noStk(),q=C.lines.filter(l=>l.id===m.id).reduce((s,l)=>s+l.qty,0),co=ccol(m.cat);return `<button class="item ${out?'out':a<=5?'lowi':''} ${q?'sel':''}" style="--c:${co.c}" data-act="add" data-v="${m.id}" ${out?'disabled':''}>${q?`<span class="qbadge">${q}</span>`:''}${thumb(m)}<span class="tx"><span class="nm">${esc(m.name)}</span><span class="pr">${rp(m.price)}</span><span class="av">${parseOpts(m.opts).length?'Ada pilihan · ':''}${a===Infinity?'':out?'Habis':a<=0?'Habis · boleh pre-order':'Sisa '+a}</span></span></button>`};
   const groups=(cat==='Semua'||q?cats.slice(1):[cat]).map(c=>({c,ms:ms.filter(m=>m.cat===c)})).filter(g=>g.ms.length);
-  return `<div class="pos"><section>${preBarHTML()}<input id="srch" class="in srch" type="search" data-f="q" placeholder="Cari menu, misal: teh" value="${esc(qMenu)}" aria-label="Cari menu"><div class="chips">${cats.map(x=>`<button class="chip ${x===cat?'on':''}" ${x==='Semua'?'':`style="--cc:${ccol(x).c}"`} data-act="cat" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  return `<div class="pos"><section>${C.preMode||C.preEditId?`<div class="pobig">&#128293; MODE PRE-ORDER &#128293;${C.preEditId?'<small>mengedit pre-order</small>':C.preDate?`<small>${esc(dlong(C.preDate))}</small>`:''}</div>`:''}${preBarHTML()}<input id="srch" class="in srch" type="search" data-f="q" placeholder="Cari menu, misal: teh" value="${esc(qMenu)}" aria-label="Cari menu"><div class="chips">${cats.map(x=>`<button class="chip ${x===cat?'on':''}" ${x==='Semua'?'':`style="--cc:${ccol(x).c}"`} data-act="cat" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   ${q&&!groups.length?`<p class="empty">Menu "${esc(qMenu)}" tidak ditemukan.</p>`:''}${groups.map(g=>`<h3 class="cath" style="--cc:${ccol(g.c).c}">${esc(g.c)} <small>${g.ms.length} menu</small></h3><div class="grid">${g.ms.map(item).join('')}</div>`).join('')}</section>
   <aside class="paper"><div class="pbody"><div class="ph"><h2>Pesanan</h2><div class="acts"><button class="btn savedb ${(S.bills||[]).length?'has':''}" data-act="bills">&#128203; Tersimpan <span class="cnt">${(S.bills||[]).length}</span></button></div></div>
   ${C.preMode?`<div class="billtag pomtag">&#128230; <b>PRE-ORDER${C.preDate?' · '+esc(dlong(C.preDate)):''}</b><br>Bukan pesanan sekarang. Stok tidak dicek, menu yang lagi habis tetap bisa dipilih. Pilih menunya lalu tekan <b>Simpan pre-order</b>. <button class="link" data-act="premodeoff">Batal, kembali ke Pre-order</button></div>`:''}${C.preEditId?`<div class="billtag">Mengedit pre-order <b>${esc(((S.pre||[]).find(x=>x.id===C.preEditId)||{}).cust||'')}</b>. Ubah menu/jumlah, lalu tekan Simpan perubahan pre-order. <button class="link" data-act="clear">Batal edit</button></div>`:''}${C.pre?`<div class="billtag">Pre-order dimuat. Tekan Bayar untuk menyelesaikan.</div>`:''}${C.billId?`<div class="billtag">Membuka pesanan tersimpan. <b>Tambahan tidak otomatis dicetak ke dapur</b>, nanti ada tombol cetak kalau pembeli pesannya lewat kasir.</div>`:''}
@@ -1415,7 +1423,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-0102';
+const APP_V='20261225-0109';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
@@ -1874,7 +1882,10 @@ const lhOf=d=>(Array.isArray(S.lh)?S.lh:[]).find(x=>x&&x.id===d)||null;
 function lhGet(d){if(!Array.isArray(S.lh))S.lh=[];let r=lhOf(d);if(!r){r={id:d,kasir:'',dapur:[],libur:[],cash:{},nt:{},out:[],stk:{},note:''};S.lh.push(r);S.lh.sort((a,b)=>a.id<b.id?-1:1)}return r}
 const lhRO=()=>typeof syMon==='function'&&syMon()&&!syEd();
 const lhN=v=>{if(v==null||v==='')return null;const p=String(v).split('+').map(x=>+digits(x)||0);return p.reduce((a,b)=>a+b,0)};
-const lhV=v=>v==null?'':String(v);
+/* angka ditampilkan bertitik ribuan saat diketik (Rahmad 25 Des: biar tidak keliru jumlah nol) — 3000000 → 3.000.000, 8000+8000 → 8.000+8.000 */
+const lhFmtS=v=>String(v).split('+').map(x=>/^[\d.]+$/.test(x)?String(x).replace(/\./g,'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.'):x).join('+');
+const lhV=v=>v==null?'':lhFmtS(v);
+function lhFmt(el){const v=el.value,c=el.selectionStart==null?v.length:el.selectionStart,n=v.slice(0,c).replace(/\./g,'').length,f=lhFmtS(v);if(f===v)return;el.value=f;let i=0,k=0;while(i<f.length&&k<n){if(f[i]!=='.')k++;i++}try{el.setSelectionRange(i,i)}catch(e){}}
 let lhDate=null,lhT=null,lhDel=null;
 /* nama kunci stok di laporan = nama keluarga stok (Ayam, Taliwang, Ikan, Ayam Hemat) atau nama bahan (Bakso / Pentol, Tempe) */
 const lhKey=id=>{const s=stockOf(id);return s?(famKey(s.name)||s.name):null};
@@ -1945,7 +1956,7 @@ function lhVals(x){const st=lhSt(x.selT),o={};
   return o}
 function lhRefresh(){const d=lhDate||dkey(),x=lhCalc(d),o=lhVals(x);document.querySelectorAll('[data-lhv]').forEach(e=>{const k=e.dataset.lhv;if(k in o&&e.innerHTML!==o[k])e.innerHTML=o[k]});document.querySelectorAll('[data-lhph]').forEach(e=>{const k=e.dataset.lhph;if(k in o)e.placeholder=o[k]?String(o[k]).replace(/<[^>]*>/g,''):'0'})}
 /* input laporan: data-lh="cash.siang" / "nt.QRIS" / "out.0.amt" / "stk.Nasi.sisa" / "kasir" / "note" */
-function lhInput(el){if(lhRO())return;const d=lhDate||dkey(),R=lhGet(d),p=el.dataset.lh.split('.'),v=el.type==='checkbox'?el.checked:el.value;
+function lhInput(el){if(lhRO())return;if(el.classList.contains('lhin'))lhFmt(el);const d=lhDate||dkey(),R=lhGet(d),p=el.dataset.lh.split('.'),v=el.type==='checkbox'?el.checked:el.value;
   if(p[0]==='pom'){const o=(R.pom||[])[+p[1]];if(!o)return;o[p[2]]=v}
   else if(p[0]==='out'){const o=R.out[+p[1]];if(!o)return;o[p[2]]=v;if(p[2]==='jenis'){const g=(LH_OUT.find(x=>x[0]===v)||[])[1];if(g){o.grp=g;const s=document.querySelector(`[data-lh="out.${p[1]}.grp"]`);if(s)s.value=g}}}
   else if(p[0]==='stk'){R.stk=R.stk||{};const it=R.stk[p[1]]||(R.stk[p[1]]={});it[p[2]]=v}
