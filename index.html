@@ -236,6 +236,24 @@ body.kfix .lines{max-height:none;overflow:visible}body.kfix .pbody .link{margin:
 .qset{border:1px solid #d9d0c4;background:#fff;border-radius:8px;min-width:46px;padding:4px 6px;font-weight:800;font-size:16px;cursor:pointer;color:#1d1916}.qin{font-size:30px;text-align:center;font-weight:800}
 .pbar{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:98;background:#fde68a;color:#1d1916;border:3px solid #b45309;border-radius:14px;padding:12px 18px;font-weight:800;font-size:17px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer;max-width:92vw}
 .pcard .sub{font-size:14px;border-top:1px dashed #d9d0c4;padding-top:2px}.pcard .sub b{color:#15803d}
+.bcards{grid-template-columns:repeat(auto-fit,minmax(330px,1fr));align-items:start}
+.bcard{padding:0;overflow:hidden;border-width:2px}.bcard>*{margin-left:12px;margin-right:12px}
+.bcard .bh2{display:flex;align-items:center;gap:10px;margin:0!important;padding:10px 14px;justify-content:flex-start!important;color:#fff}
+.bcard.ok{border-color:#16a34a}.bcard.ok .bh2{background:linear-gradient(135deg,#15803d,#22c55e)}
+.bcard.low{border-color:#d97706}.bcard.low .bh2{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.bcard.no{border-color:#dc2626}.bcard.no .bh2{background:linear-gradient(135deg,#991b1b,#ef4444)}
+.bcard .bh2 small{display:block;font-size:13px;opacity:.9;text-transform:uppercase;letter-spacing:.5px;font-weight:700}.bcard .bhc{display:block!important}.bcard.emp{border-color:#d6d3d1}.bcard.emp .bh2{background:#a8a29e}.bcard .bleg{display:block;font-size:12px;color:#78716c;margin:4px 0 0}.bcard .bic{font-size:30px;line-height:1}
+.bcard .bnum{font-size:34px;line-height:1;vertical-align:-3px}.bcard .btxt{font-size:21px;line-height:1.15;display:block}
+.bcard .bmsg{font-size:15px;line-height:1.45;margin:8px 12px}.bcard .bgo{display:inline-block;background:#dcfce7;color:#14532d;border-radius:8px;padding:3px 8px;margin-top:4px}.bcard .bwr{display:inline-block;background:#fef3c7;color:#78350f;border-radius:8px;padding:3px 8px;margin-top:4px}
+.bcard .bdet{margin-top:4px;margin-bottom:6px;display:block}.bcard .bdet summary{cursor:pointer;color:#57534e;font-size:14px;padding:4px 0}
+.bcard .btl2{display:block;border-left:3px solid #e7e0d6;margin-left:30px;padding-left:0}
+.bcard .br{display:grid!important;grid-template-columns:42px 22px minmax(0,1fr) 46px 74px;align-items:center;gap:5px;font-size:13.5px;padding:3px 0 3px 6px;margin-left:-36px;border-radius:6px}
+.bcard .br.kl{background:#f0fdf4}.bcard .br.neg{background:#fef2f2}.bcard .br.out{opacity:.45}
+.bcard .bt2{color:#78716c;font-variant-numeric:tabular-nums}.bcard .bi{text-align:center}.bcard .bx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bcard .bx b.pl{color:#15803d}.bcard .bx b.mn{color:#c2410c}
+.bcard .bbar{height:9px;background:#f1ede7;border-radius:9px;overflow:hidden}.bcard .bbar i{display:block;height:100%;background:#22c55e;border-radius:9px}
+.bcard .br.lo .bbar i{background:#f59e0b}.bcard .bs{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.bcard .br.neg .bs{color:#b91c1c}
+.bcard .bft{display:block;margin:6px 12px 10px}.bcard .sub{margin:2px 12px}
+
 .bcard .bwarn{display:block;background:#fee2e2;color:#991b1b;border-radius:8px;padding:4px 8px;margin:4px 0;font-size:14px}.bcard .bnext{display:block;background:#dcfce7;color:#14532d;border-radius:8px;padding:4px 8px;margin:4px 0;font-size:14px}.bcard .btl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0;justify-content:flex-start}.bt{font-size:12px;border-radius:999px;padding:1px 7px;background:#f2ede6;white-space:nowrap}.bt.k{background:#dcfce7;color:#14532d}.bt.p{background:#ffedd5;color:#7c2d12}.bt.neg{background:#fee2e2;color:#991b1b}.bt.out{opacity:.5}.bt.s{background:#1d1916;color:#fff}
 .pst{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}.trgrid{display:grid;gap:8px}.trb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;height:auto}.trb small{font-weight:400;color:#555;white-space:normal}.trb{white-space:normal}.onlauto{border-radius:10px;padding:8px 12px;margin:8px 0;border:2px solid}.onlauto ul{margin:4px 0 0;padding-left:18px}.onlauto li{margin:2px 0}.onlauto.okb{background:#ecfdf5;border-color:#16a34a}.onlauto.okb>b{color:#15803d}.onlauto.wb{background:#fffbeb;border-color:#f59e0b}.onlauto.wb>b{color:#b45309}.onlauto.nb{background:#fef2f2;border-color:#dc2626}.onlauto.nb>b{color:#b91c1c}.pst.onls{background:#dbeafe;color:#1e40af}.pst.unpaid{background:#fee2e2;color:#991b1b}.pst.dp{background:#fef3c7;color:#92400e}.pst.paid{background:#dcfce7;color:#166534}.pydp{border:2px dashed #15803d;border-radius:10px;padding:6px 8px;margin:6px 0}.neg{color:#b91c1c}
 .pre .btn:not(.red),.pcard .btn:not(.red),.cekr .btn:not(.red){background:#f2ede6;color:#1d1916;border-color:#d9d0c4}.pre .btn.dpb{background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:800}
@@ -654,16 +672,19 @@ const preOutTxt=p=>{const o=[];for(const id in (p.out||{})){const st=stockOf(id)
    v = angka terkecil di rentang itu (bebas sekarang; minus = kurang buat PO), next = mulai jam berapa bisa jual bebas lagi, later = PO sesudah rentang yang belum ketutup kloter. */
 /* Papan ayam baru (Rahmad 25 Des) */
 function bebasCard(k,uu,used,wr){const b=bebasPlan(k),v=b.v,f=Math.max(0,v),T=x=>tstr(x),now=nowMin();
-  const PS=preToday().filter(preOpen),dp=PS.reduce((a,p)=>a+preStk(p,k),0),rd=PS.reduce((a,p)=>a+preRes(p,k),0);
-  const tl=b.rows.slice(0,14).map(r=>`<span class="bt ${r.kl?'k':'p'} ${r.in?'':'out'} ${r.bal<0?'neg':''}" title="sisa sesudahnya ${r.bal}">${r.t<=now?'skrg':T(r.t)} ${esc(r.kl?r.lbl.replace(/ \d\d:\d\d$/,''):r.lbl)} <b>${r.q>0?'+':'−'}${Math.abs(r.q)}</b> → ${r.bal}</span>`).join('');
-  return `<div class="pcard bcard ${v<=5?'lowf':''}"><h4>${esc(k)}</h4>
-  <div class="big"><span>Bebas dijual sekarang</span><b>${f}</b></div>
-  ${v<0?`<div class="bwarn">Kurang <b>${-v}</b> buat pre-order${b.until?` sampai kloter jam ${T(b.until)}`:''} — jangan jual bebas dulu</div>`:''}
-  ${v<=0&&b.next?`<div class="bnext">Bisa jual bebas lagi mulai jam <b>${T(b.next.t)}</b> → ±<b>${b.next.v}</b></div>`:v<=0&&!b.B.length?`<div class="bwarn">Belum ada kloter lagi — tambah kloter kalau mau jual bebas</div>`:''}
-  ${b.later?`<div class="bwarn">⚠ Kurang ${b.later.q} buat pre-order jam ${T(b.later.t)} ke atas — tambah kloter</div>`:''}
-  <div class="btl"><span class="bt s">stok ${b.s0}</span>${tl}${b.rows.length>14?`<span class="bt">+${b.rows.length-14} lagi</span>`:''}</div>
+  const PS=preToday().filter(preOpen),dp=PS.reduce((a,p)=>a+preStk(p,k),0),et=stockNow(k);
+  const emp=b.s0<=0&&!b.rows.length,cls=emp?'emp':v<=0?'no':v<=5?'low':'ok',nm=k==='Taliwang'?'Ayam Taliwang':k;
+  const head=`<div class="bh2"><span class="bic">${emp?'⚪':v>0?'✅':'⛔'}</span><div class="bhc"><small>${esc(nm)}</small>${emp?'<b class="btxt">Habis</b>':v>0?`<b class="btxt">Boleh dijual <span class="bnum">${f}</span></b>`:'<b class="btxt">Jangan jual bebas dulu</b>'}</div></div>`;
+  const msg=[v<0?`Masih kurang <b>${-v}</b> buat pre-order${b.until?`, ketutup kloter jam ${T(b.until)}`:''}.`:v===0&&!emp?`Ayam pas-pasan buat pre-order.`:'',
+    v<=0&&b.next?`<span class="bgo">Bisa jual lagi jam <b>${T(b.next.t)}</b> · ±<b>${b.next.v}</b> ayam</span>`:v<=0&&!b.B.length?(emp?`Belum ada kloter hari ini.`:`Belum ada kloter lagi, tambah kloter dulu.`):'',
+    b.later?`<span class="bwr">⚠ Nanti jam ${T(b.later.t)} kurang ${b.later.q} buat pre-order, tambah kloter.</span>`:''].filter(Boolean).join('<br>');
+  const R=[{t:now,ic:'🍗',tx:'Sekarang ada',bal:b.s0,now:1},...b.rows.slice(0,12).map(r=>({t:r.t,ic:r.kl?'🔥':r.p&&(r.p.made||r.p.outBy)?'🍳':'📦',tx:r.kl?`Kloter <b class="pl">+${r.q}</b>`:`${esc(r.p?r.p.cust:r.lbl)} <b class="mn">−${-r.q}</b>`,bal:r.bal,kl:r.kl,out:!r.in}))];
+  const mx=Math.max(1,...R.map(r=>r.bal));
+  const tl=R.map(r=>`<div class="br ${r.kl?'kl':''} ${r.out?'out':''} ${r.bal<0?'neg':r.bal<=5?'lo':''}"><span class="bt2">${r.now?'skrg':T(r.t)}</span><span class="bi">${r.ic}</span><span class="bx">${r.tx}</span><span class="bbar"><i style="width:${r.bal>0?Math.max(3,Math.round(r.bal/mx*100)):0}%"></i></span><span class="bs">${r.bal<0?'kurang '+(-r.bal):'sisa '+r.bal}</span></div>`).join('');
+  return `<div class="pcard bcard ${cls}">${head}${msg?`<p class="bmsg">${msg}</p>`:''}
+  ${emp?'':`<details class="bdet" ${v<=5?'open':''}><summary>Kenapa? Lihat urutan hari ini</summary><div class="btl2">${tl}</div>${b.rows.length>12?`<small class="mut">+${b.rows.length-12} lagi</small>`:''}<div class="bleg">🍳 sudah dikerjakan dapur · 📦 belum · 🔥 kloter</div></details>`}
   ${uu.map(x=>`<div class="sub"><span>${esc(x.slice(k.length).trim())}</span><b>bebas ${Math.max(0,freeNow(x))}</b></div>`).join('')}
-  <small class="mut">Di etalase ${stockNow(k)}${dp?` · sudah ke dapur utk PO ${dp}`:''}${rd&&isFam(k)?` · matang khusus PO ${rd}`:''} · terjual hari ini ${used[k]||0} · jualan biasa ±${wr[k]||0}/jam</small></div>`}
+  <small class="mut bft">Matang di etalase ${et}${dp?` · sudah diambil dapur buat PO ${dp}`:''} · terjual hari ini ${used[k]||0}</small></div>`}
 function bebasPlan(k){const now=nowMin(),fam=isFam(k),f0=famOf(k),SC=preSched(null);
   const B=prodToday().filter(b=>!b.done&&(b.grp===k||(fam&&famOf(b.grp)===k))).map(b=>({t:tmin(b.time)<now?now+15:tmin(b.time),q:+b.qty||0,kl:1,lbl:'kloter '+b.time}));
   const lastK=B.length?Math.max(...B.map(b=>b.t)):null,H=kfin(f0)?Infinity:(lastK??now)+120,PS=preToday().filter(preOpen),s0=grossStk(k,PS);
@@ -717,7 +738,7 @@ let nxOpen=false,preDel=null,preDate=null,preEdit=null,slogDate='',cekRes=null,c
 function vMasak(){const d=dkey(),G=Object.keys(GRP()),US=UNITS(),BK=[...US,...G.filter(f=>!US.some(u=>famOf(u)===f))],CK=G.flatMap(f=>{const u=US.filter(x=>famOf(x)===f);return u.length?[f+' (campur)',...u]:[f]}),isToday=d===dkey(),wr=walkRate(),used=usedToday();
   const B=prodToday(d).slice().sort((a,b)=>tmin(a.time)-tmin(b.time));
   return `<section class="band"><h2>Ayam siap &amp; kloter masak</h2>
-  ${isToday?`<h3>Papan ayam (sekarang ${tstr(nowMin())})</h3><div class="pcards">${G.map(k=>bebasCard(k,US.filter(x=>famOf(x)===k),used,wr)).join('')}</div>
+  ${isToday?`<h3>Papan ayam (sekarang ${tstr(nowMin())})</h3><div class="pcards bcards">${G.map(k=>bebasCard(k,US.filter(x=>famOf(x)===k),used,wr)).join('')}</div>
   <p class="mut small">"Bebas dijual" = ayam yang boleh dijual ke pembeli biasa / pesanan dadakan tanpa bikin pre-order kekurangan: stok + kloter yang matang − pre-order, dihitung sampai 2 jam sesudah kloter terakhir. Stok pre-order dipotong saat tiketnya ke dapur.</p>`:''}
   <h3>Kloter masak ${isToday?'hari ini':esc(d)}</h3>
   <div class="scroll"><table class="tbl"><thead><tr><th>Jam</th><th>Jenis</th><th class="r">Jumlah</th><th>Status</th><th></th></tr></thead><tbody>${B.map(b=>kEdit===b.id?`<tr class="edit"><td><input class="in" type="time" id="keT" value="${esc(b.time)}" style="max-width:130px"></td><td><select id="keG" class="in" style="max-width:170px">${[...new Set([...BK,b.grp])].map(k=>`<option ${k===b.grp?'selected':''}>${esc(k)}</option>`).join('')}</select></td><td class="r"><input class="in r" id="keQ" inputmode="numeric" value="${b.qty}" style="max-width:110px"></td><td><button class="btn red" data-act="ksave" data-v="${b.id}">Simpan</button> <button class="btn ghost" data-act="kcancel">Batal</button></td><td></td></tr>`:`<tr><td>${b.sisa?'<b>Sisa kemarin</b>':esc(b.time)}</td><td>${esc(b.grp)}${b.po?`<br><small class="pst dp">untuk pre-order ${esc((preOf(b.po)||{}).cust||'?')}</small>`:''}</td><td class="r">${b.qty}</td><td>${b.done&&b.sisa?'<b class="okc">&#10003; Sudah matang</b>':b.done?`<b class="okc">&#10003; Matang ${b.doneAt?hm(b.doneAt).slice(6):''}${b.auto?' <small>(otomatis)</small>':''}</b> <button class="link" data-act="bundo" data-v="${b.id}">batalkan</button>`:`<button class="btn ${bConf===b.id?'red':''}" data-act="bdone" data-v="${b.id}">${bConf===b.id?'Yakin sudah matang? Tekan lagi':'Tandai matang'}</button>`}</td><td><button class="link" data-act="kedit" data-v="${b.id}">edit</button> · <button class="link" data-act="kdel" data-v="${b.id}">hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Belum ada kloter.</td></tr>'}</tbody></table></div>
@@ -1494,7 +1515,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-1017';
+const APP_V='20261225-1029';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
