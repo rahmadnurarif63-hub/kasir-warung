@@ -135,7 +135,11 @@ footer{margin:40px 0 120px;color:var(--mut);font-size:13px;text-align:center}
 .gal{display:flex;gap:8px;overflow:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px}
 .gal img{flex:none;width:78%;max-width:340px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;scroll-snap-align:start;background:#f3ebe1}
 .ts{display:flex;gap:10px;overflow:auto;scroll-snap-type:x mandatory;margin:0 -16px 10px;padding:0 16px 4px}
-.ts img{flex:none;width:80%;max-width:320px;border-radius:14px;border:1px solid var(--line);scroll-snap-align:start}
+.rvw{flex:none;width:80%;max-width:320px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.rvw .sr{color:#f2a900;letter-spacing:2px}
+.rvw blockquote{font-size:15px;flex:1}
+.rvw figcaption{font-size:12px;color:var(--mut)}
+.rvw figcaption b{color:var(--ink)}
 .gm{display:grid;gap:8px}
 .gm a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:800;border-radius:14px;padding:13px;border:2px solid var(--line);background:#fff}
 .gm a.y{background:var(--yel);border-color:var(--yel)}
@@ -166,7 +170,7 @@ footer{margin:40px 0 120px;color:var(--mut);font-size:13px;text-align:center}
     <p><b>Pondok Ayam Bakar Mas Tarjo</b> ada di Serasan Jaya, Sekayu. Ayam, ayam taliwang dan ikan kami bakar langsung di tempat, disajikan dengan nasi hangat, tempe bacem, sambal terasi dan sayur asem.</p>
     <ul style="margin-top:10px"><li>&#128293; Dibakar langsung di warung</li><li>&#127869;&#65039; Makan di tempat, bungkus, atau pesan online lalu ambil</li><li>&#127857; Terima pesanan nasi kotak untuk acara</li></ul></div></div>
     <div class="gal" id="gal" hidden style="margin-top:12px"></div></section>
-  <section class="sec2" id="ulasan"><h2>Kata pelanggan</h2><div class="ts" id="ts" hidden></div><div class="gm"><a class="y" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#11088; Lihat ulasan di Google Maps</a><a href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#9997;&#65039; Sudah pernah makan di sini? Kasih ulasan</a></div></section>
+  <section class="sec2" id="ulasan"><h2>Kata pelanggan</h2><p class="sub">Ulasan asli dari Google Maps. Geser ke samping &rarr;</p><div class="ts" id="ts" hidden></div><div class="gm"><a class="y" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#11088; Lihat ulasan di Google Maps</a><a href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#9997;&#65039; Sudah pernah makan di sini? Kasih ulasan</a></div></section>
   <section class="sec2" id="lokasi"><h2>Lokasi &amp; jam buka</h2><iframe class="map" title="Peta lokasi Ayam Bakar Mas Tarjo" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Pondok%20Ayam%20Bakar%20Mas%20Tarjo%20Sekayu&amp;z=16&amp;output=embed"></iframe>
     <div class="hrs"><div>&#128337; Buka setiap hari <b>08.00 – 20.00</b></div><div>&#128205; Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu, Musi Banyuasin</div><div>&#128222; WhatsApp <b>0813-6853-5553</b></div></div>
     <div class="gm"><a class="y" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#129517; Petunjuk arah ke warung</a></div></section>
@@ -300,7 +304,16 @@ document.addEventListener('click',e=>{const dl=e.target.closest('#qrisDl');if(dl
 document.addEventListener('change',async e=>{if(e.target.name==='pb'){$('#qbox').hidden=e.target.value!=='qris'}if(e.target.id==='fB'&&e.target.files[0]){try{bukti=await shrink(e.target.files[0]);const p=$('#bPrev');p.src=bukti;p.hidden=false}catch(x){bukti=null;$('#fE').textContent='Gambar tidak bisa dibaca, coba screenshot lain.'}}});
 /* bagian web warung (Rahmad 25 Des 2026): menu andalan, nasi kotak, tentang, ulasan, lokasi */
 const FOTO=[]; /* foto warung/makanan di img/foto/ (diisi setelah Rahmad upload) */
-const TESTI=[]; /* screenshot ulasan asli pelanggan di img/testi/ */
+/* ulasan ASLI dari Google Maps (screenshot Rahmad 25 Des di img/testi/), diketik ulang */
+const REV=[['Agung Rayendra',5,'11 bulan lalu','Ayam bakar terenak di sekayu, lokasi strategis, pelayanan ramah, cepat, rasanya enak, harga terjangkau'],
+['Eka Lusiana',5,'2 tahun lalu','Ayam bakar mas tarjo emang top banget, dari dulu sampai sekarang tetap konsisten kalo soal rasa dan pelayanan.'],
+['Dheka Deka',5,'2 tahun lalu','Ikan bakarnya fresh, ayam bakarnya meresap sampai ke dalam, pokoknya wajib coba.'],
+['Mulya 92',5,'4 tahun lalu','Makan di sini langganan dari jaman kuliah thn 2010 … gak banyak berubah, vibes nya masih sama seperti dulu 😊'],
+['Mely Da',5,'2 tahun lalu','Tempatnya nyaman, pelayanan sangat ramah, ayam bakarnya lembut dan rasanya enak banget.'],
+['Surya Yadi',5,'2 bulan lalu','Rumah makan pinggir jalan dengan rasa bumbu yg enak.'],
+['Debi Debi',5,'setahun lalu','Mantap ayam bakar nya, apalagi tempe nyaa 🔥'],
+['DwiMayang',5,'2 tahun lalu','Rekomendasi tempat makan yang ada di Sekayu, bintang 5 pokoknya.'],
+['Mas Jack',5,'2 bulan lalu','Ayamnya terasa bumbunya, mantab.']];
 const FAVS=[['m2','Ayam Bakar','Paha / dada · nasi + tempe',24000,'Terlaris'],['m13','Ayam Bakar Taliwang','Bumbu khas taliwang',25000,''],['m5','Ikan Bakar','Nasi + tempe bacem',24000,''],['m50','Ayam Bakar Hemat','Harga lebih hemat',22000,'Hemat']];
 const mOf=id=>(MENU||[]).find(m=>m.id===id);
 const basePr=(m,d)=>m?m.p+(m.g||[]).reduce((a,g)=>{const c=g.ch.find(c=>c.ok)||g.ch[0]||{};return a+(c.d||0)},0):d;
@@ -312,7 +325,7 @@ function home(){const f=$('#fav');if(!f)return;const L=FAVS.filter(x=>!MENU||mOf
   $('#waPk').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Halo Ayam Bakar Mas Tarjo, saya mau pesan nasi kotak.\nTanggal & jam: \nJumlah porsi: \nMenu: \nPakai air gelas / buah pisang: \nDiambil / diantar ke: ');
   const ap=FOTO[0]||IMG.m2;$('#abPic').style.backgroundImage=ap?`url('${ap}')`:'';
   const g=$('#gal');g.hidden=FOTO.length<2;g.innerHTML=FOTO.slice(1).map(u=>`<img src="${u}" alt="Foto Ayam Bakar Mas Tarjo" loading="lazy">`).join('');
-  const t=$('#ts');t.hidden=!TESTI.length;t.innerHTML=TESTI.map(u=>`<img src="${u}" alt="Ulasan pelanggan Ayam Bakar Mas Tarjo" loading="lazy">`).join('')}
+  const t=$('#ts');t.hidden=!REV.length;t.innerHTML=REV.map(([n,b,w,q])=>`<figure class="rvw"><div class="sr">${'★'.repeat(b)}</div><blockquote>“${esc(q)}”</blockquote><figcaption><b>${esc(n)}</b> · ${w} · Google Maps</figcaption></figure>`).join('')}
 function start(){home();status();setInterval(status,60e3);renderMine();cbar();
   try{firebase.initializeApp(CFG);db=firebase.database()}catch(e){$('#menu').innerHTML='<p class="empty">Menu tidak bisa dimuat. Pesan lewat WhatsApp ya.</p>';return}
   db.ref('pub/info').on('value',s=>{try{INFO={...INFO,...JSON.parse(s.val()||'{}')}}catch(e){}status()});

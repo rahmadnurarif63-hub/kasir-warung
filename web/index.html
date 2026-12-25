@@ -112,6 +112,18 @@ main,header,footer{position:relative;z-index:1}
 .tb td.h{color:var(--gold)}
 @media(max-width:560px){.tb table{font-size:12px}.tb th{padding:14px 6px 8px;font-size:9px;letter-spacing:.06em}.tb td{padding:11px 6px}}
 .wa{display:inline-flex;align-items:center;gap:10px;background:#25d366;color:#04210f;font-weight:900;border-radius:999px;padding:17px 28px;margin-top:22px;font-size:16px}
+/* ulasan */
+.rw{overflow:hidden;margin-top:46px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.rw .tr{display:flex;gap:16px;width:max-content;animation:slide 60s linear infinite}
+.rw .tr.b{animation-direction:reverse;margin-top:16px;animation-duration:70s}
+.rw:hover .tr{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.rc{width:min(78vw,340px);flex:none;border:1px solid var(--line);background:linear-gradient(160deg,#1c120d,#120b08);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.rc .s{color:var(--gold);letter-spacing:3px}
+.rc q{font-size:16px;flex:1;quotes:"“" "”"}
+.rc small{color:var(--mut)}.rc small b{color:var(--ink)}
+.gmb{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+@media (prefers-reduced-motion:reduce){.rw{overflow:auto}}
 /* lokasi + cta akhir */
 .lok{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;align-items:stretch}
 @media(max-width:860px){.lok{grid-template-columns:1fr}}
@@ -133,7 +145,7 @@ footer a{color:var(--ink);font-weight:700}
 
 <header class="top" id="top">
   <a class="lg" href="#"><img src="img/logo.png" alt="">MAS TARJO</a>
-  <nav><a href="#cerita">Cerita</a><a href="#menu">Menu</a><a href="#nasikotak">Nasi kotak</a><a href="#lokasi">Lokasi</a></nav>
+  <nav><a href="#cerita">Cerita</a><a href="#menu">Menu</a><a href="#nasikotak">Nasi kotak</a><a href="#ulasan">Ulasan</a><a href="#lokasi">Lokasi</a></nav>
   <a class="cta" href="../pesan/">Pesan sekarang &rarr;</a>
 </header>
 
@@ -205,6 +217,14 @@ footer a{color:var(--ink);font-weight:700}
   </div>
 </section>
 
+<section class="sec" id="ulasan">
+  <div class="n rv">KATA PELANGGAN</div>
+  <h2 class="big rv">Bintang lima<br><span class="glow">dari mereka.</span></h2>
+  <p class="rv" style="color:var(--mut);margin-top:14px">Ulasan asli pelanggan di Google Maps.</p>
+</section>
+<div class="rw rv" id="rw"></div>
+<div class="sec" style="padding-top:0;padding-bottom:0"><div class="gmb"><a class="ghost" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#11088; Lihat semua ulasan</a><a class="ghost" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener">&#9997;&#65039; Kasih ulasan</a></div></div>
+
 <section class="sec" id="lokasi">
   <div class="n rv">LOKASI &amp; JAM BUKA</div>
   <h2 class="big rv">Mampir <span class="glow">ke warung.</span></h2>
@@ -215,8 +235,7 @@ footer a{color:var(--ink);font-weight:700}
       <div><small>ALAMAT</small><b>Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu, Musi Banyuasin</b></div>
       <div><small>WHATSAPP</small><b>0813-6853-5553</b></div>
       <a class="ghost" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener" style="justify-content:center">&#129517; Petunjuk arah</a>
-      <a class="ghost" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener" style="justify-content:center">&#11088; Lihat ulasan pelanggan</a>
-    </div>
+          </div>
   </div>
 </section>
 
@@ -277,6 +296,19 @@ function tick(){const y=scrollY;if(y!==last){last=y;const vh=innerHeight;
   requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 
+const REV=[['Agung Rayendra',5,'11 bulan lalu','Ayam bakar terenak di sekayu, lokasi strategis, pelayanan ramah, cepat, rasanya enak, harga terjangkau'],
+['Eka Lusiana',5,'2 tahun lalu','Ayam bakar mas tarjo emang top banget, dari dulu sampai sekarang tetap konsisten kalo soal rasa dan pelayanan.'],
+['Dheka Deka',5,'2 tahun lalu','Ikan bakarnya fresh, ayam bakarnya meresap sampai ke dalam, pokoknya wajib coba.'],
+['Mulya 92',5,'4 tahun lalu','Makan di sini langganan dari jaman kuliah thn 2010 … gak banyak berubah, vibes nya masih sama seperti dulu 😊'],
+['Mely Da',5,'2 tahun lalu','Tempatnya nyaman, pelayanan sangat ramah, ayam bakarnya lembut dan rasanya enak banget.'],
+['Surya Yadi',5,'2 bulan lalu','Rumah makan pinggir jalan dengan rasa bumbu yg enak.'],
+['Debi Debi',5,'setahun lalu','Mantap ayam bakar nya, apalagi tempe nyaa 🔥'],
+['DwiMayang',5,'2 tahun lalu','Rekomendasi tempat makan yang ada di Sekayu, bintang 5 pokoknya.'],
+['Mas Jack',5,'2 bulan lalu','Ayamnya terasa bumbunya, mantab.']];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const card=([n,b,w,q])=>`<figure class="rc"><div class="s">${'★'.repeat(b)}</div><q>${esc(q)}</q><small><b>${esc(n)}</b> · ${w} · Google Maps</small></figure>`;
+const h1=REV.slice(0,5).map(card).join(''),h2=REV.slice(5).concat(REV.slice(0,1)).map(card).join('');
+$('#rw').innerHTML=`<div class="tr">${h1+h1}</div><div class="tr b">${h2+h2}</div>`;
 /* harga & nasi kotak: ambil dari menu kasir (live), kalau gagal pakai harga bawaan */
 const BASE={m2:['Nasi Ayam Bakar',24000],m13:['Nasi Ayam Taliwang',25000],m5:['Nasi Ikan Bakar',24000],m50:['Nasi Ayam Bakar Hemat',22000]};let AIR=1000,PIS=1000;
 function table(){$('#pk').innerHTML='<tr><th>Per porsi</th><th>Nasi kotak</th><th>+ Air</th><th>+ Air &amp; pisang</th></tr>'+Object.values(BASE).map(([n,p])=>`<tr><td>${n}</td><td>${rp(p)}</td><td>${rp(p+AIR)}</td><td class="h">${rp(p+AIR+PIS)}</td></tr>`).join('');
