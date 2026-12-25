@@ -158,7 +158,23 @@ main,header,footer{position:relative;z-index:1}
 .lok{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:40px;align-items:stretch}
 @media(max-width:860px){.lok{grid-template-columns:1fr}}
 .map{background:#fff;padding:10px;border-radius:28px;box-shadow:0 18px 34px -22px #8a3c0f88}
-.map iframe{width:100%;min-height:320px;height:100%;border:0;border-radius:20px;display:block;background:#f3ebe1}
+/* kotak peta: gambar dulu, peta asli dimuat saat ditekan / internet kencang */
+.mapbox{position:relative;width:100%;aspect-ratio:4/3;min-height:260px;border-radius:20px;overflow:hidden;background:#f4ead9;display:block}
+.mapbox .ill{position:absolute;inset:0;background:
+ linear-gradient(28deg,transparent 46%,#fff 46%,#fff 52%,transparent 52%),
+ linear-gradient(-62deg,transparent 47%,#fff 47%,#fff 51%,transparent 51%),
+ linear-gradient(90deg,transparent 70%,#ffffffb0 70%,#ffffffb0 72.5%,transparent 72.5%),
+ linear-gradient(0deg,transparent 30%,#ffffffb0 30%,#ffffffb0 32.5%,transparent 32.5%),
+ radial-gradient(circle at 18% 78%,#cfe8c3 0 13%,transparent 13.5%),
+ radial-gradient(circle at 84% 20%,#cfe8c3 0 10%,transparent 10.5%),
+ radial-gradient(circle at 70% 75%,#cde3f2 0 9%,transparent 9.5%),#f4ead9}
+.mapbox .pin{position:absolute;left:50%;top:40%;transform:translate(-50%,-100%);font-size:46px;filter:drop-shadow(0 8px 6px #0003);animation:pinb 2s ease-in-out infinite}
+@keyframes pinb{50%{transform:translate(-50%,-112%)}}
+.mapbox .lbl{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 20px -10px #0005;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mapbox .lbl b{display:block;font-size:15px}.mapbox .lbl small{color:#7a5e4b;font-size:12px}
+.mapbox button{border:0;font:inherit;font-weight:800;background:#d62b1f;color:#fff;border-radius:999px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.map .mapbox{height:100%}
 .info{display:grid;gap:12px;align-content:start}
 .info div{background:#fff;border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 22px -18px #8a3c0f99}
 .info div i{font-style:normal;font-size:26px;width:46px;height:46px;border-radius:14px;background:#fff1c7;display:grid;place-items:center;flex:none}
@@ -271,7 +287,7 @@ footer a{color:var(--ink);font-weight:800}
   <span class="n rv">LOKASI &amp; JAM BUKA</span>
   <h2 class="big rv">Mampir <span class="hot">ke warung.</span></h2>
   <div class="lok">
-    <div class="map rv"><iframe title="Peta lokasi Ayam Bakar Mas Tarjo" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Pondok%20Ayam%20Bakar%20Mas%20Tarjo%20Sekayu&amp;z=16&amp;output=embed"></iframe></div>
+    <div class="map rv"><div class="mapbox" id="mapbox"><div class="ill"></div><div class="pin">&#128205;</div><div class="lbl"><span><b>Pondok Ayam Bakar Mas Tarjo</b><small>Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu</small></span><button type="button" id="mapgo">&#128506;&#65039; Tampilkan peta</button></div></div></div>
     <div class="info rv">
       <div><i>&#128337;</i><span><small>JAM BUKA</small><b>Setiap hari 08.00 – 20.00</b></span></div>
       <div><i>&#128205;</i><span><small>ALAMAT</small><b>Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu, Musi Banyuasin</b></span></div>
@@ -351,6 +367,10 @@ fetch(URL_DB).then(r=>r.json()).then(j=>{const M=JSON.parse(j||'[]');for(const i
   BASE[id][1]=m.p+(m.g||[]).reduce((a,g)=>{const c=g.ch.find(c=>c.ok)||g.ch[0]||{};return a+(c.d||0)},0)}
   const a=M.find(x=>x.id==='m2');for(const g of (a&&a.g)||[])for(const c of g.ch){if(/air mineral/i.test(c.n))AIR=c.d||AIR;if(/pisang/i.test(c.n))PIS=c.d||PIS}table()}).catch(()=>{});
 })();
+/* peta: muat saat ditekan, atau otomatis kalau internet kencang & kotaknya kelihatan */
+(()=>{const box=document.getElementById('mapbox');if(!box)return;const load=()=>{if(box.querySelector('iframe'))return;const f=document.createElement('iframe');f.title='Peta lokasi Ayam Bakar Mas Tarjo';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.src='https://maps.google.com/maps?q=Pondok%20Ayam%20Bakar%20Mas%20Tarjo%20Sekayu&z=16&output=embed';f.style.opacity='0';f.style.transition='opacity .4s';f.onload=()=>{f.style.opacity='1'};box.appendChild(f)};
+document.getElementById('mapgo').addEventListener('click',e=>{e.stopPropagation();load()});
+const c=navigator.connection;if(c&&c.effectiveType==='4g'&&!c.saveData&&'IntersectionObserver' in window){const o=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){o.disconnect();load()}},{rootMargin:'200px'});o.observe(box)}})();
 </script>
 </body>
 </html>
