@@ -683,8 +683,7 @@ function bebasCard(k,uu,used,wr){const b=bebasPlan(k),v=b.v,f=Math.max(0,v),T=x=
   const tl=R.map(r=>`<div class="br ${r.kl?'kl':''} ${r.out?'out':''} ${r.bal<0?'neg':r.bal<=5?'lo':''}"><span class="bt2">${r.now?'skrg':T(r.t)}</span><span class="bi">${r.ic}</span><span class="bx">${r.tx}</span><span class="bbar"><i style="width:${r.bal>0?Math.max(3,Math.round(r.bal/mx*100)):0}%"></i></span><span class="bs">${r.bal<0?'kurang '+(-r.bal):'sisa '+r.bal}</span></div>`).join('');
   return `<div class="pcard bcard ${cls}">${head}${msg?`<p class="bmsg">${msg}</p>`:''}
   ${emp?'':`<details class="bdet" ${v<=5?'open':''}><summary>Kenapa? Lihat urutan hari ini</summary><div class="btl2">${tl}</div>${b.rows.length>12?`<small class="mut">+${b.rows.length-12} lagi</small>`:''}<div class="bleg">🍳 sudah dikerjakan dapur · 📦 belum · 🔥 kloter</div></details>`}
-  ${uu.map(x=>`<div class="sub"><span>${esc(x.slice(k.length).trim())}</span><b>bebas ${Math.max(0,freeNow(x))}</b></div>`).join('')}
-  <small class="mut bft">Matang di etalase ${et}${dp?` · sudah diambil dapur buat PO ${dp}`:''} · terjual hari ini ${used[k]||0}</small></div>`}
+  ${uu.map(x=>`<div class="sub"><span>${esc(x.slice(k.length).trim())}</span><b>bebas ${Math.max(0,freeNow(x))}</b></div>`).join('')}</div>`}
 function bebasPlan(k){const now=nowMin(),fam=isFam(k),f0=famOf(k),SC=preSched(null);
   const B=prodToday().filter(b=>!b.done&&(b.grp===k||(fam&&famOf(b.grp)===k))).map(b=>({t:tmin(b.time)<now?now+15:tmin(b.time),q:+b.qty||0,kl:1,lbl:'kloter '+b.time}));
   const lastK=B.length?Math.max(...B.map(b=>b.t)):null,H=kfin(f0)?Infinity:(lastK??now)+120,PS=preToday().filter(preOpen),s0=grossStk(k,PS);
@@ -1515,7 +1514,7 @@ setTimeout(()=>{try{storeBar()}catch(e){}},1500);
 /* salinan awal ke IndexedDB kalau belum ada / lebih lama */
 setTimeout(()=>{try{const I=window.__IDB;if(!I||!I.j||(+I.rev||0)<(+S.rev||0))idbSave(JSON.stringify(S),+S.rev||0);else{IDBS.ok=true;IDBS.at=Date.now();IDBS.len=I.j.length}storeBar()}catch(e){}},800);
 setInterval(()=>{try{storeRep()}catch(e){}},6e5);try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/(github\.io|\.web\.app|\.firebaseapp\.com)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APP_V='20261225-1029';
+const APP_V='20261225-1036';
 async function chkUpd(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==APP_V&&!document.getElementById('updBar')){const d=document.createElement('button');d.id='updBar';d.className='updbar';d.textContent='Ada versi baru aplikasi · ketuk di sini untuk memperbarui';d.onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(d)}}catch(e){}}
 /* ===== SINKRON tablet · laptop · HP (Firebase Realtime Database) ===== */
 const FB_CFG={apiKey:"AIzaSyDdZxxkLoiTZhj42bb6pyMGnAYhQdKNdxw",authDomain:"kasir-mas-tarjo.firebaseapp.com",databaseURL:"https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"kasir-mas-tarjo",storageBucket:"kasir-mas-tarjo.firebasestorage.app",messagingSenderId:"776806536882",appId:"1:776806536882:web:f68f5b51965a7a67e8dbab"};
