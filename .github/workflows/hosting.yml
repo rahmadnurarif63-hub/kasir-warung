@@ -54,7 +54,7 @@ jobs:
         run: |
           rm -rf _site && mkdir _site
           cp index.html version.txt sw.js _site/
-          cp -r pesan _site/
+          cp -r pesan web _site/
           ls -R _site | head -50
 
       - uses: FirebaseExtended/action-hosting-deploy@v0

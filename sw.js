@@ -16,8 +16,8 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Kasir (bukan web pesan/) boleh jatuh ke salinan index.html kalau halaman yang diminta belum pernah tersimpan.
-const isKasirPage = req => req.mode === 'navigate' && !new URL(req.url).pathname.includes('/pesan/');
+// Kasir (bukan web pesan/ atau web/) boleh jatuh ke salinan index.html kalau halaman yang diminta belum pernah tersimpan.
+const isKasirPage = req => req.mode === 'navigate' && !/\/(pesan|web)\//.test(new URL(req.url).pathname);
 const fallback = (req, res) => caches.match(req, { ignoreSearch: req.mode === 'navigate' })
   .then(r => r || (isKasirPage(req) ? caches.match('./index.html') : null))
   .then(r => r || res || Response.error());
