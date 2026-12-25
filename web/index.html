@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ayam Bakar Mas Tarjo · Bukan Sekadar Ayam Bakar</title>
+<meta name="description" content="Pondok Ayam Bakar Mas Tarjo, Sekayu. Ayam bakar, ayam taliwang & ikan bakar dibakar langsung di warung. Pesan online, nasi kotak untuk acara.">
+<meta property="og:title" content="Ayam Bakar Mas Tarjo · Sekayu">
+<meta property="og:description" content="Bukan sekadar ayam bakar. Pesan online, ambil di warung, atau pesan nasi kotak untuk acara.">
+<meta property="og:image" content="img/m2.jpg">
+<meta name="theme-color" content="#0d0806">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0806;--ink:#fff6ea;--mut:#b9a493;--fire:#ff6a1a;--gold:#ffb627;--red:#e0301e;--line:#ffffff1a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.45;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.big{font-family:"Archivo Black",Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.9}
+.glow{color:transparent;background:linear-gradient(180deg,#fff3c4 0%,var(--gold) 35%,var(--fire) 70%,var(--red) 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 30px #ff6a1a55)}
+/* nav */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,40px);transition:background .3s,backdrop-filter .3s}
+.top.s{background:#0d0806cc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top .lg{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.06em;font-size:14px}
+.top .lg img{width:38px}
+.top nav{display:flex;gap:22px;font-size:13px;font-weight:600;color:var(--mut)}
+.top nav a:hover{color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--fire));color:#1a0a02;font-weight:900;border-radius:999px;padding:11px 20px;font-size:14px;box-shadow:0 8px 30px #ff6a1a55;white-space:nowrap}
+.cta.l{font-size:clamp(17px,2.4vw,22px);padding:18px 34px}
+.ghost{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #ffffff40;border-radius:999px;padding:16px 28px;font-weight:800}
+@media(max-width:760px){.scr{display:none}.top nav{display:none}.top .cta{padding:9px 14px;font-size:13px}}
+/* hero */
+.hero{min-height:100svh;display:grid;place-items:center;text-align:center;padding:110px 18px 70px;position:relative;overflow:hidden}
+.hero .k{font-size:13px;letter-spacing:.32em;color:var(--gold);font-weight:800;margin-bottom:18px}
+.hero h1{font-size:clamp(54px,13vw,180px)}
+.hero h1 span{display:block}
+.hero h1 .o{-webkit-text-stroke:2px #fff6ea;color:transparent}
+.plate{width:min(58vw,340px);aspect-ratio:1;border-radius:50%;margin:28px auto 0;position:relative;transform:rotate(var(--hr,0deg)) scale(var(--hs,1));opacity:var(--ho,1);will-change:transform}
+.plate:before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#ff6a1a66 0%,#ff6a1a22 40%,transparent 70%);animation:pulse 3s ease-in-out infinite}
+.plate img{width:100%;height:100%;object-fit:cover;border-radius:50%;position:relative;box-shadow:0 30px 80px #000c,0 0 0 6px #ffffff10;filter:saturate(1.15) contrast(1.05)}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}
+.hero p.l{max-width:520px;margin:26px auto 0;color:var(--mut);font-size:clamp(15px,1.6vw,18px)}
+.hero .bt{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.scr{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;color:var(--mut);display:grid;justify-items:center;gap:8px}
+.scr i{width:1.5px;height:38px;background:linear-gradient(var(--gold),transparent);animation:drop 1.6s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* cerita yang dipin (scroll) */
+.story{height:420vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.ring{position:absolute;width:min(78vw,560px);aspect-ratio:1;border-radius:50%;border:1px dashed #ffb62733;transform:rotate(calc(var(--p,0)*240deg))}
+.hub{position:relative;width:min(46vw,300px);aspect-ratio:1;transform:scale(calc(.8 + var(--z,0)*.35)) rotate(calc(var(--p,0)*-90deg));transition:transform .1s linear}
+.hub img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 30px 90px #000,0 0 120px #ff6a1a44;opacity:0;transition:opacity .6s,transform .6s;transform:scale(.9)}
+.hub img.on{opacity:1;transform:scale(1)}
+.orb{position:absolute;width:min(22vw,130px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 14px 40px #000b;border:3px solid #ffffff18;opacity:var(--oo,0);transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--oo,0));transition:opacity .4s}
+.orb img{width:100%;height:100%;object-fit:cover}
+.orb b{position:absolute;left:0;right:0;bottom:0;background:#000a;font-size:10px;text-align:center;padding:3px 2px;letter-spacing:.05em}
+.cap{position:absolute;left:clamp(18px,5vw,70px);right:clamp(18px,5vw,70px);top:clamp(80px,13vh,140px);pointer-events:none}
+.cap>div{position:absolute;left:0;right:0;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s}
+.cap>div.on{opacity:1;transform:none}
+.cap .n{font-size:12px;letter-spacing:.3em;color:var(--gold);font-weight:800;margin-bottom:10px}
+.cap h2{font-size:clamp(34px,7vw,92px)}
+.cap p{color:var(--mut);max-width:460px;margin-top:12px;font-size:clamp(14px,1.5vw,17px)}
+.cap .r{text-align:right}.cap .r p{margin-left:auto}
+.prog{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.prog i{width:28px;height:3px;border-radius:2px;background:#ffffff26;overflow:hidden;position:relative}
+.prog i:after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(var(--f,0));transform-origin:left}
+.pick{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);display:flex;gap:8px;opacity:0;transition:opacity .4s}
+.pick.on{opacity:1}
+.pick span{border:1px solid #ffffff30;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--mut);transition:.3s}
+.pick span.on{background:var(--ink);color:#120a05;border-color:var(--ink)}
+/* marquee */
+.mq{padding:70px 0;overflow:hidden;border-block:1px solid var(--line)}
+.mq div{white-space:nowrap;font-size:clamp(60px,11vw,150px);transform:translateX(var(--mx,0px));will-change:transform}
+.mq div+div{margin-top:6px;-webkit-text-stroke:1.5px #ffb62799;color:transparent}
+/* bagian umum */
+.sec{padding:clamp(80px,12vw,150px) clamp(18px,5vw,70px);max-width:1240px;margin:0 auto}
+.sec .n{font-size:12px;letter-spacing:.3em;color:var(--gold);font-weight:800;margin-bottom:16px}
+.sec h2{font-size:clamp(40px,8vw,110px)}
+.rv{opacity:0;transform:translateY(50px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* menu */
+.mn{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:46px}
+.mc{background:linear-gradient(160deg,#1c120d,#120b08);border:1px solid var(--line);border-radius:26px;padding:22px;position:relative;overflow:hidden;transition:transform .4s,border-color .4s}
+.mc:hover{transform:translateY(-8px);border-color:#ffb62766}
+.mc .im{width:72%;aspect-ratio:1;margin:0 auto 18px;border-radius:50%;overflow:hidden;box-shadow:0 20px 50px #000a,0 0 60px #ff6a1a22}
+.mc .im img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.mc:hover .im img{transform:scale(1.08) rotate(6deg)}
+.mc .tg{position:absolute;top:18px;left:18px;background:var(--gold);color:#1a0a02;font-size:11px;font-weight:900;border-radius:999px;padding:4px 10px;letter-spacing:.05em}
+.mc h3{font-size:22px;font-weight:900}
+.mc p{color:var(--mut);font-size:14px;margin:4px 0 14px}
+.mc .pr{display:flex;align-items:baseline;justify-content:space-between}
+.mc .pr b{font-size:26px;font-weight:900;color:var(--gold)}
+.mc .pr a{font-size:13px;font-weight:800;border-bottom:1.5px solid var(--gold);padding-bottom:2px}
+/* nasi kotak */
+.nk{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,70px);align-items:center;margin-top:40px}
+@media(max-width:860px){.nk{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.st{border:1px solid var(--line);border-radius:22px;padding:22px;background:#ffffff06}
+.st b{display:block;font-size:clamp(34px,5vw,54px);line-height:1}
+.st span{color:var(--mut);font-size:14px}
+.tb{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#ffffff06}
+.tb table{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{font-size:11px;letter-spacing:.12em;color:var(--mut);text-align:right;padding:16px 14px 10px;font-weight:700;text-transform:uppercase}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb td{padding:13px 14px;border-top:1px solid var(--line);text-align:right;font-weight:800;white-space:nowrap}
+.tb td:first-child{white-space:normal;font-weight:600}
+.tb td.h{color:var(--gold)}
+@media(max-width:560px){.tb table{font-size:12px}.tb th{padding:14px 6px 8px;font-size:9px;letter-spacing:.06em}.tb td{padding:11px 6px}}
+.wa{display:inline-flex;align-items:center;gap:10px;background:#25d366;color:#04210f;font-weight:900;border-radius:999px;padding:17px 28px;margin-top:22px;font-size:16px}
+/* lokasi + cta akhir */
+.lok{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;align-items:stretch}
+@media(max-width:860px){.lok{grid-template-columns:1fr}}
+.lok iframe{width:100%;min-height:320px;height:100%;border:0;border-radius:24px;filter:invert(.9) hue-rotate(180deg) saturate(.6) brightness(.9)}
+.info{display:grid;gap:14px;align-content:start}
+.info div{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:#ffffff06}
+.info small{display:block;color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:800;margin-bottom:4px}
+.info b{font-size:18px}
+.end{text-align:center;padding:clamp(100px,16vw,200px) 18px;position:relative}
+.end h2{font-size:clamp(54px,12vw,170px)}
+.end p{color:var(--mut);margin:18px 0 30px}
+footer{border-top:1px solid var(--line);padding:30px 18px 40px;text-align:center;color:var(--mut);font-size:13px;display:grid;gap:8px}
+footer a{color:var(--ink);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="top" id="top">
+  <a class="lg" href="#"><img src="img/logo.png" alt="">MAS TARJO</a>
+  <nav><a href="#cerita">Cerita</a><a href="#menu">Menu</a><a href="#nasikotak">Nasi kotak</a><a href="#lokasi">Lokasi</a></nav>
+  <a class="cta" href="../pesan/">Pesan sekarang &rarr;</a>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <div class="k">PONDOK AYAM BAKAR · SEKAYU</div>
+    <h1 class="big"><span>Bukan sekadar</span><span class="glow">ayam bakar.</span></h1>
+    <div class="plate" id="plate"><img src="img/m2.jpg" alt="Nasi Ayam Bakar Mas Tarjo dengan lalapan, sambal dan sayur asem"></div>
+    <p class="l">Dibakar langsung di warung, disajikan dengan nasi hangat, tempe bacem, sambal terasi dan sayur asem.</p>
+    <div class="bt"><a class="cta l" href="../pesan/">&#128722; Pesan online</a><a class="ghost" href="#nasikotak">&#127857; Nasi kotak acara</a></div>
+  </div>
+  <div class="scr">SCROLL<i></i></div>
+</section>
+
+<section class="story" id="cerita">
+  <div class="stage" id="stage">
+    <div class="ring"></div>
+    <div class="hub" id="hub">
+      <img src="img/m2.jpg" alt="Ayam bakar" class="on">
+      <img src="img/m13.jpg" alt="Ayam bakar taliwang">
+      <img src="img/m5.jpg" alt="Ikan bakar">
+    </div>
+    <div class="orb"><img src="img/m9.jpg" alt=""><b>NASI HANGAT</b></div>
+    <div class="orb"><img src="img/m8.jpg" alt=""><b>TEMPE BACEM</b></div>
+    <div class="orb"><img src="img/m10.jpg" alt=""><b>SAMBAL TERASI</b></div>
+    <div class="orb"><img src="img/m15.jpg" alt=""><b>SAYUR ASEM</b></div>
+    <div class="cap">
+      <div class="on"><div class="n">01 — BARA</div><h2 class="big">Dibakar<br><span class="glow">di atas bara.</span></h2><p>Dibakar langsung di warung. Wangi asap arangnya yang bikin beda.</p></div>
+      <div class="r"><div class="n">02 — TEMAN MAKAN</div><h2 class="big">Lengkap<br><span class="glow">satu piring.</span></h2><p>Nasi hangat, tempe bacem, sambal terasi, sayur asem. Tinggal makan.</p></div>
+      <div><div class="n">03 — PILIHAN</div><h2 class="big">Ayam, taliwang<br><span class="glow">atau ikan.</span></h2><p>Ayam paha atau dada, taliwang yang berbumbu, atau ikan bakar.</p></div>
+      <div class="r"><div class="n">04 — HARGA</div><h2 class="big">Mulai<br><span class="glow">Rp22 ribu.</span></h2><p>Sudah pakai nasi dan tempe. Makan di tempat, bungkus, atau pesan online lalu ambil.</p></div>
+    </div>
+    <div class="pick" id="pick"><span class="on">Ayam</span><span>Taliwang</span><span>Ikan</span></div>
+    <div class="prog" id="prog"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="mq" aria-hidden="true">
+  <div class="big" id="mq1">Ayam bakar &bull; Taliwang &bull; Ikan bakar &bull; Ayam bakar &bull; Taliwang &bull; Ikan bakar &bull;</div>
+  <div class="big" id="mq2">Nasi kotak &bull; Pesan online &bull; Sekayu &bull; Nasi kotak &bull; Pesan online &bull; Sekayu &bull;</div>
+</section>
+
+<section class="sec" id="menu">
+  <div class="n rv">MENU ANDALAN</div>
+  <h2 class="big rv">Pilih <span class="glow">jagoanmu.</span></h2>
+  <div class="mn">
+    <div class="mc rv"><span class="tg">TERLARIS</span><div class="im"><img src="img/m2.jpg" alt="Nasi Ayam Bakar" loading="lazy"></div><h3>Ayam Bakar</h3><p>Paha atau dada · nasi + tempe bacem</p><div class="pr"><b data-pr="m2">Rp24.000</b><a href="../pesan/">Pesan &rarr;</a></div></div>
+    <div class="mc rv"><div class="im"><img src="img/m13.jpg" alt="Nasi Ayam Bakar Taliwang" loading="lazy"></div><h3>Ayam Taliwang</h3><p>Bumbu khas taliwang · nasi + tempe bacem</p><div class="pr"><b data-pr="m13">Rp25.000</b><a href="../pesan/">Pesan &rarr;</a></div></div>
+    <div class="mc rv"><div class="im"><img src="img/m5.jpg" alt="Nasi Ikan Bakar" loading="lazy"></div><h3>Ikan Bakar</h3><p>Ikan bakar · nasi + tempe bacem</p><div class="pr"><b data-pr="m5">Rp24.000</b><a href="../pesan/">Pesan &rarr;</a></div></div>
+    <div class="mc rv"><span class="tg">HEMAT</span><div class="im"><img src="img/m2.jpg" alt="Nasi Ayam Bakar Hemat" loading="lazy"></div><h3>Ayam Bakar Hemat</h3><p>Harga lebih hemat · nasi + tempe bacem</p><div class="pr"><b data-pr="m50">Rp22.000</b><a href="../pesan/">Pesan &rarr;</a></div></div>
+  </div>
+</section>
+
+<section class="sec" id="nasikotak">
+  <div class="n rv">NASI KOTAK &amp; PESANAN ACARA</div>
+  <h2 class="big rv">Syukuran?<br><span class="glow">Serahkan ke kami.</span></h2>
+  <div class="nk">
+    <div class="rv">
+      <div class="stats">
+        <div class="st"><b class="glow">0</b><span>Minimal pesan. Satu kotak pun boleh.</span></div>
+        <div class="st"><b class="glow">Nego</b><span>Pesanan banyak, harga bisa disesuaikan.</span></div>
+        <div class="st"><b class="glow">+1rb</b><span>Tambah air mineral gelas per porsi.</span></div>
+        <div class="st"><b class="glow">+1rb</b><span>Tambah buah pisang per porsi.</span></div>
+      </div>
+      <a class="wa" id="wa" target="_blank" rel="noopener">&#128172; Pesan nasi kotak via WhatsApp</a>
+    </div>
+    <div class="tb rv"><table id="pk"></table></div>
+  </div>
+</section>
+
+<section class="sec" id="lokasi">
+  <div class="n rv">LOKASI &amp; JAM BUKA</div>
+  <h2 class="big rv">Mampir <span class="glow">ke warung.</span></h2>
+  <div class="lok">
+    <iframe class="rv" title="Peta lokasi Ayam Bakar Mas Tarjo" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Pondok%20Ayam%20Bakar%20Mas%20Tarjo%20Sekayu&amp;z=16&amp;output=embed"></iframe>
+    <div class="info rv">
+      <div><small>JAM BUKA</small><b>Setiap hari 08.00 – 20.00</b></div>
+      <div><small>ALAMAT</small><b>Jl Kol Wahid Udin Lk1, Serasan Jaya, Sekayu, Musi Banyuasin</b></div>
+      <div><small>WHATSAPP</small><b>0813-6853-5553</b></div>
+      <a class="ghost" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener" style="justify-content:center">&#129517; Petunjuk arah</a>
+      <a class="ghost" href="https://maps.app.goo.gl/P3aXpeRJ46jtv1jr6" target="_blank" rel="noopener" style="justify-content:center">&#11088; Lihat ulasan pelanggan</a>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <h2 class="big rv">Lapar?<br><span class="glow">Gas pesan.</span></h2>
+  <p class="rv">Pesan online, bayar di warung atau QRIS, tinggal ambil.</p>
+  <a class="cta l rv" href="../pesan/">&#128722; Pesan sekarang</a>
+</section>
+</main>
+
+<footer>
+  <div>&copy; Pondok Ayam Bakar Mas Tarjo · Sekayu</div>
+  <div><a href="https://wa.me/6281368535553" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://instagram.com/ayambakar_mastarjo" target="_blank" rel="noopener">Instagram @ayambakar_mastarjo</a></div>
+</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOW=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=2;
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+
+/* bara beterbangan di latar */
+const cv=$('#fx'),cx=cv.getContext('2d');let W,H,DPR,P=[];
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}
+size();addEventListener('resize',size);
+const N=RM?0:(LOW?28:60);
+const mk=(y)=>({x:Math.random()*W,y:y??H+Math.random()*H*.3,r:(Math.random()*1.8+.6)*DPR,vy:(Math.random()*.6+.25)*DPR,vx:(Math.random()-.5)*.3*DPR,l:Math.random()*Math.PI*2,h:20+Math.random()*25});
+for(let i=0;i<N;i++)P.push(mk(Math.random()*H));
+function fx(t){cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  for(const p of P){p.y-=p.vy;p.x+=p.vx+Math.sin(t/900+p.l)*.25*DPR;if(p.y<-20)Object.assign(p,mk());
+    const a=Math.min(1,p.y/H*1.4)*(.55+.45*Math.sin(t/300+p.l));const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+    g.addColorStop(0,`hsla(${p.h},100%,65%,${a})`);g.addColorStop(1,`hsla(${p.h},100%,50%,0)`);cx.fillStyle=g;cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,7);cx.fill()}
+  cx.globalCompositeOperation='source-over';if(N)requestAnimationFrame(fx)}
+if(N)requestAnimationFrame(fx);
+
+/* animasi muncul saat di-scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
+
+/* scroll: hero, cerita yang dipin, teks berjalan */
+const top=$('#top'),plate=$('#plate'),story=$('#cerita'),stage=$('#stage'),hub=$$('#hub img'),caps=$$('.cap>div'),orbs=$$('.orb'),pick=$('#pick'),picks=$$('#pick span'),bars=$$('#prog i'),mq1=$('#mq1'),mq2=$('#mq2'),mqS=$('.mq');
+let last=-1;
+function tick(){const y=scrollY;if(y!==last){last=y;const vh=innerHeight;
+  top.classList.toggle('s',y>40);
+  if(!RM){plate.style.setProperty('--hr',y*.08+'deg');plate.style.setProperty('--hs',1+Math.min(y/vh,1)*.2);plate.style.setProperty('--ho',Math.max(.15,1-y/vh*.9))}
+  const r=story.getBoundingClientRect(),len=story.offsetHeight-vh,p=Math.max(0,Math.min(1,-r.top/len));
+  stage.style.setProperty('--p',p);const seg=Math.min(3,Math.floor(p*4)),sp=p*4-seg;
+  caps.forEach((c,i)=>c.classList.toggle('on',i===seg));
+  bars.forEach((b,i)=>b.style.setProperty('--f',i<seg?1:i===seg?sp:0));
+  stage.style.setProperty('--z',seg===0?sp:seg===1?1-sp*.3:.7);
+  const rad=Math.min(innerWidth*.36,270);
+  orbs.forEach((o,i)=>{const on=seg===1?Math.min(1,sp*3-i*.35):seg>1?Math.max(0,1-(p*4-2)*3):0;const oo=Math.max(0,Math.min(1,on));o.style.setProperty('--oo',oo<.05?0:oo);o.style.visibility=oo<.05?'hidden':'';const R=rad*(.7+.3*Math.max(0,Math.min(1,on))),A=(i*90-30+p*120)*Math.PI/180;o.style.setProperty('--tx',Math.cos(A)*R+'px');o.style.setProperty('--ty',Math.sin(A)*R+'px')});
+  const k=seg===2?Math.min(2,Math.floor(sp*3)):seg===3?0:0;
+  hub.forEach((h,i)=>h.classList.toggle('on',i===(seg===2?k:0)));
+  pick.classList.toggle('on',seg===2);picks.forEach((s,i)=>s.classList.toggle('on',i===k));
+  const m=mqS.getBoundingClientRect(),q=(vh-m.top)*.6;mq1.style.setProperty('--mx',-q+'px');mq2.style.setProperty('--mx',(q-innerWidth*.6)+'px')}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+/* harga & nasi kotak: ambil dari menu kasir (live), kalau gagal pakai harga bawaan */
+const BASE={m2:['Nasi Ayam Bakar',24000],m13:['Nasi Ayam Taliwang',25000],m5:['Nasi Ikan Bakar',24000],m50:['Nasi Ayam Bakar Hemat',22000]};let AIR=1000,PIS=1000;
+function table(){$('#pk').innerHTML='<tr><th>Per porsi</th><th>Nasi kotak</th><th>+ Air</th><th>+ Air &amp; pisang</th></tr>'+Object.values(BASE).map(([n,p])=>`<tr><td>${n}</td><td>${rp(p)}</td><td>${rp(p+AIR)}</td><td class="h">${rp(p+AIR+PIS)}</td></tr>`).join('');
+  $$('[data-pr]').forEach(b=>{const x=BASE[b.dataset.pr];if(x)b.textContent=rp(x[1])})}
+table();
+$('#wa').href='https://wa.me/6281368535553?text='+encodeURIComponent('Halo Ayam Bakar Mas Tarjo, saya mau pesan nasi kotak.\nTanggal & jam: \nJumlah porsi: \nMenu: \nPakai air gelas / buah pisang: \nDiambil / diantar ke: ');
+const URL_DB='https://kasir-mas-tarjo-default-rtdb.asia-southeast1.firebasedatabase.app/pub/menu.json';
+fetch(URL_DB).then(r=>r.json()).then(j=>{const M=JSON.parse(j||'[]');for(const id in BASE){const m=M.find(x=>x.id===id);if(!m){if(id==='m50')delete BASE[id];continue}
+  BASE[id][1]=m.p+(m.g||[]).reduce((a,g)=>{const c=g.ch.find(c=>c.ok)||g.ch[0]||{};return a+(c.d||0)},0)}
+  const a=M.find(x=>x.id==='m2');for(const g of (a&&a.g)||[])for(const c of g.ch){if(/air mineral/i.test(c.n))AIR=c.d||AIR;if(/pisang/i.test(c.n))PIS=c.d||PIS}table()}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
