@@ -15,18 +15,19 @@
 <style>
 :root{color-scheme:light;--bg:#fff7ec;--paper:#fffdf8;--ink:#2a170c;--mut:#7a5e4b;--red:#d62b1f;--org:#f2711c;--yel:#ffc12e;--leaf:#3a9a4f;--line:#f0dfcb}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.5;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.5;overflow-x:hidden;overflow-x:clip;max-width:100vw;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 /* latar hangat: gumpalan warna lembut + titik halus */
-.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-image:radial-gradient(#e9d3bb 1px,transparent 1.2px);background-size:22px 22px}
-.bgfx i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
-.bgfx i:nth-child(1){width:46vmax;height:46vmax;background:#ffd36b;left:-12vmax;top:-10vmax}
-.bgfx i:nth-child(2){width:38vmax;height:38vmax;background:#ffab76;right:-14vmax;top:30vh;animation-delay:-8s}
-.bgfx i:nth-child(3){width:30vmax;height:30vmax;background:#ffe3a3;left:20vw;bottom:-14vmax;animation-delay:-14s}
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transform:translateZ(0);will-change:transform;contain:strict;background-image:radial-gradient(#e9d3bb 1px,transparent 1.2px);background-size:22px 22px}
+.bgfx i{position:absolute;border-radius:50%;opacity:.55;background:radial-gradient(circle closest-side,var(--b) 0,var(--b) 35%,transparent 100%)!important}
+.bgfx i:nth-child(1){width:46vmax;height:46vmax;--b:#ffd36b;left:-12vmax;top:-10vmax}
+.bgfx i:nth-child(2){width:38vmax;height:38vmax;--b:#ffab76;right:-14vmax;top:30vh;animation-delay:-8s}
+.bgfx i:nth-child(3){width:30vmax;height:30vmax;--b:#ffe3a3;left:20vw;bottom:-14vmax;animation-delay:-14s}
 @keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
 main,header,footer{position:relative;z-index:1}
+main,footer,section{overflow-x:clip}
 .big{font-family:"Archivo Black",Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.92}
 .hot{color:transparent;background:linear-gradient(100deg,var(--red) 10%,var(--org) 55%,#f59e0b 95%);-webkit-background-clip:text;background-clip:text}
 /* piring saji: bingkai foto */
@@ -40,7 +41,7 @@ main,header,footer{position:relative;z-index:1}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* nav */
 .top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,40px);transition:background .3s,box-shadow .3s}
-.top.s{background:#fff7eccc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.top.s{background:#fff7ecf5;box-shadow:0 1px 0 var(--line)}
 .top .lg{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.06em;font-size:14px}
 .top .lg img{width:40px}
 .top nav{display:flex;gap:22px;font-size:14px;font-weight:700;color:var(--mut)}
@@ -59,12 +60,12 @@ main,header,footer{position:relative;z-index:1}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 .chips span{background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;box-shadow:0 3px 10px -4px #8a3c0f33}
 .hp{position:relative;width:min(80vw,470px);margin:0 auto}
-.hp .dish{transform:rotate(var(--hr,0deg))}
+.hp .dish{transform:rotate(var(--hr,0deg));will-change:transform}
 .steam{position:absolute;left:50%;top:-6%;width:40%;height:30%;transform:translateX(-50%);pointer-events:none}
-.steam i{position:absolute;bottom:0;width:18%;height:100%;border-radius:50%;background:radial-gradient(ellipse at center,#ffffffd9,#fff0 70%);filter:blur(8px);animation:steam 4s ease-in infinite;opacity:0}
+.steam i{position:absolute;bottom:0;width:18%;height:100%;border-radius:50%;background:radial-gradient(ellipse closest-side,#ffffffb0,#ffffff40 55%,#fff0 100%);will-change:transform,opacity;animation:steam 4s ease-in infinite;opacity:0}
 .steam i:nth-child(1){left:10%}.steam i:nth-child(2){left:42%;animation-delay:1.3s}.steam i:nth-child(3){left:72%;animation-delay:2.6s}
 @keyframes steam{0%{transform:translateY(40%) scaleX(.6);opacity:0}25%{opacity:.9}100%{transform:translateY(-90%) scaleX(1.6);opacity:0}}
-.deco{position:absolute;font-size:clamp(26px,4vw,40px);animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 6px 8px #0002)}
+.deco{position:absolute;font-size:clamp(26px,4vw,40px);animation:bob 5s ease-in-out infinite;will-change:transform}
 .deco.a{left:-4%;top:12%}.deco.b{right:-2%;top:4%;animation-delay:-2s}.deco.c{right:2%;bottom:6%;animation-delay:-3.5s}
 @keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
 .badge{position:absolute;left:-2%;bottom:6%;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 12px 26px -10px #8a3c0f55;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;animation:bob 6s ease-in-out infinite}
@@ -322,24 +323,26 @@ $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)
 /* scroll: hero, cerita, pita */
 const top=$('#top'),hp=$('#hp .dish'),story=$('#cerita'),stage=$('#stage'),stbg=$('#stbg'),hubw=$('#hubw'),hub=$$('#hub img'),caps=$$('.cap>div'),orbs=$$('.orb'),pick=$('#pick'),picks=$$('#pick span'),bars=$$('#prog i'),mq1=$('#mq1'),mq2=$('#mq2'),mqS=$('.mq');
 const BG=['radial-gradient(circle at 75% 50%,#ffd9a8 0,#fff7ec00 60%)','radial-gradient(circle at 75% 50%,#fff0b8 0,#fff7ec00 60%)','radial-gradient(circle at 75% 50%,#ffcdb8 0,#fff7ec00 60%)','radial-gradient(circle at 75% 50%,#d8efc8 0,#fff7ec00 60%)'];
-let last=-1;
+let last=-1,lastSeg=-1,hubR=0,rimE=hubw.querySelector('.rim');const hubM=()=>{hubR=hubw.offsetWidth/2};hubM();addEventListener('resize',()=>{hubM();last=-1},{passive:true});
 function tick(){const y=scrollY;if(y!==last){last=y;const vh=innerHeight;
+  const r=story.getBoundingClientRect(),len=story.offsetHeight-vh,m=mqS.getBoundingClientRect(),mw=mq2.scrollWidth;
   top.classList.toggle('s',y>30);
-  if(!RM)hp.style.setProperty('--hr',y*.06+'deg');
-  const r=story.getBoundingClientRect(),len=story.offsetHeight-vh,p=Math.max(0,Math.min(1,-r.top/len));
+  if(!RM&&y<vh*1.2)hp.style.setProperty('--hr',y*.06+'deg');
+  if(m.top<vh&&m.bottom>0){const q=(vh-m.top)*.5;mq1.style.setProperty('--mx',-q+'px');mq2.style.setProperty('--mx',(q-mw*.4)+'px')}
+  if(r.bottom<0||r.top>vh){requestAnimationFrame(tick);return}
+  const p=Math.max(0,Math.min(1,-r.top/len));
   const seg=Math.min(3,Math.floor(p*4)),sp=p*4-seg;
   caps.forEach((c,i)=>c.classList.toggle('on',i===seg));
   bars.forEach((b,i)=>b.style.setProperty('--f',i<seg?1:i===seg?sp:0));
-  stbg.style.background=BG[seg];
+  if(seg!==lastSeg){stbg.style.background=BG[seg];lastSeg=seg}
   hubw.style.setProperty('--z',seg===0?sp:1);
-  if(!RM)hubw.querySelector('.rim').style.transform=`rotate(${p*-120}deg)`;
-  const big=hubw.offsetWidth/2,rad=big+Math.min(innerWidth*.08,40);
+  if(!RM)rimE.style.transform=`rotate(${p*-120}deg)`;
+  const rad=hubR+Math.min(innerWidth*.08,40);
   orbs.forEach((o,i)=>{const on=seg===1?Math.min(1,sp*3-i*.35):seg>1?Math.max(0,1-(p*4-2)*3):0,oo=Math.max(0,Math.min(1,on));
     const A=(i*90-45+p*90)*Math.PI/180,R=rad*(.75+.25*oo);o.style.setProperty('--oo',oo<.05?0:oo);o.style.visibility=oo<.05?'hidden':'';o.style.setProperty('--tx',Math.cos(A)*R+'px');o.style.setProperty('--ty',Math.sin(A)*R+'px')});
   const k=seg===2?Math.min(2,Math.floor(sp*3)):0;
   hub.forEach((h,i)=>h.classList.toggle('on',i===k));
-  pick.classList.toggle('on',seg===2);picks.forEach((s,i)=>s.classList.toggle('on',i===k));
-  const m=mqS.getBoundingClientRect(),q=(vh-m.top)*.5;mq1.style.setProperty('--mx',-q+'px');mq2.style.setProperty('--mx',(q-mq2.scrollWidth*.4)+'px')}
+  pick.classList.toggle('on',seg===2);picks.forEach((s,i)=>s.classList.toggle('on',i===k))}
   requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 
